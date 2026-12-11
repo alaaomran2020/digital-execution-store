@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /products/
 Disallow: /data/products.json
+Disallow: /docs/
+Disallow: /seo/
+Disallow: /operations/
+Disallow: /analytics/
+Disallow: /growth/
+Disallow: /qa/
 
 Sitemap: https://digital-execution.cc/sitemap.xml
