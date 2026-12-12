@@ -222,11 +222,11 @@ ${items.map((product) => catalogCard(product, '../')).join('\n')}
 <link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
 <title>المنتجات | Digital Execution</title>
 ${STATS_META}
-<meta name="description" content="منتجات Digital Execution الرقمية: باكجات مهنية وأنظمة إدارة بسعر واضح ودفعة واحدة.">
+<meta name="description" content="كل منتجات Digital Execution في صفحة واحدة: أنظمة إدارة وباكجات مهنية بسعر واضح، والدفع مرة واحدة.">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="ar-EG" href="${url}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="المنتجات | Digital Execution"><meta property="og:description" content="منتجات Digital Execution الرقمية: باكجات مهنية وأنظمة إدارة بسعر واضح ودفعة واحدة.">
+<meta property="og:title" content="المنتجات | Digital Execution"><meta property="og:description" content="كل منتجات Digital Execution في صفحة واحدة: أنظمة إدارة وباكجات مهنية بسعر واضح، والدفع مرة واحدة.">
 <meta property="og:url" content="${url}"><meta property="og:site_name" content="Digital Execution">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../design-system/tokens.css?v=${ASSET_V}">
