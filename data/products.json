@@ -209,7 +209,7 @@
     "short_description": "نظام عربي مترابط لإدارة العملاء والقضايا والجلسات والمهام والمستندات والإجراءات والأتعاب والمصروفات حتى الأرشفة والإغلاق.",
     "price": 299,
     "currency": "EGP",
-    "image": "assets/social/product-lawyer-professional-toolkit-20260925.webp",
+    "image": "assets/social/product-lawyer-professional-toolkit-20261212.png",
     "version": "1.3.0",
     "source_type": "Original",
     "license_type": "Professional Use",
@@ -288,7 +288,7 @@
     "trust": {
       "preview_type": "product_system",
       "previews": [
-        "assets/social/product-lawyer-professional-toolkit-20260925.webp"
+        "assets/social/product-lawyer-professional-toolkit-20261212.png"
       ],
       "license": {
         "type": "Professional Use",
@@ -400,7 +400,7 @@
     "trust": {
       "preview_type": "product_system",
       "previews": [
-        "assets/social/product-agricultural-engineer-toolkit-20260925.webp"
+        "assets/social/product-agricultural-engineer-toolkit-20261212.png"
       ],
       "license": {
         "type": "Professional Use",
@@ -423,7 +423,7 @@
       "includes_updates": true,
       "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
     },
-    "image": "assets/social/product-agricultural-engineer-toolkit-20260925.webp"
+    "image": "assets/social/product-agricultural-engineer-toolkit-20261212.png"
   },
   {
     "schema_version": 3,
@@ -511,7 +511,7 @@
     "trust": {
       "preview_type": "product_system",
       "previews": [
-        "assets/social/product-teacher-professional-toolkit-20260925.webp"
+        "assets/social/product-teacher-professional-toolkit-20261212.png"
       ],
       "license": {
         "type": "Professional Use",
@@ -534,7 +534,7 @@
       "stage": "PUBLISHED",
       "published_version": "3.3.0"
     },
-    "image": "assets/social/product-teacher-professional-toolkit-20260925.webp"
+    "image": "assets/social/product-teacher-professional-toolkit-20261212.png"
   },
   {
     "schema_version": 3,
