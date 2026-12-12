@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<title>لوحة الطلبات | Digital Execution</title>
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/assets/commerce/commerce.css">
+</head><body class="ds-page">
+<main id="main"><div class="commerce-page">
+<h1>لوحة الطلبات</h1>
+<p class="commerce-lede">كل طلب بيظهر هنا بعد ما العميل يبعته على واتساب أو تلصق نص الطلب. تأكيد الدفع بيدك فقط، وبعدها تقدر تصدر رابط تحميل أو تلغيه.</p>
+
+<div class="cx-card">
+  <h2>إضافة طلب</h2>
+  <form class="cx-form" id="importForm">
+    <div><label for="importText">الصق نص الطلب (JSON) اللي وصلك من العميل</label><textarea id="importText" rows="5" placeholder='{"reference":"DE-261212-ABCD", ...}'></textarea></div>
+    <button class="ds-btn" type="submit">أضف الطلب</button>
+    <p class="cx-warn" id="importError" role="alert" hidden></p>
+  </form>
+</div>
+
+<div class="cx-card">
+  <h2>مفتاح التوقيع</h2>
+  <p class="cx-muted">مفتاح بيتحفظ على المتصفح ده بس. روابط التحميل بتتوقّع بيه، ولو ضاع لازم تصدر روابط جديدة.</p>
+  <form class="cx-form" id="keyForm">
+    <div><label for="pass">كلمة سر التوقيع</label><input id="pass" type="password" autocomplete="new-password" required></div>
+    <div><label for="hours">صلاحية الرابط (ساعات)</label><input id="hours" type="number" min="1" max="720" value="72"></div>
+    <div class="cx-actions"><button class="ds-btn ds-btn--primary" type="submit">احفظ الكلمة في الجلسة</button></div>
+  </form>
+</div>
+
+<h2>الطلبات</h2>
+<div id="ordersBody" class="cx-list"></div>
+</div></main>
+<script type="module">
+import {loadOrders,upsertOrder,transition,canTransition,signDeliveryToken,STATES,findOrder} from '/assets/commerce/commerce.js';
+const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
+const list=document.getElementById('ordersBody');
+const money=(n)=>`${n} جنيه`;
+const issued=new Map();
+let passphrase=sessionStorage.getItem('de:admin-pass')||'';
+let expiryHours=Number(sessionStorage.getItem('de:admin-hours')||72);
+
+function render(){
+  const orders=loadOrders().slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  if(!orders.length){list.innerHTML='<div class="cx-empty">مفيش طلبات على الجهاز ده لحد الآن.</div>';return}
+  list.innerHTML=orders.map((o)=>`<div class="cx-card" data-ref="${o.reference}">
+    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${o.reference}</strong><br><small>${new Date(o.createdAt).toLocaleString('ar-EG')}</small></div><span class="cx-state" data-state="${o.state}">${LABELS[o.state]||o.state}</span></div>
+    <div class="cx-row"><div>${o.items.map((i)=>`${i.name} × ${i.qty}`).join(' + ')}<br><small>${o.customer.name} — <span dir="ltr">${o.customer.phone}</span></small></div><strong>${money(o.totals.total)}</strong></div>
+    <div class="cx-actions">
+      ${canTransition(o.state,'paid')?`<button class="ds-btn ds-btn--primary" data-act="paid">تأكيد استلام الدفع</button>`:''}
+      ${canTransition(o.state,'cancelled')?`<button class="ds-btn" data-act="cancelled">إلغاء</button>`:''}
+      ${canTransition(o.state,'expired')?`<button class="ds-btn" data-act="expired">إنهاء الصلاحية</button>`:''}
+      ${o.state==='paid'?`<button class="ds-btn ds-btn--primary" data-act="deliver">إصدار رابط التحميل وتسليم</button>`:''}
+      ${o.delivery?.token?`<button class="ds-btn" data-act="revoke">إلغاء الرابط الحالي</button>`:''}
+    </div>
+    <div data-out></div>
+  </div>`).join('');
+  list.querySelectorAll('.cx-card').forEach((card)=>{
+    const ref=card.dataset.ref;
+    const out=card.querySelector('[data-out]');
+    if(issued.has(ref)) out.append(issued.get(ref).cloneNode(true));
+    const save=(order)=>{upsertOrder(order);render()};
+    card.querySelectorAll('[data-act]').forEach((btn)=>{
+      btn.onclick=async()=>{
+        const order=findOrder(ref);
+        const act=btn.dataset.act;
+        try{
+          if(act==='paid'||act==='cancelled'||act==='expired') save(transition(order,act,'seller'));
+          if(act==='deliver'){
+            if(!passphrase){out.innerHTML='<p class="cx-warn">اكتب كلمة سر التوقيع الأول.</p>';return}
+            const expiresAt=new Date(Date.now()+expiryHours*3600e3).toISOString();
+            const nonce=crypto.randomUUID();
+            const token=await signDeliveryToken({orderRef:order.reference,expiresAt,nonce},passphrase);
+            const delivered=transition({...order,delivery:{token,issuedAt:new Date().toISOString(),expiresAt,revokedAt:null}},'delivered','seller');
+            const url=`${location.origin}/delivery/?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(token)}`;
+            const box=document.createElement('div');
+            box.className='cx-pay';
+            const label=document.createElement('p');label.textContent='الرابط:';
+            const line=document.createElement('p');line.dir='ltr';line.style.wordBreak='break-all';
+            const anchor=document.createElement('a');anchor.href=url;anchor.textContent=url;
+            line.append(anchor);
+            const until=document.createElement('p');until.className='cx-muted';until.textContent='صلاحيته لحد '+new Date(expiresAt).toLocaleString('ar-EG');
+            box.append(label,line,until);
+            issued.set(ref,box);
+            save(delivered);
+          }
+          if(act==='revoke'){
+            save({...order,delivery:{...order.delivery,revokedAt:new Date().toISOString()}});
+          }
+        }catch(error){out.innerHTML=`<p class="cx-warn">${error.message}</p>`}
+      };
+    });
+  });
+}
+
+document.getElementById('keyForm').addEventListener('submit',(event)=>{
+  event.preventDefault();
+  passphrase=document.getElementById('pass').value;
+  expiryHours=Number(document.getElementById('hours').value)||72;
+  sessionStorage.setItem('de:admin-pass',passphrase);
+  sessionStorage.setItem('de:admin-hours',String(expiryHours));
+  render();
+});
+
+document.getElementById('importForm').addEventListener('submit',(event)=>{
+  event.preventDefault();
+  const error=document.getElementById('importError');
+  try{
+    const parsed=JSON.parse(document.getElementById('importText').value);
+    if(!parsed.reference||!Array.isArray(parsed.items)||!parsed.totals) throw new Error('نص الطلب ناقص.');
+    if(!STATES.includes(parsed.state)) throw new Error('حالة غير معروفة.');
+    upsertOrder(parsed);
+    error.hidden=true;
+    document.getElementById('importText').value='';
+    render();
+  }catch(e){error.textContent=e.message;error.hidden=false}
+});
+render();
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<title>طلبك | Digital Execution</title>
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/assets/commerce/commerce.css">
+</head><body class="ds-page">
+<main id="main"><div class="commerce-page">
+<h1>طلبك</h1>
+<p class="commerce-lede">الطلب محفوظ على جهازك، ورقمه بيتبعت للمتجر على واتساب. الحالة بتتغير لما صاحب المتجر يأكد استلام الدفع.</p>
+<div id="orderBody"></div>
+</div></main>
+<script type="module">
+import {findOrder,paymentInstruction,whatsappHandoff,STATES} from '/assets/commerce/commerce.js';
+const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع — تم التأكيد',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
+const body=document.getElementById('orderBody');
+const money=(n)=>`${n} جنيه`;
+const params=new URLSearchParams(location.search);
+const order=findOrder(params.get('ref')||'');
+if(!order){
+  body.innerHTML='<div class="cx-empty">مفيش طلب بالرقم ده على الجهاز. الطلبات محفوظة على المتصفح اللي اتعمل عليه الطلب.<br><a href="/cart/">ارجع للسلة</a></div>';
+}else{
+  const pay=paymentInstruction(order);
+  const paid=order.state==='paid'||order.state==='delivered';
+  body.innerHTML=`
+  <div class="cx-card">
+    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${LABELS[order.state]||order.state}</span></div>
+    ${order.items.map((i)=>`<div class="cx-row"><div><strong>${i.name}</strong><br><small>${i.qty} × ${money(i.price)}</small></div><strong>${money(i.price*i.qty)}</strong></div>`).join('')}
+    <div class="cx-total"><span>الإجمالي</span><strong>${money(order.totals.total)}</strong></div>
+  </div>
+  ${paid?'':`<div class="cx-card cx-pay">
+    <h2>طريقة الدفع</h2>
+    <p>${pay.lines[0]}</p>
+    <p>${pay.lines[1]}</p>
+    <p class="cx-muted">${pay.lines[2]}</p>
+    <p>المبلغ: <strong>${pay.amount}</strong> — الرقم: <strong>${pay.number}</strong> — ملاحظة التحويل: <strong>${pay.note}</strong></p>
+    <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="waBtn" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a><button class="ds-btn" type="button" id="copyNote">انسخ رقم الطلب</button></div>
+    <p class="cx-note">الطلب مش مدفوع لحد ما صاحب المتجر يأكد استلام التحويل. مفيش تأكيد تلقائي من المتصفح.</p>
+  </div>`}
+  ${order.state==='paid'?`<div class="cx-card"><h2>الملفات</h2><p>الدفع اتأكد. اطلب رابط التحميل من المتجر على واتساب، والرابط بيتبعت من لوحة المتجر.</p></div>`:''}
+  ${order.state==='delivered'&&order.delivery?.token?`<div class="cx-card"><h2>التحميل</h2><p><a class="ds-btn ds-btn--primary" href="/delivery/?t=${encodeURIComponent(order.delivery.token)}&ref=${encodeURIComponent(order.reference)}">افتح رابط التحميل</a></p><p class="cx-muted">الرابط بينتهي في ${new Date(order.delivery.expiresAt).toLocaleString('ar-EG')}.</p></div>`:''}
+  <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>`;
+  const waButton=document.getElementById('waBtn');
+  if(waButton) waButton.href=whatsappHandoff(order);
+  document.getElementById('copyNote')?.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(order.reference)}catch{}
+  });
+}
+</script>
+</body></html>
