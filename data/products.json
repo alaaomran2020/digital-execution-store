@@ -296,9 +296,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-lawyer-professional-toolkit-20261212.png"
+        "assets/previews/lawyer-professional-toolkit-1-dashboard.webp",
+        "assets/previews/lawyer-professional-toolkit-2-clients.webp",
+        "assets/previews/lawyer-professional-toolkit-3-actions.webp",
+        "assets/previews/lawyer-professional-toolkit-4-quality.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -413,9 +416,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-agricultural-engineer-toolkit-20261212.png"
+        "assets/previews/agricultural-engineer-toolkit-1-dashboard.webp",
+        "assets/previews/agricultural-engineer-toolkit-2-farms.webp",
+        "assets/previews/agricultural-engineer-toolkit-3-seasons.webp",
+        "assets/previews/agricultural-engineer-toolkit-4-inputs.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -529,9 +535,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-teacher-professional-toolkit-20261212.png"
+        "assets/previews/teacher-professional-toolkit-1-dashboard.webp",
+        "assets/previews/teacher-professional-toolkit-2-groups.webp",
+        "assets/previews/teacher-professional-toolkit-3-attendance.webp",
+        "assets/previews/teacher-professional-toolkit-4-reports.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -644,9 +653,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-freelancer-business-os-20260925.png"
+        "assets/previews/freelancer-business-os-1-dashboard.webp",
+        "assets/previews/freelancer-business-os-2-quotes.webp",
+        "assets/previews/freelancer-business-os-3-tasks.webp",
+        "assets/previews/freelancer-business-os-4-invoices.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -750,9 +762,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-social-seller-ecommerce-os-20260925.png"
+        "assets/previews/social-seller-ecommerce-os-1-dashboard.webp",
+        "assets/previews/social-seller-ecommerce-os-2-products.webp",
+        "assets/previews/social-seller-ecommerce-os-3-orders.webp",
+        "assets/previews/social-seller-ecommerce-os-4-reports.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -860,9 +875,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-clinic-medical-center-os-20260926.png"
+        "assets/previews/clinic-medical-center-os-1-dashboard.webp",
+        "assets/previews/clinic-medical-center-os-2-patients.webp",
+        "assets/previews/clinic-medical-center-os-3-visits.webp",
+        "assets/previews/clinic-medical-center-os-4-reports.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -974,9 +992,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-graphic-designer-business-os-20260926.png"
+        "assets/previews/graphic-designer-business-os-1-dashboard.webp",
+        "assets/previews/graphic-designer-business-os-2-clients.webp",
+        "assets/previews/graphic-designer-business-os-3-projects.webp",
+        "assets/previews/graphic-designer-business-os-4-invoices.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -1089,9 +1110,12 @@
       "payment_method": "Vodafone Cash"
     },
     "trust": {
-      "preview_type": "product_system",
+      "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-professional-services-office-os-20260926.png"
+        "assets/previews/professional-services-office-os-1-dashboard.webp",
+        "assets/previews/professional-services-office-os-2-documents.webp",
+        "assets/previews/professional-services-office-os-3-deliveries.webp",
+        "assets/previews/professional-services-office-os-4-finance.webp"
       ],
       "license": {
         "type": "Professional Use",
@@ -1189,7 +1213,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-utility-billing-20261212.png"
+        "assets/previews/utility-billing-system-1-invoices.webp",
+        "assets/previews/utility-billing-system-2-subscribers.webp",
+        "assets/previews/utility-billing-system-3-collection.webp",
+        "assets/previews/utility-billing-system-4-guide.webp"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1283,7 +1310,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-inventory-system-v2172.png"
+        "assets/previews/inventory-system-1-dashboard.webp",
+        "assets/previews/inventory-system-2-items.webp",
+        "assets/previews/inventory-system-3-reorder.webp",
+        "assets/previews/inventory-system-4-guide.webp"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1377,7 +1407,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-sales-invoicing-system-v2172.png"
+        "assets/previews/sales-invoicing-system-1-dashboard.webp",
+        "assets/previews/sales-invoicing-system-2-invoice.webp",
+        "assets/previews/sales-invoicing-system-3-log.webp",
+        "assets/previews/sales-invoicing-system-4-guide.webp"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1469,7 +1502,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-expenses-profit-system-v2172.png"
+        "assets/previews/expenses-profit-system-1-dashboard.webp",
+        "assets/previews/expenses-profit-system-2-revenue.webp",
+        "assets/previews/expenses-profit-system-3-monthly.webp",
+        "assets/previews/expenses-profit-system-4-guide.webp"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1562,7 +1598,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-wholesale-accounts-system-v2172.png"
+        "assets/previews/wholesale-accounts-system-1-dashboard.webp",
+        "assets/previews/wholesale-accounts-system-2-clients.webp",
+        "assets/previews/wholesale-accounts-system-3-aging.webp",
+        "assets/previews/wholesale-accounts-system-4-guide.webp"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1656,10 +1695,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-inventory-system-v2172.png",
-        "assets/social/product-sales-invoicing-system-v2172.png",
-        "assets/social/product-expenses-profit-system-v2172.png",
-        "assets/social/product-wholesale-accounts-system-v2172.png"
+        "assets/previews/business-excel-bundle-1-inventory.webp",
+        "assets/previews/business-excel-bundle-2-invoices.webp",
+        "assets/previews/business-excel-bundle-3-monthly.webp",
+        "assets/previews/business-excel-bundle-4-aging.webp"
       ],
       "license": {
         "type": "Commercial Use",

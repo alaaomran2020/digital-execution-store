@@ -235,3 +235,17 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
 .pf-why-list,.pf-why-steps{margin:0;padding-inline-start:18px;color:var(--ds-ink);line-height:var(--ds-leading)}
 .pf-why-list li,.pf-why-steps li{margin-bottom:6px}
 .pf-why-steps li::marker{color:var(--ds-terracotta);font-weight:700}
+
+/* Real product screenshots: a swipe strip above the price. Each shot is the
+   product's own screen at a legible size; nothing is cropped or shrunk to fit. */
+.pf-shots{margin:16px 0 4px}
+.pf-shots-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 8px}
+.pf-shots-track::-webkit-scrollbar{display:none}
+.pf-shot{flex:0 0 88%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:1px solid var(--ds-line,#e3ded4);border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(15,32,55,.08);cursor:zoom-in;overflow:hidden}
+.pf-shot img{display:block;width:auto;height:auto;max-width:100%;max-height:62vh;background:#fff}
+.pf-shot:focus-visible{outline:2px solid var(--ds-navy,#0d2140);outline-offset:2px}
+.pf-shots-hint{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ds-muted,#6b6f76)}
+@media(min-width:760px){
+  .pf-shot{flex-basis:32%}
+  .pf-shot img{max-height:46vh}
+}
