@@ -15,6 +15,12 @@ if (typeof storefrontMode.productsVisible !== 'boolean') {
 }
 // Every paused registry entry is checked in both modes: neutral reason, route
 // kept, and never offered on a displayed page.
+// The product surfaces are rendered from the registry and the visibility flag.
+// Any hand edit the renderer would undo is drift, in both modes.
+const storefrontBuild=spawnSync(process.execPath,['qa/storefront-build.mjs'],{stdio:'inherit'});
+if (storefrontBuild.error) console.error('Store QA: storefront build check could not run:',storefrontBuild.error.message);
+if ((storefrontBuild.status ?? 1) !== 0) process.exit(storefrontBuild.status ?? 1);
+
 const pausedGuard=spawnSync(process.execPath,['qa/paused-products-qa.mjs'],{stdio:'inherit'});
 if (pausedGuard.error) console.error('Store QA: paused-product guard could not run:',pausedGuard.error.message);
 if ((pausedGuard.status ?? 1) !== 0) process.exit(pausedGuard.status ?? 1);
@@ -77,6 +83,12 @@ for(const p of products){
     const hasDetailsMobileNav=html.includes('class="mobile-menu"')&&html.includes('class="menu-toggle"')&&html.includes('class="mobile-nav"');
     if(!hasLegacyMobileNav&&!hasDetailsMobileNav) fail(p.slug+": mobile navigation controls missing");
     if(!html.includes('data-cta-location="header"')) fail(p.slug+": tracked header buy CTA missing");
+    const beforeDetails=html.split('pf-more')[0];
+    if(!beforeDetails.includes(`data-product-name="${p.name}"`)) fail(p.slug+": product name missing above the collapsed details");
+    if(!beforeDetails.includes('id="buy"')) fail(p.slug+": buy block must stay above the collapsed details");
+    if(!beforeDetails.includes(`>${p.price} جنيه<`)) fail(p.slug+": price missing above the collapsed details");
+    const heroWords=(html.match(/<section class="pf-hero">([\s\S]*?)<\/section>/)?.[1]||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean).length;
+    if(heroWords>60) fail(p.slug+": product hero carries "+heroWords+" words; a buyer must understand it in seconds");
     if(p.slug==="career-kit"){
       if(!html.includes('career-kit-og.png')) fail("career-kit: PNG social preview missing from metadata");
       if(!html.includes('og:image:width" content="1200"')||!html.includes('og:image:height" content="630"')) fail("career-kit: social preview dimensions missing");
@@ -111,8 +123,20 @@ const homepage=read("index.html");
 for(const claim of ["تسليم فوري","الأكثر طلبًا"]){
   if(homepage.includes(claim)) fail("homepage contains unsupported commercial claim: "+claim);
 }
-if(!homepage.includes("store-proof-card")||!homepage.includes("assets/restock/dashboard")) fail("homepage must use a real product screenshot as hero proof");
-if((homepage.match(/data-intent-product=/g)||[]).length!==6) fail("homepage must keep six registry-backed intent routes");
+// Product first: the homepage opens with the product grid, not with prose.
+const firstScreen=homepage.match(/<!-- storefront:first-screen:start -->([\s\S]*?)<!-- storefront:first-screen:end -->/)?.[1];
+if(!firstScreen) fail("homepage is missing the rendered first-screen region");
+else {
+  const gridSlugs=new Set((firstScreen.match(/<article\b[^>]*\bdata-product-card\b[^>]*>/g)||[]).map(tag=>tag.match(/data-product-slug="([^"]+)"/)?.[1]));
+  const publishedSlugs=products.filter(p=>p.status==="published").map(p=>p.slug);
+  for(const slug of publishedSlugs) if(!gridSlugs.has(slug)) fail("homepage first screen is missing product "+slug);
+  for(const slug of gridSlugs) if(!publishedSlugs.includes(slug)) fail("homepage first screen offers a product that is not published: "+slug);
+  const outsideCards=firstScreen.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g," ");
+  if(/<p\b/i.test(outsideCards)) fail("homepage first screen must not carry a prose paragraph");
+  const words=outsideCards.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  const count=words?words.split(" ").length:0;
+  if(count>12) fail("homepage first screen carries "+count+" words outside the product cards; keep it to a heading and a link");
+}
 for(const p of products.filter(x=>x.status==="published"&&x.segment==="professional")){
   if(!homepage.includes(`data-product-slug="${p.slug}"`)) fail(p.slug+": published professional package missing from homepage storefront");
   if(!homepage.includes(`href="${p.product_url}`)) fail(p.slug+": homepage storefront link missing");
@@ -135,7 +159,9 @@ for(const [label,html] of [['homepage',homepage],['catalog',catalog]]){
     for(const [k,v] of Object.entries(attributes(p)))if(!tag.includes(`${k}="${v}"`))fail(`${label}/${slug}: ${k} mismatch`);
     const visible=card.replace(/<[^>]+>/g,' ');
     if(!visible.includes(`${p.price} جنيه`))fail(`${label}/${slug}: visible price mismatch`);
-    if(label==='catalog'&&!visible.includes(`الإصدار ${p.version}`))fail(`${label}/${slug}: visible version mismatch`);
+    if(!visible.includes(p.name))fail(`${label}/${slug}: visible product name missing`);
+    if(!visible.includes((p.short_description||'').slice(0,24)))fail(`${label}/${slug}: visible one-line summary missing`);
+    if(!/href="[^"]*products\//.test(card))fail(`${label}/${slug}: card action link missing`);
   }
 }
 for(const p of products.filter(x=>x.status==="published")){
