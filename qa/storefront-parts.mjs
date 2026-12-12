@@ -3,6 +3,7 @@
 // (sync-storefront.mjs) build their cards here, so a card looks the same
 // everywhere and the two paths can never drift apart.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import path from 'node:path';
 
 const SITE = 'https://digital-execution.cc';
@@ -59,11 +60,81 @@ export const imageMeta = (file) => {
   } catch { /* missing or unreadable file */ }
   return null;
 };
-// A real screenshot carries detail, so it needs far more than a tenth of a byte
-// per pixel. A flat single-colour file needs almost nothing.
+// Blank means the file itself carries no picture: a flat fill or a two-colour
+// gradient. File size is not a safe test, because a dense dark dashboard
+// compresses to fewer bytes per pixel than a pale placeholder. So sample the
+// pixels: decode the PNG, walk a grid across it, and count distinct colours and
+// their spread. Anything the decoder cannot read falls back to the size test.
+function samplePng(bytes) {
+  try {
+    let pos = 8, width = 0, height = 0, bitDepth = 0, colorType = 0;
+    const idat = [];
+    while (pos < bytes.length) {
+      const len = bytes.readUInt32BE(pos);
+      const type = bytes.subarray(pos + 4, pos + 8).toString();
+      const data = bytes.subarray(pos + 8, pos + 8 + len);
+      if (type === 'IHDR') {
+        width = data.readUInt32BE(0); height = data.readUInt32BE(4);
+        bitDepth = data[8]; colorType = data[9];
+        if (data[12] !== 0) return null;
+      } else if (type === 'IDAT') idat.push(data);
+      else if (type === 'IEND') break;
+      pos += 12 + len;
+    }
+    if (bitDepth !== 8 || ![0, 2, 4, 6].includes(colorType)) return null;
+    const channels = {0: 1, 2: 3, 4: 2, 6: 4}[colorType];
+    const raw = zlib.inflateSync(Buffer.concat(idat));
+    const stride = width * channels;
+    const out = Buffer.alloc(stride * height);
+    const paeth = (a, b, c) => {
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    };
+    for (let y = 0; y < height; y++) {
+      const filter = raw[y * (stride + 1)];
+      const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+      for (let x = 0; x < stride; x++) {
+        const a = x >= channels ? out[y * stride + x - channels] : 0;
+        const b = y > 0 ? out[(y - 1) * stride + x] : 0;
+        const c = x >= channels && y > 0 ? out[(y - 1) * stride + x - channels] : 0;
+        let v = line[x];
+        if (filter === 1) v += a;
+        else if (filter === 2) v += b;
+        else if (filter === 3) v += (a + b) >> 1;
+        else if (filter === 4) v += paeth(a, b, c);
+        out[y * stride + x] = v & 0xff;
+      }
+    }
+    const colours = new Set();
+    const lum = [];
+    const stepX = Math.max(1, Math.floor(width / 40));
+    const stepY = Math.max(1, Math.floor(height / 26));
+    for (let y = 0; y < height; y += stepY) {
+      for (let x = 0; x < width; x += stepX) {
+        const i = y * stride + x * channels;
+        const r = out[i], g = channels >= 3 ? out[i + 1] : out[i], bl = channels >= 3 ? out[i + 2] : out[i];
+        colours.add(`${r >> 3},${g >> 3},${bl >> 3}`);
+        lum.push(0.2126 * r + 0.7152 * g + 0.0722 * bl);
+      }
+    }
+    const mean = lum.reduce((a, b) => a + b, 0) / lum.length;
+    const sd = Math.sqrt(lum.reduce((a, b) => a + (b - mean) ** 2, 0) / lum.length);
+    return {colours: colours.size, sd};
+  } catch {
+    return null;
+  }
+}
+// A real screenshot carries detail: many distinct colours and a wide spread of
+// brightness. A placeholder is one or two colours with almost no spread.
 export const imageIsBlank = (file) => {
   const meta = imageMeta(file);
   if (!meta || !meta.width || !meta.height) return true;
+  let bytes;
+  try { bytes = fs.readFileSync(path.join(root, file)); } catch { return true; }
+  if (bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    const sample = samplePng(bytes);
+    if (sample) return sample.colours < 12 || sample.sd < 6;
+  }
   return meta.bytes / (meta.width * meta.height) < 0.1;
 };
 export const optimized = (product, size) => {
