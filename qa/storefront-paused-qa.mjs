@@ -10,7 +10,13 @@ checked(mode.productsVisible===false,"Paused-mode feature flag must be explicitl
 const source=JSON.parse(read("data/products.json"));
 checked(source.some(p=>p.status==="published"),"Historical registry must be retained without unpublishing original records");
 const directories=fs.readdirSync("products",{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name);
-checked(directories.length>=20,"Expected existing product URLs to be retained as placeholders");
+// The owner approved removing 11 listings on 2026-12-12, so the route count is
+// no longer fixed. Every registry product keeps its route, and no route exists
+// without either a registry entry or the approved bundle-component set.
+const approvedBundleComponents=new Set(["civil-quantity-takeoff","boq-manager","payment-certificates","site-daily-report","material-procurement-tracker","technical-office-toolkit"]);
+const registrySlugs=new Set(source.map(p=>p.slug));
+for(const p of source) checked(directories.includes(p.slug),"Registry product lost its route: products/"+p.slug+"/index.html");
+for(const dir of directories) checked(registrySlugs.has(dir)||approvedBundleComponents.has(dir),"Unregistered product route without approval: "+dir);
 for(const p of ["index",...directories]){
  const file=p==="index"?"products/index.html":"products/"+p+"/index.html";
  checked(fs.existsSync(file),"Missing paused product route: "+file);
