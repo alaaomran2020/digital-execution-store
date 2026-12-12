@@ -226,3 +226,12 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
   .pf-card-actions{width:100%;justify-content:space-between}
   .pf-card-actions .pf-card-cta{flex:1 1 auto}
 }
+
+/* ---------- problem, contents, first ten minutes ---------- */
+.pf-why-grid{display:grid;grid-template-columns:1fr;gap:var(--ds-space-5)}
+@media (min-width:880px){.pf-why-grid{grid-template-columns:1.05fr 1fr 1fr;gap:var(--ds-space-6);align-items:start}}
+.pf-why-col h2{font-family:var(--ds-font-display);font-size:var(--ds-h3);margin:0 0 var(--ds-space-2)}
+.pf-why-col p{margin:0;color:var(--ds-ink);line-height:var(--ds-leading)}
+.pf-why-list,.pf-why-steps{margin:0;padding-inline-start:18px;color:var(--ds-ink);line-height:var(--ds-leading)}
+.pf-why-list li,.pf-why-steps li{margin-bottom:6px}
+.pf-why-steps li::marker{color:var(--ds-terracotta);font-weight:700}
