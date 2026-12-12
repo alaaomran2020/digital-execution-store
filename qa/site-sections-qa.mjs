@@ -26,8 +26,11 @@ for(const route of routes){
   assert.ok(read("sitemap.xml").includes("<loc>https://digital-execution.cc/"+route+"</loc>"),"sitemap entry missing: "+route); checks++;
 }
 const productsVisible=JSON.parse(read("data/storefront-mode.json")).productsVisible!==false;
+// The store pages render the site header themselves, so the catalogue route is
+// carried there while the store is open; the shared header.js carries the rest.
 for(const route of productsVisible?["/products/","/tools/","/services/"]:["/tools/","/services/"]){
-  assert.ok(read("header.js").includes('"'+route+'"'),"shared nav route missing: "+route);checks++;
+  const carrier=route==="/products/"?'products/index.html':'header.js';
+  assert.ok(read(carrier).includes('"'+route+'"'),"shared nav route missing: "+route+" in "+carrier);checks++;
   assert.ok(read("index.html").includes('href="'+route+'"'),"homepage department route missing: "+route);checks++;
 }
 for(const file of ["tools/pricing-calculator/index.html","products/graphic-designer-business-os/index.html"]){

@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
-import {catalogCard,media,familyOf,groupByFamily,imageIsBlank} from './storefront-parts.mjs';
+import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader} from './storefront-parts.mjs';
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -91,7 +91,10 @@ function productPage(product) {
     sku: product.slug,
     dateModified: product.last_updated,
   };
-  const nav = `<details class="mobile-menu"><summary class="menu-toggle" aria-label="فتح قائمة التنقل">☰</summary><nav class="mobile-nav" aria-label="قائمة الهاتف"><a href="#buy">السعر والدفع</a><a href="#more">التفاصيل</a><a href="/products/">كل المنتجات</a><a href="/tools/">الأدوات المجانية</a><a href="/services/">الخدمات</a></nav></details>`;
+  const header = siteHeader({
+    links: [['/', 'الرئيسية'], ['/products/', 'المنتجات'], ['/tools/', 'الأدوات المجانية'], ['#buy', 'السعر والدفع'], ['#more', 'التفاصيل']],
+    cta: ['#buy', `اشترِ — ${price} جنيه`, ' data-track="buy_intent_click" data-product-slug="' + esc(product.slug) + '" data-source="product_page" data-cta-location="header"'],
+  });
   const hero = media(product, '../../', 'hero');
   const heroBlank = imageIsBlank(product.image);
   const related = published
@@ -121,14 +124,11 @@ function productPage(product) {
 <link rel="stylesheet" href="../../design-system/tokens.css">
 <link rel="stylesheet" href="../../design-system/components.css">
 <link rel="stylesheet" href="../../design-system/product-first.css">
+<link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head><body class="ds-page" data-page="product" data-product-slug="${esc(product.slug)}" data-product-name="${name}" data-product-version="${esc(product.version)}" data-product-price="${price}" data-product-currency="${esc(product.currency)}" data-list-price="${esc(list)}" data-savings="${esc(savings)}" data-product-status="${esc(product.status)}" data-published-version="${esc(product.lifecycle?.published_version)}" data-last-updated="${esc(product.last_updated)}">
-<header class="pf-topbar"><div class="pf-nav-inner">
-<a class="pf-brand" href="/"><span class="pf-brand-mark" aria-hidden="true">DE</span><span>Digital Execution</span></a>
-<nav class="pf-nav-links" aria-label="تنقل المتجر"><a href="/products/">كل المنتجات</a><a href="/tools/">الأدوات المجانية</a><a href="/services/">الخدمات</a></nav>
-<div class="pf-nav-buy"><a class="ds-btn ds-btn--primary" href="#buy" data-track="buy_intent_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="header">اشترِ — ${price} جنيه</a>${nav}</div>
-</div></header>
+${header}
 <main id="main">
 <div class="ds-container pf-crumb-wrap"><ul class="ds-breadcrumb"><li><a href="/">الرئيسية</a></li><li><a href="/products/">المنتجات</a></li><li aria-current="page">${name}</li></ul></div>
 <section class="pf-hero"><div class="ds-container">
@@ -189,11 +189,14 @@ function catalogPage(list) {
     ...groups.map(({family, items}) => `<button class="pf-filter" type="button" data-catalog-filter="${family.key}" aria-pressed="false">${esc(family.label)} <b>${items.length}</b></button>`),
   ].join('');
   const sections = groups.map(({family, items}) => `<section class="pf-section" data-catalog-section="${family.key}" aria-labelledby="section-${family.key}">
-<div class="pf-section-head"><h2 id="section-${family.key}">${esc(family.label)}</h2><span>${items.length} ${items.length === 1 ? 'منتج' : 'منتجات'}${family.note ? ' · ' + esc(family.note) : ''}</span></div>
+<div class="pf-section-head"><h2 id="section-${family.key}">${esc(family.label)}</h2><span>${items.length} ${items.length === 1 ? 'منتج' : 'منتجات'} · ${[...new Set(items.map((item) => fieldOf(item).label))].join(' · ')}</span></div>
 <div class="pf-grid">
 ${items.map((product) => catalogCard(product, '../')).join('\n')}
 </div></section>`).join('\n');
-  const nav = `<details class="mobile-menu"><summary class="menu-toggle" aria-label="فتح قائمة التنقل">☰</summary><nav class="mobile-nav" aria-label="قائمة الهاتف"><a href="/">الرئيسية</a><a href="/tools/">الأدوات المجانية</a><a href="/services/">الخدمات</a></nav></details>`;
+  const header = siteHeader({
+    links: [['/', 'الرئيسية'], ['/products/', 'المنتجات'], ['/tools/', 'الأدوات المجانية'], ['/services/', 'الخدمات']],
+    cta: ['/tools/', 'الأدوات المجانية'],
+  });
   return `<!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -212,14 +215,11 @@ ${items.map((product) => catalogCard(product, '../')).join('\n')}
 <link rel="stylesheet" href="../design-system/tokens.css">
 <link rel="stylesheet" href="../design-system/components.css">
 <link rel="stylesheet" href="../design-system/product-first.css">
+<link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head><body class="ds-page" data-page="product_list">
-<header class="pf-topbar"><div class="pf-nav-inner">
-<a class="pf-brand" href="/"><span class="pf-brand-mark" aria-hidden="true">DE</span><span>Digital Execution</span></a>
-<nav class="pf-nav-links" aria-label="تنقل المتجر"><a href="/products/" aria-current="page">كل المنتجات</a><a href="/tools/">الأدوات المجانية</a><a href="/services/">الخدمات</a></nav>
-<div class="pf-nav-buy"><a class="ds-btn ds-btn--primary" href="/tools/" data-cta-location="header">الأدوات المجانية</a>${nav}</div>
-</div></header>
+${header}
 <main id="main">
 <section class="pf-catalog"><div class="ds-container">
 <div class="pf-head"><div><h1>المنتجات</h1><p>كل منتج جاهز للاستخدام بسعر واحد ودفعة واحدة، والتسليم على واتساب بعد تأكيد الدفع.</p></div></div>

@@ -580,5 +580,25 @@ function setupRegistryBackedUI(){
     }
   }).catch(()=>{});
 }
+// Store pages ship the site header as markup (no header.js), so the same menu
+// behaviour is wired here: one header for the whole site, one toggle.
+function setupSiteHeader(){
+  const shell=document.querySelector(".site-header-shell");
+  if(!shell) return;
+  const button=shell.querySelector(".site-header-menu-btn");
+  const menu=shell.querySelector("#siteHeaderMobile");
+  if(!button||!menu) return;
+  const setOpen=open=>{
+    button.setAttribute("aria-expanded",String(open));
+    button.setAttribute("aria-label",open?"إغلاق القائمة":"فتح القائمة");
+    button.textContent=open?"×":"☰";
+    menu.hidden=!open;
+  };
+  button.addEventListener("click",()=>setOpen(menu.hidden));
+  menu.addEventListener("click",event=>{if(event.target.closest("a"))setOpen(false)});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!menu.hidden){setOpen(false);button.focus()}});
+  window.addEventListener("resize",()=>{if(innerWidth>900)setOpen(false)});
+}
+setupSiteHeader();
 setupCatalogSearch();
 setupRegistryBackedUI();

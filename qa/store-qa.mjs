@@ -81,7 +81,9 @@ for(const p of products){
     if(!/src="\.\.\/\.\.\/script\.js(?:\?[^"]*)?"/.test(html)) fail(p.slug+": unified script.js missing");
     const hasLegacyMobileNav=html.includes('id="menuToggle"')&&html.includes('id="mobileNav"');
     const hasDetailsMobileNav=html.includes('class="mobile-menu"')&&html.includes('class="menu-toggle"')&&html.includes('class="mobile-nav"');
-    if(!hasLegacyMobileNav&&!hasDetailsMobileNav) fail(p.slug+": mobile navigation controls missing");
+    // Store pages carry the site header itself, so its menu button and panel are the controls.
+    const hasSiteHeaderNav=html.includes('class="site-header-menu-btn"')&&html.includes('id="siteHeaderMobile"')&&read("script.js").includes("setupSiteHeader()");
+    if(!hasLegacyMobileNav&&!hasDetailsMobileNav&&!hasSiteHeaderNav) fail(p.slug+": mobile navigation controls missing");
     if(!html.includes('data-cta-location="header"')) fail(p.slug+": tracked header buy CTA missing");
     const beforeDetails=html.split('pf-more')[0];
     if(!beforeDetails.includes(`data-product-name="${p.name}"`)) fail(p.slug+": product name missing above the collapsed details");

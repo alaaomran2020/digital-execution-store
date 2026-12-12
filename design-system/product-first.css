@@ -138,23 +138,8 @@ h2.pf-more-title{margin-bottom:var(--ds-space-3);font-size:var(--ds-h3)}
 body:has(.pf-mobilebar) main{padding-bottom:78px}
 @media(min-width:880px){.pf-mobilebar{display:none}}
 
-/* Product-page top bar: brand, buy action, menu. header.js leaves it alone
-   because it carries the app-header class, so a buyer never loses the CTA. */
-.pf-topbar{background:var(--ds-surface);border-bottom:1px solid var(--ds-border);position:sticky;top:0;z-index:70}
-.pf-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;width:min(var(--ds-container),calc(100% - var(--ds-gutter-mobile)));margin-inline:auto}
-.pf-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-.pf-brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ds-gradient-brand);color:var(--ds-on-primary);font-size:13px;font-weight:700}
-.pf-nav-links{display:none;align-items:center;gap:var(--ds-space-4);font-size:var(--ds-text-sm);font-weight:600;color:var(--ds-muted)}
-.pf-nav-links a:hover{color:var(--ds-primary)}
-@media(min-width:880px){.pf-nav-links{display:flex}}
-.pf-nav-buy{display:flex;align-items:center;gap:10px}
-.pf-topbar .mobile-menu{position:relative}
-.pf-topbar .mobile-menu summary{list-style:none;cursor:pointer;font-size:20px;line-height:1;padding:6px 10px;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm)}
-.pf-topbar .mobile-menu summary::-webkit-details-marker{display:none}
-.pf-topbar .mobile-menu nav{position:absolute;inset-inline-end:0;top:calc(100% + 6px);min-width:190px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);box-shadow:var(--ds-shadow);padding:6px;z-index:80}
-.pf-topbar .mobile-menu nav a{display:block;padding:10px;border-radius:8px;font-size:14px}
-@media(min-width:880px){.pf-topbar .mobile-menu{display:none}}
-@media(max-width:879px){.pf-nav-buy .ds-btn{display:none}}
+/* Store pages use the shared site header (header.css); nothing store-specific
+   is layered on top of it, so a visitor sees the same header everywhere. */
 
 /* Lightbox */
 .pf-lightbox{position:fixed;inset:0;z-index:200;background:#0b1220e6;display:grid;place-items:center;padding:18px}

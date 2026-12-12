@@ -70,8 +70,49 @@ export function media(product, prefix, size) {
   const img = `<img src="${src}" alt="${esc(product.name)}"${size === 'hero' ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" width="1200" height="750">`;
   const picture = small && !blank ? `<picture><source type="image/webp" srcset="${prefix}${small}">${img}</picture>` : img;
   const cover = blank ? `<span class="pf-cover" data-family="${familyOf(product).key}"><b>${esc(product.name)}</b><small>${esc(product.category || '')}</small></span>` : '';
-  const tag = !blank && product.category ? `<span class="pf-card-tag">${esc(product.category)}</span>` : '';
+  const tag = !blank ? `<span class="pf-card-tag">${esc(fieldOf(product).label)}</span>` : '';
   return `${picture}${cover}${tag}`;
+}
+
+
+/* ---------- buyer-facing field ----------
+   The registry names each product's field in `category` and `market.audience`.
+   These rules shorten those words to a label a buyer recognises ("قانون",
+   "عيادات"). They only rewrite wording that is already in the registry; an
+   unknown field falls through to the category string itself, so a new product
+   never needs a code change. */
+export const FIELD_RULES = [
+  {key: 'accounting', label: 'محاسبة', test: /محاسب/},
+  {key: 'legal', label: 'قانون', test: /قانون|محام/},
+  {key: 'agriculture', label: 'زراعة', test: /زراع/},
+  {key: 'teaching', label: 'تعليم', test: /تعليم|مدرس|معلم/},
+  {key: 'clinics', label: 'عيادات', test: /عياد|مركز طبي|طبي/},
+  {key: 'design', label: 'تصميم', test: /تصميم|مصمم/},
+  {key: 'offices', label: 'مكاتب خدمات', test: /مكاتب|خدمات مهنية/},
+  {key: 'commerce', label: 'تجارة وبيع', test: /تجارة|بيع|متجر|سوشيال/},
+  {key: 'freelance', label: 'عمل حر', test: /عمل حر|مستقل/},
+];
+export const fieldOf = (product) => {
+  const text = [product.category, ...(product.market?.audience || [])].filter(Boolean).join(' ');
+  const rule = FIELD_RULES.find((item) => item.test.test(text));
+  return rule ? {key: rule.key, label: rule.label} : {key: 'other', label: String(product.category || 'منتجات')};
+};
+
+/* ---------- one site header for the whole site ----------
+   Same markup and classes header.js renders, so the store pages and the rest of
+   the site share one header. Rendered at build time, which is why the catalogue
+   link can be present only while the store is open. */
+export function siteHeader({links, cta}) {
+  const nav = links.map(([href, label, extra = '']) => `<a href="${href}"${extra}>${label}</a>`).join('');
+  return `<header class="site-header-shell">
+<div class="site-announcement"><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span lang="en" dir="ltr">MADE FOR YOUR NEXT STEP</span></div>
+<div class="site-header-nav">
+<a class="site-header-brand" href="/"><span class="site-header-brand-mark" aria-hidden="true">DE</span><span class="site-header-brand-text"><strong lang="en" dir="ltr">Digital Execution</strong><small lang="ar" dir="rtl">أدوات رقمية وخدمات تصميم</small></span></a>
+<nav class="site-header-links" aria-label="التنقل الرئيسي">${nav}</nav>
+<div class="site-header-actions"><a class="site-header-cta" href="${cta[0]}"${cta[2] || ''}>${cta[1]}</a><button class="site-header-menu-btn" type="button" aria-expanded="false" aria-controls="siteHeaderMobile" aria-label="فتح القائمة">☰</button></div>
+</div>
+<nav class="site-header-mobile" id="siteHeaderMobile" aria-label="قائمة الهاتف" hidden>${nav}</nav>
+</header>`;
 }
 
 const attributes = (product) => ({
@@ -88,7 +129,7 @@ const attrs = (product) => Object.entries(attributes(product)).map(([key, value]
 export function catalogCard(product, prefix = '../') {
   const href = `${prefix}${esc(product.product_url)}`;
   const search = [product.name, product.short_description, product.category, ...(product.market?.audience || []), product.slug].filter(Boolean).join(' ');
-  return `<article class="pf-card" data-product-card data-family="${familyOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>
+  return `<article class="pf-card" data-product-card data-family="${familyOf(product).key}" data-field="${fieldOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>
 <div class="pf-card-media">${media(product, prefix, 'card')}</div>
 <div class="pf-card-body"><h2 class="pf-card-name"><a href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">${esc(product.name)}</a></h2><p class="pf-card-line">${esc(product.short_description || product.offer?.outcome || '')}</p>
 <div class="pf-card-foot"><span class="pf-price">${product.price} جنيه</span><a class="ds-btn ds-btn--primary pf-card-cta" href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">شوف المنتج</a></div></div></article>`;
