@@ -1,0 +1,28 @@
+// POST /api/orders   create an order (prices come from the registry, never the client)
+// GET  /api/orders?ref=…&token=…   the buyer reads their own order
+import {json, fail, loadCatalogue, validateCart, validateCustomer, createOrder, orderForBuyer, readOrder} from './_lib.js';
+
+export async function onRequestPost({request, env}) {
+  let body;
+  try { body = await request.json(); } catch { return fail('invalid json'); }
+  let catalogue;
+  try { catalogue = await loadCatalogue(env, request); } catch { return fail('catalogue unavailable', 503); }
+  const cart = validateCart(body?.items, catalogue);
+  if (cart.error) return fail(cart.error);
+  const who = validateCustomer(body?.customer);
+  if (who.error) return fail(who.error);
+  const {order, buyerToken} = await createOrder(env, {items: cart.items, customer: who.customer});
+  return json({reference: order.reference, state: order.state, totals: order.totals, buyerToken, createdAt: order.createdAt}, 201);
+}
+
+export async function onRequestGet({request, env}) {
+  const url = new URL(request.url);
+  const reference = url.searchParams.get('ref') || '';
+  const token = url.searchParams.get('token') || '';
+  const order = await orderForBuyer(env, reference, token);
+  if (!order) return fail('not found', 404);
+  const {customer, ...rest} = order;
+  return json({...rest, customer: {name: customer.name, phone: customer.phone.slice(-4).padStart(customer.phone.length, '*'), email: customer.email ? customer.email.replace(/^(.).*@/, '$1***@') : ''}});
+}
+
+export async function onRequestOptions() { return new Response(null, {status: 204}); }

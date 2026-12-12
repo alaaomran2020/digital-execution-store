@@ -10,29 +10,48 @@
 </head><body class="ds-page">
 <main id="main"><div class="commerce-page">
 <h1>تحميل الطلب</h1>
-<div id="deliveryBody"></div>
+<div id="deliveryBody"><div class="cx-card"><p class="cx-muted">جاري التحقق من الرابط…</p></div></div>
 </div></main>
 <script type="module">
-import {findOrder} from '/assets/commerce/commerce.js';
+import {apiCheckLink} from '/assets/commerce/commerce.js';
 const body=document.getElementById('deliveryBody');
 const params=new URLSearchParams(location.search);
 const ref=params.get('ref')||'';
 const token=params.get('t')||'';
-const order=findOrder(ref);
-const refuse=(reason,detail)=>body.innerHTML=`<div class="cx-card"><p class="cx-warn">الرابط غير صالح: ${reason}</p><p class="cx-muted">${detail||''}</p><p class="cx-muted">لو محتاج الملف، كلّم المتجر على واتساب برقم الطلب.</p></div>`;
+const downloadUrl=`/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(token)}`;
+const when=(iso)=>{ try{ return new Date(iso).toLocaleString('ar-EG'); }catch{ return ''; } };
 
-if(!order) refuse('مفيش طلب بالرقم ده على الجهاز','افتح الرابط من نفس المتصفح اللي اتعمل عليه الطلب، أو اطلب من المتجر يبعته تاني.');
-else if(order.state!=='delivered') refuse('الطلب لسه مش مسلّم','الحالة الحالية: '+(order.state==='paid'?'مدفوع — استنى رابط التسليم':'بانتظار تأكيد الدفع'));
-else if(!order.delivery?.token||order.delivery.token!==token) refuse('الرابط مش مطابق للطلب','الرابط ده مش اللي المتجر أصدره للطلب '+order.reference);
-else if(order.delivery.revokedAt) refuse('الرابط اتلغى','المتجر لغى الرابط ده. اطلب رابط جديد.');
-else if(new Date(order.delivery.expiresAt).getTime()<=Date.now()) refuse('الرابط انتهت صلاحيته','الصلاحية كانت لحد '+new Date(order.delivery.expiresAt).toLocaleString('ar-EG'));
-else{
-  body.innerHTML=`<div class="cx-card">
-    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="delivered">تم التسليم</span></div>
-    ${order.items.map((i)=>`<div class="cx-row"><strong>${i.name}</strong><small>النسخة ${i.qty}</small></div>`).join('')}
-    <p class="cx-note">الرابط صالح لحد ${new Date(order.delivery.expiresAt).toLocaleString('ar-EG')}، ومربوط بالطلب ده بس.</p>
-  </div>
-  <div class="cx-card"><h2>الملفات</h2><p>ملفات الطلب بتتبعت من المتجر على واتساب بعد ما الدفع يتأكد. الرابط ده بيثبت إن الطلب مسلّم ومينفعش يتحوّل لطلب تاني.</p><a class="ds-btn" href="https://wa.me/201011673107?text=${encodeURIComponent('عايز أستلم ملفات الطلب '+order.reference)}" target="_blank" rel="noopener noreferrer">اطلب الملفات على واتساب</a></div>`;
+function refuse(title,detail){
+  body.innerHTML=`<div class="cx-card"><p class="cx-warn">الرابط غير صالح: ${title}</p><p class="cx-muted">${detail||''}</p><p class="cx-muted">لو محتاج الملف، كلّم المتجر على واتساب برقم الطلب.</p><p><a class="ds-btn" href="https://wa.me/201011673107?text=${encodeURIComponent('عايز رابط تحميل جديد للطلب '+ref)}" target="_blank" rel="noopener noreferrer">اطلب رابط جديد</a></p></div>`;
 }
+
+const REASONS={
+  malformed:['الرابط ناقص','الرابط مش كامل. انسخه كله من الرسالة.'],
+  'unknown token':['الرابط مش معروف','يمكن الرابط قديم واتشال. اطلب رابط جديد.'],
+  'bad signature or wrong order':['الرابط مش مطابق للطلب','الرابط ده اتعمل لطلب تاني، أو اتعدّل.'],
+  revoked:['الرابط اتلغى','المتجر لغى الرابط ده. اطلب رابط جديد.'],
+  expired:['الرابط انتهت صلاحيته','الصلاحية كانت لحد وقت معين وخلصت. اطلب رابط جديد.'],
+  'download secret is not configured':['التحميل مش متفعّل','المتجر لسه مظبطش التخزين. كلّمه على واتساب.'],
+};
+
+async function run(){
+  if(!ref||!token) return refuse('الرابط ناقص','افتح الرابط كامل من الرسالة اللي وصلك.');
+  try{
+    const check=await apiCheckLink(ref,token);
+    body.innerHTML=`<div class="cx-card">
+      <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${check.reference}</strong></div><span class="cx-state" data-state="delivered">تم التسليم</span></div>
+      <p class="cx-note">الرابط صالح لحد ${when(check.expiresAt)}، ومربوط بالطلب ده بس. التحقق بيحصل على السيرفر عند كل تحميل.</p>
+      <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="dl">حمّل الملف</a></div>
+      <p class="cx-muted">لو الملف لسه مش مرفوع على المتجر، التحميل بيرجع رسالة واضحة بدل ملف فاضي.</p>
+    </div>`;
+    const dl=document.getElementById('dl');
+    dl.href=downloadUrl;
+    dl.addEventListener('click',()=>{ setTimeout(run, 1500); });
+  }catch(err){
+    const [title,detail]=REASONS[err.code]||['مش قادر أتحقق من الرابط','جرّب تاني بعد شوية، أو اطلب رابط جديد من المتجر.'];
+    refuse(title,detail);
+  }
+}
+run();
 </script>
 </body></html>

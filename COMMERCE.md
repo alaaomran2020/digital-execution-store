@@ -1,64 +1,70 @@
 # Commerce (phase 2)
 
-The store is a static site on GitHub Pages. This document says exactly what the
-commerce layer does today, where the static host stops being enough, and what the
-smallest honest next step is.
+The storefront is static. Orders, payment confirmation and file delivery now run
+on Cloudflare Pages Functions in this repo (`functions/api/`), so the buyer and the
+seller read the same record and the download link is checked on a server, not in
+a browser. This document says what runs where, what the tests cover, and what is
+still open.
 
 ## What exists now
 
 | Piece | Where | What it really does |
 | --- | --- | --- |
-| Cart | `assets/commerce/commerce.js` + `/cart/` | Lines in `localStorage` (`de:cart:v1`), quantities 1–20, totals computed from the registry price, survives a refresh, one column on a phone. |
-| Checkout | `/cart/` | Name, phone, email + the cart. Creates an order with a unique reference (`DE-YYMMDD-XXXX`) and lands on `/order/?ref=...`. No card data, no PIN, no OTP, no payment inside the browser. |
-| Order record | `/order/`, `localStorage` (`de:orders:v1`) | The order exists as a record with a state and a history, on the device that created it. |
-| Payment instruction | `/order/` | Amount, Vodafone Cash number `01011673107`, and the order reference as the transfer note. The WhatsApp handoff is prefilled with the whole order. |
-| State machine | `commerce.js` | `draft → awaiting_payment → paid → delivered`, plus `cancelled` and `expired`. `paid` is reachable only with actor `seller`; the buyer's browser cannot mark an order paid, and no code treats a screenshot or a client signal as proof. |
-| Admin | local file only (not published) | Lists the orders on that machine, imports an order pasted as JSON, marks it paid, issues a delivery link with an expiry, revokes it. It is deliberately **not** part of the published site: a public page that can mint delivery links would let any visitor forge one. |
-| Delivery | `/delivery/?ref=…&t=…` | Accepts a link only when the order is `delivered`, the token equals the one the seller issued, it is not revoked, and it has not expired. Otherwise it says which check failed. |
+| Cart | `assets/commerce/commerce.js` + `/cart/` | Lines in `localStorage` (`de:cart:v1`), quantities 1–20, totals from the registry price, survives a refresh, one column on a phone. |
+| Checkout | `/cart/` → `POST /api/orders` | Name, phone, email + slugs and quantities. The **server** prices the cart from `data/products.json`; a price sent by the browser is ignored. Returns the reference (`DE-YYMMDD-XXXX`) and a buyer token. |
+| Order record | `order:<reference>` in KV | One shared record with a state, a history and the customer details. The buyer reads it back at `/order/?ref=…` with the token kept on that device (`de:tickets:v1`). No card data, no PIN, no OTP, no payment inside the page. |
+| Payment instruction | `/order/` | Amount, Vodafone Cash number `01011673107`, the order reference as the transfer note, and a prefilled WhatsApp handoff. |
+| State machine | `assets/commerce/commerce.js` + `functions/api/_lib.js` | `draft → awaiting_payment → paid → delivered`, plus `cancelled` and `expired`. `paid` is reachable only through `POST /api/admin/confirm`, which needs the seller's passphrase. Nothing in a browser can mark an order paid. |
+| Seller page | `/admin/` | Asks for the store passphrase, keeps it in `sessionStorage` for the tab, and sends it as `x-seller-passphrase` on every call. The page contains no secret: without the passphrase every endpoint answers 401. |
+| Delivery | `/delivery/?ref=…&t=…` | The page asks `GET /api/download?…&check=1` and shows the state the **server** reports. The download itself goes through `GET /api/download`, which verifies the signature, the expiry, the revocation and that the link belongs to that order before streaming the file. |
 
-`qa/commerce-qa.mjs` tests the core in node (34 checks). `test-commerce.mjs`
-drives the whole path in headless Chrome, desktop and 390px (23 checks).
+## The four endpoints
 
-## The limit, stated plainly
+| Endpoint | Who may call it | What it does |
+| --- | --- | --- |
+| `POST /api/orders` | anyone | Validates the cart against the registry, validates the customer, writes `order:<ref>` and `buyer:<sha256(token)>`. Refuses unknown products, a bad phone, an empty cart, more than 10 lines. |
+| `GET /api/orders?ref=&token=` | the buyer who placed it | Returns the order with phone and email masked. A wrong or missing token is a 404, not a hint. |
+| `GET /api/admin/orders`, `POST /api/admin/confirm`, `POST /api/admin/delivery`, `DELETE /api/admin/delivery` | the seller only | List orders, move `awaiting_payment → paid`, issue a link (`dl:<tokenId>`, expiry ≤ 720 hours, HMAC over `tokenId.reference`), revoke it. |
+| `GET /api/download?ref=&t=` | anyone holding a live link | Verifies HMAC signature, order match, revocation and expiry, then streams the object from the `FILES` bucket. `&check=1` returns the same verdict as JSON for the delivery page. |
 
-A static host cannot hold a shared order record, and it cannot gate a file.
+Bindings the functions need (Cloudflare → Pages → Settings → Variables and Bindings):
 
-- **Orders live on one device.** The buyer's order record is in their browser; the
-  seller's copy is in his browser after he pastes the WhatsApp text (or opens the
-  order on the same device). There is no server that both sides read. Clearing
-  browser data loses the record, and two devices do not see the same orders.
-- **Nothing that mints a delivery link is published.** The admin tool lives on the seller's machine only. Until phase 3 gives it real authentication it does not ship to the site, so an anonymous visitor has nothing to open and nothing to mint.
-- **The delivery link proves the seller issued it, not that the file is private.**
-  The page compares the link with the token it stored when the seller issued it, so
-  a forged, revoked or expired link is refused. But if the file itself sat on the
-  public host, anyone with its URL could fetch it. So the files stay off the public
-  host and are sent on WhatsApp after confirmation, which is what happens today.
-- **Nothing here can charge or verify a payment.** That is by design: Vodafone Cash
-  to the owner's number, confirmed by him.
+| Name | Kind | Why |
+| --- | --- | --- |
+| `ORDERS` | KV namespace | Orders and delivery tokens. |
+| `SELLER_PASSPHRASE` | secret | The seller gate. Long random string; never in the repo. |
+| `DOWNLOAD_SECRET` | secret | HMAC key for delivery tokens. Rotating it invalidates every live link. |
+| `FILES` | R2 bucket (optional) | The files themselves. Without it a link answers 503 instead of pretending to download. |
 
-## The smallest honest upgrade
+## Tests
 
-One server-side function and one private bucket, both free at this volume:
+| Script | What it proves |
+| --- | --- |
+| `qa/commerce-qa.mjs` (28 checks) | Totals, references, the state machine, the payment instruction, and that the client module no longer exports any token signer or order creator. |
+| `qa/commerce-api-qa.mjs` (32 checks) | The handlers directly: create, buyer read, seller gate, confirm, issue, download, wrong order, tampered, revoked, expired, unconfigured bindings. |
+| `qa/commerce-e2e-qa.mjs` (38 checks) | The same path over real HTTP against `qa/commerce-dev-server.mjs`, which mounts the real handlers with an in-memory KV and a placeholder file. |
+| `/tmp/e2e-ui.mjs` (36 checks × desktop + 390px) | A real headless Chrome drives the pages: add to cart, checkout, order page, a refused confirm from the page, seller login with a wrong and a right passphrase, confirm, issue, download, wrong order, tampered, revoked, and the buyer's page following the server state. |
 
-1. `POST /orders` — creates the order server-side and returns the reference. The
-   buyer's page keeps the reference, not the source of truth.
-2. `GET /admin/orders` — lists orders for the seller, behind his own login.
-3. `POST /orders/:ref/confirm` — the only path to `paid`, callable only by him.
-4. `GET /delivery/:token` — a short-lived signed URL (for example Cloudflare R2 or
-   S3 presigned, 15 minutes) that streams the file and never exposes a stable path.
+`qa/commerce-dev-server.mjs` is a local stand-in for Pages: static files from the
+repo root plus `/api/*` wired to the same functions. It is how the browser checks
+run before anything is deployed.
 
-Cloudflare Pages Functions + R2 on the free tier covers all four without a card.
-It changes hosting configuration, which the owner has ruled out for now, so the
-current design keeps every one of those calls behind a single boundary:
-`createOrder`, `transition(order, to, actor)`, `signDeliveryToken`/`verifyDeliveryToken`.
-A gateway later replaces the payment instruction and the `paid` transition only;
-the cart, the order shape, the admin and the delivery page stay as they are.
+## What is still open
+
+- **A passphrase is not authentication.** It is one shared secret, it does not
+  identify who used it, and it cannot be revoked per device. Phase 3 replaces it
+  with a real login (Cloudflare Access or an account table with hashed passwords).
+- **No payment gateway.** Vodafone Cash transfer, confirmed by hand. Nothing here
+  treats a transfer as received until the seller confirms it.
+- **Files must be uploaded to the bucket by hand.** There is no seller UI for
+  uploads yet; a link points at `<reference>/package.zip` in `FILES`.
+- **The delivery link is a bearer token.** Anyone it is forwarded to can use it
+  until it expires or is revoked. That is why the default lifetime is short.
+- **KV is eventually consistent.** A confirmation written in one region can take a
+  moment to be visible elsewhere. Fine for this volume; worth knowing.
 
 ## Deliberately not built
 
-- No payment gateway, no keys, no merchant account.
-- No order database, no fake backend, no paid service.
-- No full admin panel (phase 3): the current page is the minimum that can mark an
-  order paid and hand out a link.
-- No stock for digital products (unlimited by nature); physical stock is not
-  invented for a catalogue that has no physical products yet.
+No card data, no OTP, no PIN, no "payment received" screen that the buyer can
+trigger, no public page that can mint a link, no third-party analytics on the
+order pages, and no tax or shipping line the store does not actually charge.

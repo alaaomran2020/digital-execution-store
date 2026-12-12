@@ -1,8 +1,9 @@
-/* Digital Execution commerce core.
-   One payment-confirmation boundary, one order state machine, and a cart that
-   survives a refresh. Everything here runs in the buyer's browser: the store is
-   a static site, so the order record lives on the device that created it and the
-   seller's copy travels in the WhatsApp handoff. See COMMERCE.md for the limits. */
+/* Digital Execution commerce client.
+   The order itself lives on the server (Cloudflare Pages Functions in /functions).
+   This module holds what a browser needs: the state machine for display, money
+   maths for the cart preview, the cart on this device, and thin API calls. It
+   never mints a delivery link and never marks an order paid — the server owns
+   both, and refuses any call that lacks the seller's passphrase. See COMMERCE.md. */
 
 export const PAYMENT = {
   method: 'Vodafone Cash',
@@ -12,7 +13,8 @@ export const PAYMENT = {
 
 export const STATES = ['draft', 'awaiting_payment', 'paid', 'delivered', 'cancelled', 'expired'];
 
-// Only the seller moves an order to paid. Nothing in the buyer's browser may.
+// Only the seller moves an order to paid. The server enforces this; this copy is
+// for rendering and for the tests.
 const TRANSITIONS = {
   draft: ['awaiting_payment', 'cancelled'],
   awaiting_payment: ['paid', 'cancelled', 'expired'],
@@ -31,6 +33,13 @@ export function assertTransition(from, to, actor) {
   return true;
 }
 
+export function transition(order, to, actor, now = new Date()) {
+  assertTransition(order.state, to, actor);
+  const next = {...order, state: to, history: [...(order.history || []), {state: to, at: now.toISOString(), actor}]};
+  if (to === 'paid') next.payment = {...next.payment, confirmedBy: actor, confirmedAt: now.toISOString()};
+  return next;
+}
+
 /* ---------- money ---------- */
 export const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
@@ -42,7 +51,7 @@ export function computeTotals(items) {
   return {count, subtotal, total: subtotal, currency: 'EGP'};
 }
 
-/* ---------- order reference ---------- */
+/* ---------- order reference (display only; the server issues the real one) ---------- */
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export function makeReference(now = new Date(), random = Math.random) {
   const stamp = `${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
@@ -51,84 +60,9 @@ export function makeReference(now = new Date(), random = Math.random) {
   return `DE-${stamp}-${tail}`;
 }
 
-export function createOrder({items, customer, now = new Date(), existingRefs = [], random = Math.random}) {
-  const clean = (Array.isArray(items) ? items : []).map((item) => ({
-    slug: String(item.slug),
-    name: String(item.name),
-    price: Number(item.price),
-    qty: Math.max(1, Math.min(20, Number(item.qty) || 1)),
-  }));
-  if (!clean.length) throw new Error('empty order');
-  let reference = makeReference(now, random);
-  let guard = 0;
-  while (existingRefs.includes(reference) && guard < 50) { reference = makeReference(now, random); guard += 1; }
-  const totals = computeTotals(clean);
-  return {
-    schema: 1,
-    reference,
-    state: 'awaiting_payment',
-    createdAt: now.toISOString(),
-    items: clean,
-    totals,
-    customer: {
-      name: String(customer?.name || '').trim(),
-      phone: String(customer?.phone || '').trim(),
-      email: String(customer?.email || '').trim(),
-    },
-    payment: {method: PAYMENT.method, number: PAYMENT.number, note: reference, confirmedBy: null, confirmedAt: null},
-    delivery: {token: null, issuedAt: null, expiresAt: null, revokedAt: null},
-    history: [{state: 'draft', at: now.toISOString(), actor: 'buyer'}, {state: 'awaiting_payment', at: now.toISOString(), actor: 'buyer'}],
-  };
-}
-
-export function transition(order, to, actor, now = new Date()) {
-  assertTransition(order.state, to, actor);
-  const next = {...order, state: to, history: [...order.history, {state: to, at: now.toISOString(), actor}]};
-  if (to === 'paid') next.payment = {...next.payment, confirmedBy: actor, confirmedAt: now.toISOString()};
-  return next;
-}
-
-/* ---------- delivery tokens ----------
-   A link carries the order reference, an expiry and a nonce, signed with a key
-   derived from a passphrase only the seller holds. The signature is verified in
-   the page, so a forged or edited link fails. It cannot stop someone who has the
-   file URL from sharing it: the file is not on the public host. See COMMERCE.md. */
-const enc = new TextEncoder();
-const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-const unb64url = (text) => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
-
-async function keyFrom(passphrase) {
-  const digest = await crypto.subtle.digest('SHA-256', enc.encode(`de-delivery:${passphrase}`));
-  return crypto.subtle.importKey('raw', digest, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign', 'verify']);
-}
-
-export async function signDeliveryToken({orderRef, expiresAt, nonce}, passphrase) {
-  const payload = b64url(enc.encode(JSON.stringify({orderRef, exp: new Date(expiresAt).toISOString(), nonce})));
-  const key = await keyFrom(passphrase);
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(payload));
-  return `${payload}.${b64url(new Uint8Array(sig))}`;
-}
-
-export async function verifyDeliveryToken(token, passphrase, {orderRef, now = new Date(), revoked = false} = {}) {
-  if (typeof token !== 'string' || !token.includes('.')) return {ok: false, reason: 'malformed'};
-  const [payload, sig] = token.split('.');
-  let data;
-  try { data = JSON.parse(new TextDecoder().decode(unb64url(payload))); } catch { return {ok: false, reason: 'malformed'}; }
-  let valid = false;
-  try {
-    const key = await keyFrom(passphrase);
-    valid = await crypto.subtle.verify('HMAC', key, unb64url(sig), enc.encode(payload));
-  } catch { valid = false; }
-  if (!valid) return {ok: false, reason: 'bad-signature'};
-  if (orderRef && data.orderRef !== orderRef) return {ok: false, reason: 'wrong-order'};
-  if (revoked) return {ok: false, reason: 'revoked'};
-  if (new Date(data.exp).getTime() <= now.getTime()) return {ok: false, reason: 'expired'};
-  return {ok: true, payload: data};
-}
-
-/* ---------- storage (browser only) ---------- */
+/* ---------- storage on this device ---------- */
 const CART_KEY = 'de:cart:v1';
-const ORDERS_KEY = 'de:orders:v1';
+const TICKETS_KEY = 'de:tickets:v1'; // reference -> buyer token, for orders placed on this device
 const hasStorage = () => typeof localStorage !== 'undefined';
 
 export function loadCart() {
@@ -152,19 +86,42 @@ export function setQty(slug, qty) {
 export function removeFromCart(slug) { const items = loadCart().filter((item) => item.slug !== slug); saveCart(items); return items; }
 export function clearCart() { saveCart([]); }
 
-export function loadOrders() {
-  if (!hasStorage()) return [];
-  try { const raw = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
+export function loadTickets() {
+  if (!hasStorage()) return {};
+  try { const raw = JSON.parse(localStorage.getItem(TICKETS_KEY) || '{}'); return raw && typeof raw === 'object' ? raw : {}; } catch { return {}; }
 }
-export function saveOrders(orders) { if (hasStorage()) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); }
-export function upsertOrder(order) {
-  const orders = loadOrders();
-  const index = orders.findIndex((item) => item.reference === order.reference);
-  if (index >= 0) orders[index] = order; else orders.push(order);
-  saveOrders(orders);
-  return orders;
+export function saveTicket(reference, buyerToken) {
+  if (!hasStorage()) return;
+  const tickets = loadTickets();
+  tickets[reference] = buyerToken;
+  localStorage.setItem(TICKETS_KEY, JSON.stringify(tickets));
 }
-export function findOrder(reference) { return loadOrders().find((order) => order.reference === reference) || null; }
+export function ticketFor(reference) { return loadTickets()[reference] || ''; }
+
+/* ---------- API ---------- */
+async function call(path, {method = 'GET', body, passphrase} = {}) {
+  const headers = {};
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  if (passphrase) headers['x-seller-passphrase'] = passphrase;
+  const response = await fetch(path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body)});
+  let data = null;
+  try { data = await response.json(); } catch { data = null; }
+  if (!response.ok) {
+    const error = new Error((data && data.error) || `HTTP ${response.status}`);
+    error.status = response.status;
+    error.code = data && data.error;
+    throw error;
+  }
+  return data;
+}
+
+export const apiCreateOrder = (items, customer) => call('/api/orders', {method: 'POST', body: {items, customer}});
+export const apiGetOrder = (reference, buyerToken) => call(`/api/orders?ref=${encodeURIComponent(reference)}&token=${encodeURIComponent(buyerToken)}`);
+export const apiSellerOrders = (passphrase) => call('/api/admin/orders', {passphrase});
+export const apiSellerConfirm = (passphrase, reference) => call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase});
+export const apiSellerIssue = (passphrase, reference, hours = 72) => call('/api/admin/delivery', {method: 'POST', body: {reference, hours}, passphrase});
+export const apiSellerRevoke = (passphrase, reference) => call('/api/admin/delivery', {method: 'DELETE', body: {reference}, passphrase});
+export const apiCheckLink = (reference, token) => call(`/api/download?ref=${encodeURIComponent(reference)}&t=${encodeURIComponent(token)}&check=1`);
 
 /* ---------- payment instruction ---------- */
 export function paymentInstruction(order) {

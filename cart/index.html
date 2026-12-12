@@ -10,7 +10,7 @@
 </head><body class="ds-page">
 <main id="main"><div class="commerce-page">
 <h1>سلة الشراء</h1>
-<p class="commerce-lede">المنتجات رقمية، والتسليم على واتساب بعد تأكيد الدفع. السلة محفوظة على جهازك.</p>
+<p class="commerce-lede">المنتجات رقمية، والتسليم على واتساب بعد تأكيد الدفع. السلة محفوظة على جهازك، والطلب بيتسجل على السيرفر برقم ترجعله في أي وقت.</p>
 <div id="cartBody"></div>
 <div class="cx-card" id="checkoutCard" hidden>
   <h2>بيانات الطلب</h2>
@@ -25,7 +25,7 @@
 </div>
 </div></main>
 <script type="module">
-import {loadCart,setQty,removeFromCart,computeTotals,createOrder,upsertOrder,loadOrders} from '/assets/commerce/commerce.js';
+import {loadCart,setQty,removeFromCart,computeTotals,apiCreateOrder,saveTicket,clearCart} from '/assets/commerce/commerce.js';
 const body=document.getElementById('cartBody');
 const checkout=document.getElementById('checkoutCard');
 const money=(n)=>`${n} جنيه`;
@@ -51,20 +51,31 @@ function render(){
     row.querySelector('[data-act="remove"]').onclick=()=>{removeFromCart(slug);render()};
   });
 }
-document.getElementById('checkoutForm').addEventListener('submit',(event)=>{
+document.getElementById('checkoutForm').addEventListener('submit',async(event)=>{
   event.preventDefault();
   const error=document.getElementById('cartError');
+  const button=event.target.querySelector('button[type="submit"]');
   const name=document.getElementById('cxName').value.trim();
   const phone=document.getElementById('cxPhone').value.replace(/\s/g,'');
   const email=document.getElementById('cxEmail').value.trim();
   const fail=(message)=>{error.textContent=message;error.hidden=false};
+  error.hidden=true;
   if(name.length<3) return fail('اكتب الاسم.');
   if(!/^0?1[0-9]{8,10}$/.test(phone)) return fail('اكتب رقم موبايل صحيح.');
-  const items=loadCart();
+  const items=loadCart().map((i)=>({slug:i.slug,qty:i.qty}));
   if(!items.length) return fail('السلة فاضية.');
-  const order=createOrder({items,customer:{name,phone,email},existingRefs:loadOrders().map((o)=>o.reference)});
-  upsertOrder(order);
-  location.href=`/order/?ref=${encodeURIComponent(order.reference)}`;
+  button.disabled=true;
+  button.textContent='جاري تسجيل الطلب…';
+  try{
+    const created=await apiCreateOrder(items,{name,phone,email});
+    saveTicket(created.reference,created.buyerToken);
+    clearCart();
+    location.href=`/order/?ref=${encodeURIComponent(created.reference)}`;
+  }catch(err){
+    button.disabled=false;
+    button.textContent='أنشئ الطلب واعرض طريقة الدفع';
+    fail(err.status===400?'الطلب مرفوض: '+err.message:'تعذر تسجيل الطلب دلوقتي. جرّب تاني بعد شوية.');
+  }
 });
 render();
 </script>

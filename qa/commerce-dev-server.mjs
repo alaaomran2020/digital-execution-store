@@ -1,0 +1,122 @@
+// Local stand-in for Cloudflare Pages: serves the static site from the repo root
+// and mounts the real Functions handlers under /api/*. Used by qa/commerce-e2e-qa.mjs
+// and for browser checks before deploying. Not part of the published site.
+//
+//   node qa/commerce-dev-server.mjs --port 4173
+//
+// It keeps orders in memory (a Map standing in for KV) and serves a placeholder
+// file for every order reference (standing in for R2). The handlers themselves
+// are the same files Cloudflare runs.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.xml': 'application/xml',
+  '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.woff2': 'font/woff2',
+};
+
+export function memoryKV() {
+  const store = new Map();
+  return {
+    store,
+    async get(key) { return store.has(key) ? store.get(key) : null; },
+    async put(key, value) { store.set(key, value); },
+    async list({prefix = ''} = {}) {
+      return {keys: [...store.keys()].filter((key) => key.startsWith(prefix)).sort().map((name) => ({name}))};
+    },
+  };
+}
+
+export function createServer(env = {}) {
+  const fullEnv = {
+    ORDERS: memoryKV(),
+    ASSETS: {fetch: async (request) => serveStatic(new URL(request.url).pathname)},
+    SELLER_PASSPHRASE: env.SELLER_PASSPHRASE ?? 'local-seller-pass',
+    DOWNLOAD_SECRET: env.DOWNLOAD_SECRET ?? 'local-download-secret',
+    FILES: {
+      async get(key) {
+        const reference = key.split('/')[0];
+        if (!(await fullEnv.ORDERS.get(`order:${reference}`))) return null;
+        return {body: Buffer.from(`DELIVERY PACKAGE for ${reference}\n`), httpMetadata: {contentType: 'application/zip'}};
+      },
+    },
+    ...env,
+  };
+
+  const handlers = {};
+  const load = async (name) => (handlers[name] ??= await import(path.join(root, 'functions/api', name)));
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    try {
+      if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+      return await staticFile(req, res, url);
+    } catch (error) {
+      res.writeHead(500, {'content-type': 'application/json; charset=utf-8'});
+      res.end(JSON.stringify({error: String(error && error.message || error)}));
+    }
+  });
+
+  async function api(req, res, url) {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = chunks.length ? Buffer.concat(chunks) : undefined;
+    const request = new Request(url.toString(), {
+      method: req.method,
+      headers: req.headers,
+      body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body,
+    });
+    const route = {
+      '/api/orders': ['orders.js', {GET: 'onRequestGet', POST: 'onRequestPost'}],
+      '/api/admin/orders': ['admin/orders.js', {GET: 'onRequestGet'}],
+      '/api/admin/confirm': ['admin/confirm.js', {POST: 'onRequestPost'}],
+      '/api/admin/delivery': ['admin/delivery.js', {POST: 'onRequestPost', DELETE: 'onRequestDelete'}],
+      '/api/download': ['download.js', {GET: 'onRequestGet'}],
+    }[url.pathname];
+    if (!route) return json(res, {error: 'not found'}, 404);
+    const [file, methods] = route;
+    const handlerName = methods[req.method];
+    if (!handlerName) return json(res, {error: 'method not allowed'}, 405);
+    const module = await load(file);
+    const response = await module[handlerName]({request, env: fullEnv, params: {}});
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  }
+
+  async function staticFile(req, res, url) {
+    const response = await serveStatic(url.pathname);
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  }
+
+  async function serveStatic(pathname) {
+    let target = decodeURIComponent(pathname);
+    if (target.endsWith('/')) target += 'index.html';
+    const file = path.join(root, target);
+    if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      const notFound = path.join(root, '404.html');
+      return new Response(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'not found', {status: 404, headers: {'content-type': 'text/html; charset=utf-8'}});
+    }
+    return new Response(fs.readFileSync(file), {status: 200, headers: {'content-type': TYPES[path.extname(file)] || 'application/octet-stream'}});
+  }
+
+  return {server, env: fullEnv};
+}
+
+function json(res, body, status) {
+  res.writeHead(status, {'content-type': 'application/json; charset=utf-8'});
+  res.end(JSON.stringify(body));
+}
+
+if (process.argv[1] && process.argv[1].endsWith('commerce-dev-server.mjs')) {
+  const portArg = process.argv.indexOf('--port');
+  const port = portArg > -1 ? Number(process.argv[portArg + 1]) : 4173;
+  const {server} = createServer({SELLER_PASSPHRASE: process.env.SELLER_PASSPHRASE || 'local-seller-pass'});
+  server.listen(port, () => console.log(`dev server on http://127.0.0.1:${port} (seller passphrase: ${process.env.SELLER_PASSPHRASE || 'local-seller-pass'})`));
+}

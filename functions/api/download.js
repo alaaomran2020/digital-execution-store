@@ -1,0 +1,28 @@
+// GET /api/download?ref=…&t=… — verified server-side, then the file is streamed.
+// The file never has a stable public URL: only this endpoint can reach it.
+import {fail, verifyDelivery} from './_lib.js';
+
+export async function onRequestGet({request, env}) {
+  const url = new URL(request.url);
+  const reference = url.searchParams.get('ref') || '';
+  const token = url.searchParams.get('t') || '';
+  const probe = url.searchParams.get('check') === '1';
+  const check = await verifyDelivery(env, token, {reference});
+  if (probe) {
+    // The delivery page asks this before showing a download button.
+    if (!check.ok) return fail(check.reason, check.status || 403);
+    return new Response(JSON.stringify({ok: true, reference, expiresAt: check.record.expiresAt}), {status: 200, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'}});
+  }
+  if (!check.ok) return fail(check.reason, check.status || 403);
+  if (!env.FILES) return fail('file storage is not configured', 503);
+  const key = `${reference}/${check.record.fileKey || 'package.zip'}`;
+  const object = await env.FILES.get(key);
+  if (!object) return fail('file not found', 404);
+  return new Response(object.body, {
+    headers: {
+      'content-type': object.httpMetadata?.contentType || 'application/octet-stream',
+      'content-disposition': `attachment; filename="${key.split('/').pop()}"`,
+      'cache-control': 'no-store',
+    },
+  });
+}
