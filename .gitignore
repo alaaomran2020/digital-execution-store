@@ -9,3 +9,7 @@ private/
 products-private/
 .env
 .env.*
+
+# Paid Excel deliverables and their generators stay out of the public repo.
+# They are handed to the owner, never served from the site.
+dist/xlsx/
