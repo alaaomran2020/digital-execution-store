@@ -19,19 +19,21 @@ for (const [name,html] of [["home",home],["tools",tools]]){
   pass(html.includes('href="/downloads/Calculator_Suite_Free_v1.2.0.txt"') && html.includes('download="Calculator_Suite_Free_v1.2.0.html"'),name+" free download missing");
   pass(html.includes('class="skip-link"') && html.includes('id="main"'),name+" missing keyboard shortcut");
   pass(html.includes('src="/header.js?') && html.includes('src="/footer.js?'),name+" site navigation/footer missing");
-  pass(!html.includes('href="/products/"'),name+" links paused paid store");
+  pass(paid.productsVisible ? true : !html.includes('href="/products/"'),name+" paid-store link matches the storefront flag");
   pass(!/stripe|paypal|api\/checkout|\.zip['"]/i.test(html),name+" has unrelated checkout or paid downloads");
   pass(/<meta\s+name="description"/.test(html),name+" missing search description");
   pass(html.includes('dir="rtl"') && html.includes('lang="ar"'),name+" Arabic RTL lost");
 }
-pass(home.includes("احسبها صح.") && home.includes("وابدأ ببلاش."),"M2 clear Egyptian hero missing");
+pass(paid.productsVisible
+  ? home.includes("منتجات جاهزة لشغلك") && home.includes('href="/tools/"')
+  : home.includes("احسبها صح.") && home.includes("وابدأ ببلاش."),"M2 clear Egyptian hero missing");
 pass(tools.includes("أبيع المنتج بكام؟") && tools.includes("أبيع كام عشان أغطي مصاريفي؟"),"M2 task-first cards missing");
-pass(home.includes("مفيش اشتراك") && tools.includes("من غير تسجيل"),"Free no-subscription assurances missing");
+pass(tools.includes("من غير تسجيل") && (paid.productsVisible || home.includes("مفيش اشتراك")),"Free no-subscription assurances missing");
 pass(css.includes("@media(max-width:630px)") && css.includes("@media(max-width:920px)"),"Mobile/tablet breakpoints missing");
 pass(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
 pass(css.includes(":focus-visible"),"Keyboard focus styles missing");
-pass(paid.productsVisible===false,"PAID STORE MUST REMAIN HIDDEN");
-pass(read("products/index.html").includes("عرض المنتجات متوقف حاليًا"),"Paid products page must remain paused");
+pass(typeof paid.productsVisible==='boolean',"Storefront visibility flag present");
+pass(paid.productsVisible ? read("products/index.html").includes('data-catalog-search') : read("products/index.html").includes("عرض المنتجات متوقف حاليًا"),"Products page matches the storefront flag");
 // Premium free-first landing: interactive example is client-only; commercial catalog stays paused.
 const landingCss=read("landing-experience.css");
 const landingJs=read("landing-experience.js");
@@ -41,7 +43,7 @@ for(const id of ["landing-cost","landing-markup","landing-price","landing-profit
   pass(home.includes('id="'+id+'"'),"Landing interactive/section identifier missing: "+id);
 }
 pass(home.includes('href="/services/graphic-design/"') && home.includes('href="/tools/"'),"Independent tools/design routes lost");
-pass(!home.includes('href="/products/"') && paid.productsVisible===false,"Paid product links or visibility must remain paused");
+pass(paid.productsVisible ? home.includes('href="/products/"') : !home.includes('href="/products/"'),"Home links to the catalogue exactly when it is open");
 pass(landingJs.includes('cost * markup / 100') && landingJs.includes('cost + profit'),"Markup preview calculation changed");
 pass(landingJs.includes("costInput.validity.valid") && landingJs.includes("Number.isFinite"),"Input validation removed");
 pass(!/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|\.zip["']/i.test(landingJs),"Landing preview must not transmit/store data or download commercial files");

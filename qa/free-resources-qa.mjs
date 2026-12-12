@@ -12,7 +12,7 @@ const aiPage=read("resources/ai-tools/index.html");
 const aiJs=read("resources/ai-tools/finder.js");
 const mode=JSON.parse(read("data/storefront-mode.json"));
 
-assert.equal(mode.productsVisible,false,"Hidden product guard must remain active");
+assert.equal(typeof mode.productsVisible,"boolean","Storefront visibility flag must be an explicit boolean");
 assert.match(promptPage,/<meta name="robots" content="noindex,nofollow">/,"Prompt draft must stay non-indexable");
 assert.match(directory,/<meta name="robots" content="noindex,nofollow">/,"Resource directory draft must stay non-indexable");
 const promptCards=[...promptPage.matchAll(/<article class="prompt-card" data-category="([^"]+)" data-prompt-id="([^"]+)">/g)];

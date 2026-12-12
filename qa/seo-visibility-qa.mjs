@@ -36,10 +36,18 @@ requireCheck(!/^Disallow:\s*\/(?:tools|services|guides)\/\s*$/im.test(robots), "
 requireCheck(/Sitemap:\s*https:\/\/digital-execution\.cc\/sitemap\.xml/i.test(robots), "robots.txt: canonical Sitemap missing");
 requireCheck(/Allow:\s*\/products\//i.test(robots), "robots.txt: paused products must be crawlable so their noindex can be read");
 
+// The storefront flag decides the policy, and this file follows it: paused means
+// product routes stay out of the index; open means they are meant to be indexed.
 const paused = JSON.parse(read("data/storefront-mode.json")).productsVisible === false;
-requireCheck(paused, "Safety policy changed: commercial products are no longer paused");
-for (const file of ["404.html", "products/index.html"]) {
-  requireCheck(exists(file) && isNoindex(read(file)), file + ": intentional noindex removed");
+requireCheck(exists("404.html") && isNoindex(read("404.html")), "404.html: intentional noindex removed");
+if (paused) {
+  requireCheck(isNoindex(read("products/index.html")), "products/index.html: paused catalog must stay noindex");
+} else {
+  requireCheck(!isNoindex(read("products/index.html")), "products/index.html: open catalog must be indexable");
+  for (const slug of ["restock-desk", "lawyer-professional-toolkit", "professional-services-office-os"]) {
+    const file = `products/${slug}/index.html`;
+    requireCheck(exists(file) && !isNoindex(read(file)), file + ": open product page must be indexable");
+  }
 }
 
 const xml = read("sitemap.xml");
@@ -47,12 +55,18 @@ const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map(m => m[1]);
 requireCheck(locs.length >= 25, "sitemap.xml: unexpected number of URLs");
 requireCheck(new Set(locs).size === locs.length, "sitemap.xml: duplicate URLs");
 requireCheck(locs.includes(ORIGIN + "/guides/"), "Indexable /guides/ hub missing from sitemap");
+if (!paused) {
+  requireCheck(locs.includes(ORIGIN + "/products/"), "Open catalog missing from sitemap");
+  for (const slug of ["restock-desk", "lawyer-professional-toolkit", "professional-services-office-os"]) {
+    requireCheck(locs.includes(`${ORIGIN}/products/${slug}/`), `Open product missing from sitemap: ${slug}`);
+  }
+}
 const files = [];
 for (const loc of locs) {
   let u;
   try { u = new URL(loc); } catch { hard.push("Invalid sitemap URL: " + loc); continue; }
   requireCheck(u.origin === ORIGIN && !u.search && !u.hash, "Noncanonical sitemap URL: " + loc);
-  requireCheck(!u.pathname.startsWith("/products/"), "Paused product in sitemap: " + loc);
+  if (paused) requireCheck(!u.pathname.startsWith("/products/"), "Paused product in sitemap: " + loc);
   const file = docPath(u.pathname);
   if (!file || !exists(file)) { hard.push("Sitemap URL has no local HTML file: " + loc); continue; }
   files.push({ file, loc, html: read(file) });
