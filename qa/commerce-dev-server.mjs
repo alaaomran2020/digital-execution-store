@@ -94,6 +94,7 @@ export function createServer(env = {}) {
       '/api/admin/delivery': ['admin/delivery.js', {POST: 'onRequestPost', DELETE: 'onRequestDelete'}],
       '/api/admin/upload': ['admin/upload.js', {PUT: 'onRequestPut', GET: 'onRequestGet'}],
       '/api/admin/library': ['admin/library.js', {GET: 'onRequestGet'}],
+      '/api/stats': ['stats.js', {GET: 'onRequestGet'}],
       '/api/download': ['download.js', {GET: 'onRequestGet'}],
     }[url.pathname];
     if (!route) return json(res, {error: 'not found'}, 404);

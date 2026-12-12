@@ -177,6 +177,25 @@ export async function libraryState(env, catalogue) {
   return rows;
 }
 
+/* ---------- download counter (real downloads only) ---------- */
+const statKey = (slug) => `stats:${slug}`;
+
+export async function readStat(env, slug) {
+  if (!env.ORDERS) return 0;
+  const raw = await env.ORDERS.get(statKey(slug));
+  return Number(raw || 0) || 0;
+}
+
+// Called once per completed download, per product in the order. Nothing seeds it.
+export async function bumpStats(env, slugs) {
+  if (!env.ORDERS) return;
+  for (const slug of new Set(slugs)) {
+    if (!slug) continue;
+    const next = (await readStat(env, slug)) + 1;
+    await env.ORDERS.put(statKey(slug), String(next));
+  }
+}
+
 /* ---------- delivery tokens ---------- */
 const signKey = async (secret) => crypto.subtle.importKey('raw', enc.encode(secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign', 'verify']);
 const clampHours = (hours) => Math.max(1, Math.min(720, Number(hours) || 72));

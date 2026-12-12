@@ -117,6 +117,31 @@ function productMetadataFrom(element){
   return slug?{product_slug:slug}:{};
 }
 
+// Real download counts, only where a real counter exists.
+// The page emits <meta name="store-stats"> only when a backend is switched on
+// (data/storefront-mode.json -> commerceBackend). Without it nothing is fetched,
+// nothing fails, and no number is shown: a product with no data keeps its trust
+// signals. The number comes from /api/stats, which counts completed downloads.
+function setupDownloadCounts(){
+  const meta=document.querySelector('meta[name="store-stats"]');
+  if(!meta) return;
+  const cards=[...document.querySelectorAll("[data-proof-slug]")];
+  if(!cards.length) return;
+  cards.forEach(async (slot)=>{
+    const slug=slot.dataset.proofSlug;
+    if(!slug) return;
+    try{
+      const response=await fetch(meta.content+"?slug="+encodeURIComponent(slug),{cache:"no-store"});
+      if(!response.ok) return;
+      const data=await response.json();
+      const count=Number(data&&data.downloads);
+      if(!Number.isFinite(count)||count<1) return;
+      slot.textContent="اتحمّل "+count+" مرة";
+      slot.hidden=false;
+    }catch{ /* no backend: stay silent, show nothing */ }
+  });
+}
+
 function setupPurchase(){
   if(!PRODUCT_CONTEXT?.product_slug) return;
   document.querySelectorAll("[data-payment-number]").forEach(el=>el.textContent=STORE_CONTEXT.phone);
@@ -162,6 +187,7 @@ document.addEventListener("click",event=>{
 });
 
 setupPurchase();
+  setupDownloadCounts();
 
 document.querySelectorAll(".mobile-menu").forEach(menu=>{
   menu.addEventListener("click",event=>{

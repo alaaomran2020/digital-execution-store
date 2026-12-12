@@ -170,7 +170,10 @@ for(const [label,html] of [['homepage',homepage],['catalog',catalog]]){
     const visible=card.replace(/<[^>]+>/g,' ');
     if(!visible.includes(`${p.price} جنيه`))fail(`${label}/${slug}: visible price mismatch`);
     if(!visible.includes(p.name))fail(`${label}/${slug}: visible product name missing`);
-    if(!visible.includes((p.short_description||'').slice(0,24)))fail(`${label}/${slug}: visible one-line summary missing`);
+    // The card's one line comes from the registry: the outcome when it exists,
+    // otherwise the short description. Either is a real field, never invented.
+    const summaries=[p.short_description,p.offer?.outcome].filter(Boolean).map((t)=>String(t).slice(0,24));
+    if(!summaries.some((t)=>visible.includes(t)))fail(`${label}/${slug}: visible one-line summary missing`);
     if(!/href="[^"]*products\//.test(card))fail(`${label}/${slug}: card action link missing`);
   }
 }

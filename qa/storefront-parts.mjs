@@ -126,11 +126,27 @@ const attributes = (product) => ({
 });
 const attrs = (product) => Object.entries(attributes(product)).map(([key, value]) => `${key}="${esc(value)}"`).join(' ');
 
+// The card answers five things from the registry and nothing else: what it
+// solves, who it is for, what is inside, the price, one action. A line with no
+// registry data behind it is left out rather than filled with a guess.
 export function catalogCard(product, prefix = '../') {
   const href = `${prefix}${esc(product.product_url)}`;
   const search = [product.name, product.short_description, product.category, ...(product.market?.audience || []), product.slug].filter(Boolean).join(' ');
+  const problem = product.offer?.outcome || product.short_description || '';
+  const audience = (product.market?.audience || []).filter(Boolean).slice(0, 2);
+  const parts = (product.offer?.contents || []).length;
+  const trust = [
+    parts ? `جواه ${parts} جزء` : '',
+    product.delivery?.update_policy ? 'تحديثات مجانية' : '',
+    product.demo_url ? 'ديمو متاح' : '',
+    'التسليم على واتساب',
+  ].filter(Boolean).map((label) => `<li>${esc(label)}</li>`).join('');
   return `<article class="pf-card" data-product-card data-family="${familyOf(product).key}" data-field="${fieldOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>
 <div class="pf-card-media">${media(product, prefix, 'card')}</div>
-<div class="pf-card-body"><h2 class="pf-card-name"><a href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">${esc(product.name)}</a></h2><p class="pf-card-line">${esc(product.short_description || product.offer?.outcome || '')}</p>
+<div class="pf-card-body"><h2 class="pf-card-name"><a href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">${esc(product.name)}</a></h2>
+${problem ? `<p class="pf-card-line">${esc(problem)}</p>` : ''}
+${audience.length ? `<p class="pf-card-aud">${esc(audience.join(' · '))}</p>` : ''}
+${trust ? `<ul class="pf-card-trust">${trust}</ul>` : ''}
+<span class="pf-card-proof" data-proof-slug="${esc(product.slug)}" hidden></span>
 <div class="pf-card-foot"><span class="pf-price">${product.price} جنيه</span><a class="ds-btn ds-btn--primary pf-card-cta" href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">شوف التفاصيل</a></div></div></article>`;
 }
