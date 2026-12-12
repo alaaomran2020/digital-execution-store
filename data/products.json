@@ -1173,7 +1173,7 @@
     "short_description": "ملف إكسل عربي لمتابعة الأصناف والحركة والنواقص وقائمة إعادة الطلب.",
     "price": 299,
     "currency": "EGP",
-    "image": "assets/social/product-inventory-system-20261212.png",
+    "image": "assets/social/product-inventory-system-v2171.png",
     "version": "2.17.1",
     "source_type": "Original",
     "license_type": "Commercial Use",
@@ -1229,7 +1229,7 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-inventory-system-20261212.png"
+        "assets/social/product-inventory-system-v2171.png"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1262,7 +1262,7 @@
     "short_description": "ملف إكسل عربي لإصدار الفواتير وتسجيل المبيعات والمدفوع والمتبقي.",
     "price": 299,
     "currency": "EGP",
-    "image": "assets/social/product-sales-invoicing-system-20261212.png",
+    "image": "assets/social/product-sales-invoicing-system-v2171.png",
     "version": "2.17.1",
     "source_type": "Original",
     "license_type": "Commercial Use",
@@ -1318,7 +1318,7 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-sales-invoicing-system-20261212.png"
+        "assets/social/product-sales-invoicing-system-v2171.png"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1351,7 +1351,7 @@
     "short_description": "ملف إكسل عربي لتسجيل الإيرادات والمصروفات ومعرفة الربح الشهري.",
     "price": 299,
     "currency": "EGP",
-    "image": "assets/social/product-expenses-profit-system-20261212.png",
+    "image": "assets/social/product-expenses-profit-system-v2171.png",
     "version": "2.17.1",
     "source_type": "Original",
     "license_type": "Commercial Use",
@@ -1405,7 +1405,7 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-expenses-profit-system-20261212.png"
+        "assets/social/product-expenses-profit-system-v2171.png"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1438,7 +1438,7 @@
     "short_description": "ملف إكسل عربي لحسابات العملاء الآجلة والدفعات وأعمار الديون وكشف الحساب.",
     "price": 299,
     "currency": "EGP",
-    "image": "assets/social/product-wholesale-accounts-system-20261212.png",
+    "image": "assets/social/product-wholesale-accounts-system-v2171.png",
     "version": "2.17.1",
     "source_type": "Original",
     "license_type": "Commercial Use",
@@ -1493,7 +1493,7 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-wholesale-accounts-system-20261212.png"
+        "assets/social/product-wholesale-accounts-system-v2171.png"
       ],
       "license": {
         "type": "Commercial Use",
@@ -1526,7 +1526,7 @@
     "short_description": "أربع أنظمة إكسل: مخزون، مبيعات وفواتير، مصروفات وأرباح، حسابات عملاء الجملة.",
     "price": 499,
     "currency": "EGP",
-    "image": "assets/social/product-business-excel-bundle-20261212.png",
+    "image": "assets/social/product-business-excel-bundle-v2171.png",
     "version": "2.17.1",
     "source_type": "Original",
     "license_type": "Commercial Use",
@@ -1582,10 +1582,10 @@
     "trust": {
       "preview_type": "real_product_screenshots",
       "previews": [
-        "assets/social/product-inventory-system-20261212.png",
-        "assets/social/product-sales-invoicing-system-20261212.png",
-        "assets/social/product-expenses-profit-system-20261212.png",
-        "assets/social/product-wholesale-accounts-system-20261212.png"
+        "assets/social/product-inventory-system-v2171.png",
+        "assets/social/product-sales-invoicing-system-v2171.png",
+        "assets/social/product-expenses-profit-system-v2171.png",
+        "assets/social/product-wholesale-accounts-system-v2171.png"
       ],
       "license": {
         "type": "Commercial Use",
