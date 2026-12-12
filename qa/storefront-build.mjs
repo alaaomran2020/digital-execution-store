@@ -69,6 +69,16 @@ function productPage(product) {
     ? `<a class="ds-btn" href="${esc(product.demo_url)}" target="_blank" rel="noopener noreferrer" data-track="demo_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">جرّب النسخة التجريبية</a>`
     : '';
   const facts = (product.market?.differentiation || []).slice(0, 4).map((item) => `<li>${esc(item)}</li>`).join('');
+  // The three things a buyer reads before deciding, in plain words: the problem,
+  // what is inside, and what they will be doing in the first ten minutes.
+  const problem = product.market?.problem || '';
+  const insideList = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const firstSteps = (product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const whyBlock = (problem || insideList || firstSteps) ? `<section class="ds-section pf-why" id="why"><div class="ds-container pf-why-grid">
+${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p></div>` : ''}
+${insideList ? `<div class="pf-why-col"><h2>إيه اللي جواه</h2><ul class="pf-why-list">${insideList}</ul></div>` : ''}
+${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
+</div></section>` : '';
   const contents = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const limits = (product.offer?.limitations || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const previews = (product.trust?.previews || []).filter(Boolean);
@@ -168,9 +178,10 @@ ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 <p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
 </div>
 </div></section>
+${whyBlock}
 <section class="ds-section pf-more purchase-facts-section" id="more"><div class="ds-container">
 <h2 class="pf-more-title">تفاصيل أكتر</h2>
-${contents ? `<details class="pf-details"><summary>هتستلم إيه</summary><ul>${contents}</ul></details>` : ''}
+
 ${limits || product.trust?.support_policy ? `<details class="pf-details"><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
 ${gallery}
