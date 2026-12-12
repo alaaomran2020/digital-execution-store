@@ -10,19 +10,23 @@
 </head><body class="ds-page">
 <main id="main"><div class="commerce-page">
 <h1>طلبك</h1>
-<p class="commerce-lede">الطلب محفوظ على جهازك، ورقمه بيتبعت للمتجر على واتساب. الحالة بتتغير لما صاحب المتجر يأكد استلام الدفع.</p>
-<div id="orderBody"></div>
+<p class="commerce-lede">الطلب متسجل على السيرفر برقم ترجعله في أي وقت من نفس الجهاز. الحالة بتتغير لما صاحب المتجر يأكد استلام الدفع.</p>
+<div id="orderBody"><div class="cx-card"><p class="cx-muted">جاري تحميل الطلب…</p></div></div>
 </div></main>
 <script type="module">
-import {findOrder,paymentInstruction,whatsappHandoff,STATES} from '/assets/commerce/commerce.js';
+import {apiGetOrder,ticketFor,paymentInstruction,whatsappHandoff,STATES} from '/assets/commerce/commerce.js';
 const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع — تم التأكيد',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
 const body=document.getElementById('orderBody');
 const money=(n)=>`${n} جنيه`;
 const params=new URLSearchParams(location.search);
-const order=findOrder(params.get('ref')||'');
-if(!order){
-  body.innerHTML='<div class="cx-empty">مفيش طلب بالرقم ده على الجهاز. الطلبات محفوظة على المتصفح اللي اتعمل عليه الطلب.<br><a href="/cart/">ارجع للسلة</a></div>';
-}else{
+const ref=params.get('ref')||'';
+const token=params.get('token')||ticketFor(ref);
+
+function notice(title,detail){
+  body.innerHTML=`<div class="cx-card"><p class="cx-warn">${title}</p><p class="cx-muted">${detail||''}</p><p><a class="ds-btn" href="/cart/">ارجع للسلة</a></p></div>`;
+}
+
+function render(order){
   const pay=paymentInstruction(order);
   const paid=order.state==='paid'||order.state==='delivered';
   body.innerHTML=`
@@ -40,14 +44,28 @@ if(!order){
     <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="waBtn" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a><button class="ds-btn" type="button" id="copyNote">انسخ رقم الطلب</button></div>
     <p class="cx-note">الطلب مش مدفوع لحد ما صاحب المتجر يأكد استلام التحويل. مفيش تأكيد تلقائي من المتصفح.</p>
   </div>`}
-  ${order.state==='paid'?`<div class="cx-card"><h2>الملفات</h2><p>الدفع اتأكد. اطلب رابط التحميل من المتجر على واتساب، والرابط بيتبعت من لوحة المتجر.</p></div>`:''}
-  ${order.state==='delivered'&&order.delivery?.token?`<div class="cx-card"><h2>التحميل</h2><p><a class="ds-btn ds-btn--primary" href="/delivery/?t=${encodeURIComponent(order.delivery.token)}&ref=${encodeURIComponent(order.reference)}">افتح رابط التحميل</a></p><p class="cx-muted">الرابط بينتهي في ${new Date(order.delivery.expiresAt).toLocaleString('ar-EG')}.</p></div>`:''}
-  <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>`;
+  ${order.state==='paid'?`<div class="cx-card"><h2>الملفات</h2><p>الدفع اتأكد على السيرفر. صاحب المتجر بيبعت رابط التحميل على واتساب، والرابط بيقف شغال لوقت محدود وبعدين بيقفل.</p></div>`:''}
+  ${order.state==='delivered'?`<div class="cx-card"><h2>التحميل</h2><p>الطلب اتسلّم. افتح رابط التحميل اللي وصلك على واتساب — الرابط مربوط بالطلب ده بس وبيقف بعد مدة.</p></div>`:''}
+  <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>
+  <p class="cx-muted"><button class="ds-btn" type="button" id="refresh">حدّث الحالة</button></p>`;
   const waButton=document.getElementById('waBtn');
   if(waButton) waButton.href=whatsappHandoff(order);
   document.getElementById('copyNote')?.addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(order.reference)}catch{}
   });
+  document.getElementById('refresh').onclick=()=>load();
 }
+
+async function load(){
+  if(!/^DE-[0-9]{6}-[A-Z0-9]{4}$/.test(ref)) return notice('رقم الطلب مش صحيح','افتح الصفحة من رابط الطلب أو من السلة.');
+  if(!token) return notice('مفيش صلاحية لعرض الطلب على الجهاز ده','الطلب متسجل على السيرفر، بس المتصفح ده مش اللي اتعمل عليه. افتح رابط الطلب من نفس الجهاز، أو كلّم المتجر على واتساب برقم الطلب.');
+  try{
+    render(await apiGetOrder(ref,token));
+  }catch(err){
+    if(err.status===404) notice('مفيش طلب بالرقم ده','اتأكد من رقم الطلب. لو الطلب اتعمل من جهاز تاني، افتحه من نفس الجهاز.');
+    else notice('تعذر تحميل الطلب دلوقتي','جرّب تحديث الصفحة بعد شوية.');
+  }
+}
+load();
 </script>
 </body></html>

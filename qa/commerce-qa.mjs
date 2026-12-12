@@ -1,9 +1,8 @@
 // Commerce core tests. Runs offline in node against the same module the pages load.
 import assert from 'node:assert/strict';
 import {
-  STATES, canTransition, assertTransition, transition, computeTotals, createOrder,
-  makeReference, paymentInstruction, whatsappHandoff, signDeliveryToken, verifyDeliveryToken,
-  PAYMENT,
+  STATES, canTransition, assertTransition, transition, computeTotals,
+  makeReference, paymentInstruction, whatsappHandoff, PAYMENT,
 } from '../assets/commerce/commerce.js';
 
 let checks = 0;
@@ -18,9 +17,15 @@ eq(computeTotals([{price: 0.1, qty: 3}]).total, 0.3, 'float totals stay exact to
 
 /* ---------- references ---------- */
 ok(/^DE-\d{6}-[A-Z0-9]{4}$/.test(makeReference(new Date('2026-12-12T00:00:00Z'))), 'reference shape');
-const fixed = createOrder({items: [{slug: 'a', name: 'A', price: 699, qty: 1}], customer: {name: 'تست', phone: '01000000000'}, now: new Date('2026-12-12T10:00:00Z'), random: () => 0});
-eq(fixed.reference, 'DE-261212-AAAA', 'deterministic reference');
-eq(fixed.state, 'awaiting_payment', 'new order waits for payment');
+eq(makeReference(new Date('2026-12-12T10:00:00Z'), () => 0), 'DE-261212-AAAA', 'deterministic reference');
+// An order as the server builds it (functions/api/_lib.js): awaiting payment, nothing confirmed.
+const fixed = {
+  reference: 'DE-261212-AAAA', state: 'awaiting_payment',
+  items: [{slug: 'a', name: 'A', price: 699, qty: 1}], totals: computeTotals([{price: 699, qty: 1}]),
+  customer: {name: 'تست', phone: '01000000000', email: ''},
+  payment: {method: PAYMENT.method, number: PAYMENT.number, note: 'DE-261212-AAAA', confirmedBy: null, confirmedAt: null},
+  history: [{state: 'draft', at: '2026-12-12T10:00:00.000Z', actor: 'buyer'}, {state: 'awaiting_payment', at: '2026-12-12T10:00:00.000Z', actor: 'buyer'}],
+};
 eq(fixed.payment.confirmedBy, null, 'nothing is confirmed on creation');
 
 /* ---------- state machine ---------- */
@@ -48,20 +53,12 @@ const wa = whatsappHandoff(paid);
 ok(wa.startsWith(`https://wa.me/${PAYMENT.whatsapp}?text=`), 'WhatsApp handoff target');
 ok(decodeURIComponent(wa).includes(paid.reference), 'handoff carries the reference');
 
-/* ---------- delivery tokens ---------- */
-const key = 'test-passphrase';
-const expiresAt = new Date('2026-12-13T00:00:00Z').toISOString();
-const token = await signDeliveryToken({orderRef: paid.reference, expiresAt, nonce: 'n-1'}, key);
-const now = new Date('2026-12-12T12:00:00Z');
-eq((await verifyDeliveryToken(token, key, {orderRef: paid.reference, now})).ok, true, 'valid token accepted');
-eq((await verifyDeliveryToken(token, key, {orderRef: 'DE-261212-ZZZZ', now})).reason, 'wrong-order', 'wrong order refused');
-eq((await verifyDeliveryToken(token, key, {orderRef: paid.reference, revoked: true, now})).reason, 'revoked', 'revoked token refused');
-eq((await verifyDeliveryToken(token, key, {orderRef: paid.reference, now: new Date('2026-12-14T00:00:00Z')})).reason, 'expired', 'expired token refused');
-eq((await verifyDeliveryToken(token, 'other-passphrase', {orderRef: paid.reference, now})).reason, 'bad-signature', 'foreign key refused');
-const tamperedPayload = `${token.split('.')[0].slice(0, -2)}AA.${token.split('.')[1]}`;
-const tampered = await verifyDeliveryToken(tamperedPayload, key, {orderRef: paid.reference, now});
-ok(!tampered.ok && ['bad-signature', 'malformed'].includes(tampered.reason), 'tampered payload refused');
-eq((await verifyDeliveryToken('not-a-token', key, {})).reason, 'malformed', 'malformed token refused');
-eq((await verifyDeliveryToken(`${token}A`, key, {orderRef: paid.reference, now})).reason, 'bad-signature', 'appended signature refused');
+/* ---------- the client cannot mint or verify links any more ----------
+   Signing moved to the server (functions/api/_lib.js). If a browser-side signer
+   comes back, this fails: the module must not export one. */
+const mod = await import('../assets/commerce/commerce.js');
+ok(!('signDeliveryToken' in mod), 'no browser-side token signer');
+ok(!('verifyDeliveryToken' in mod), 'no browser-side token verifier');
+ok(!('createOrder' in mod), 'orders are created by the server only');
 
-console.log(`PASS ${checks} commerce checks: totals, references, state machine, payment instruction, delivery tokens`);
+console.log(`PASS ${checks} commerce checks: totals, references, state machine, payment instruction, no browser-side signing`);

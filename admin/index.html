@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<title>لوحة المتجر | Digital Execution</title>
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/assets/commerce/commerce.css">
+</head><body class="ds-page">
+<main id="main"><div class="commerce-page">
+<h1>لوحة المتجر</h1>
+<p class="commerce-lede">كل طلب هنا بيتقري من السيرفر. الصفحة دي مفيش فيها أي كلمة سر: كل نداء للسيرفر لازم ياخد كلمة سر المتجر، والسيرفر بيرفض أي نداء من غيرها.</p>
+
+<div class="cx-card" id="gateCard">
+  <h2>دخول المتجر</h2>
+  <form class="cx-form" id="gateForm">
+    <div><label for="pass">كلمة سر المتجر</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="ds-btn ds-btn--primary" type="submit">دخول</button>
+    <p class="cx-warn" id="gateError" role="alert" hidden></p>
+  </form>
+  <p class="cx-muted">الكلمة بتتخزن في تاب المتصفح بس (sessionStorage) وبتتبعت مع كل طلب. محدش يقدر يشوفها من الصفحة، والسيرفر هو اللي بيرفض أو يقبل.</p>
+</div>
+
+<div id="panel" hidden>
+  <div class="cx-card">
+    <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button></div>
+    <p class="cx-muted" id="summary"></p>
+    <div id="orders"></div>
+  </div>
+  <p class="cx-muted"><a href="/products/">المنتجات</a> · <a href="/">الرئيسية</a></p>
+</div>
+</div></main>
+<script type="module">
+import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke} from '/assets/commerce/commerce.js';
+const KEY='de:seller-pass';
+const gateCard=document.getElementById('gateCard');
+const panel=document.getElementById('panel');
+const ordersBox=document.getElementById('orders');
+const summary=document.getElementById('summary');
+const LABELS={awaiting_payment:'بانتظار الدفع',paid:'مدفوع',delivered:'مسلّم',cancelled:'ملغي',expired:'منتهي',draft:'مسودة'};
+const money=(n)=>`${n} جنيه`;
+let secret=sessionStorage.getItem(KEY)||'';
+const lastLinks=new Map(); // reference -> link issued in this tab, so a refresh does not hide it
+
+function say(message,isError){
+  const box=document.getElementById('gateError');
+  box.textContent=message;
+  box.hidden=!message;
+}
+
+async function load(){
+  try{
+    const data=await apiSellerOrders(secret);
+    gateCard.hidden=true;
+    panel.hidden=false;
+    summary.textContent=`${data.count} طلب على السيرفر.`;
+    ordersBox.innerHTML=data.orders.length?data.orders.map(card).join(''):'<p class="cx-muted">مفيش طلبات لسه.</p>';
+    wire(ordersBox);
+    bind();
+  }catch(err){
+    if(err.status===401||err.status===503){ sessionStorage.removeItem(KEY); secret=''; panel.hidden=true; gateCard.hidden=false; say(err.status===503 ? 'السيرفر مش مظبط كلمة سر المتجر.' : 'كلمة السر غلط.'); }
+    else say('تعذر تحميل الطلبات: '+err.message,true);
+  }
+}
+
+function card(o){
+  const paid=o.state==='paid'||o.state==='delivered';
+  return `<div class="cx-card" data-ref="${o.reference}">
+    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${o.reference}</strong><br><small>${new Date(o.createdAt).toLocaleString('ar-EG')}</small></div><span class="cx-state" data-state="${o.state}">${LABELS[o.state]||o.state}</span></div>
+    <div class="cx-row"><div><strong>${o.customer.name}</strong><br><small dir="ltr">${o.customer.phone}${o.customer.email?' · '+o.customer.email:''}</small></div><strong>${money(o.totals.total)}</strong></div>
+    <div class="cx-row"><div>${o.items.map((i)=>`<small>${i.name} × ${i.qty}</small>`).join('<br>')}</div></div>
+    <div class="cx-actions">
+      <button class="ds-btn ds-btn--primary" data-act="confirm" ${paid?'disabled':''}>تأكيد استلام الدفع</button>
+      <button class="ds-btn" data-act="issue" ${paid?'':'disabled'}>إصدار رابط تحميل</button>
+      <button class="ds-btn" data-act="revoke" ${o.state==='delivered'?'':'disabled'}>إلغاء الرابط</button>
+    </div>
+    <div class="cx-muted" data-out style="overflow-wrap:anywhere">${lastLinks.has(o.reference)?`آخر رابط تسليم: <a dir="ltr" data-link="${lastLinks.get(o.reference).page}">افتح صفحة التسليم</a> · <button class="ds-btn" type="button" data-copy="${lastLinks.get(o.reference).page}">انسخ رابط التسليم</button><br><small>تحميل مباشر: <a dir="ltr" data-link="${lastLinks.get(o.reference).direct}">تحميل الملف</a></small>`:''}</div>
+  </div>`;
+}
+
+function wire(root){ root.querySelectorAll('[data-link]').forEach((a)=>{ a.href=a.dataset.link; }); }
+
+function bind(){
+  ordersBox.querySelectorAll('.cx-card[data-ref]').forEach((el)=>{
+    const ref=el.dataset.ref;
+    const out=el.querySelector('[data-out]');
+    const run=async(act,fn)=>{
+      out.textContent='جاري التنفيذ…';
+      try{
+        const res=await fn();
+        const page=act==='issue'?(()=>{const u=new URL(res.link);return `${u.origin}/delivery/?ref=${u.searchParams.get('ref')}&t=${u.searchParams.get('t')}`;})():'';
+        if(act==='issue') lastLinks.set(ref,{page,direct:res.link});
+        if(act==='revoke') lastLinks.delete(ref);
+        out.innerHTML=act==='issue'?`رابط التسليم للعميل (صالح لحد ${res.expiresAt?new Date(res.expiresAt).toLocaleString('ar-EG'):''}):<br><a dir="ltr" data-link="${page}">افتح صفحة التسليم</a> · <button class="ds-btn" type="button" data-copy="${page}">انسخ رابط التسليم</button><br><small>تحميل مباشر: <a dir="ltr" data-link="${res.link}">تحميل الملف</a></small>`:'تم.';
+        wire(out);
+        setTimeout(load,900);
+      }
+      catch(err){ out.textContent='مرفوض: '+err.message; }
+    };
+    out.addEventListener('click',async(event)=>{
+      const copy=event.target.closest('[data-copy]');
+      if(!copy) return;
+      try{ await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent='اتنسخ ✓'; }
+      catch{ copy.textContent='انسخه باليد من الرابط'; }
+    });
+    el.querySelector('[data-act="confirm"]').onclick=()=>run('confirm',()=>apiSellerConfirm(secret,ref));
+    el.querySelector('[data-act="issue"]').onclick=()=>run('issue',()=>apiSellerIssue(secret,ref,72));
+    el.querySelector('[data-act="revoke"]').onclick=()=>run('revoke',()=>apiSellerRevoke(secret,ref));
+  });
+}
+
+document.getElementById('gateForm').addEventListener('submit',(event)=>{
+  event.preventDefault();
+  const value=document.getElementById('pass').value;
+  if(value.length<6) return say('اكتب كلمة السر كاملة.');
+  secret=value;
+  sessionStorage.setItem(KEY,secret);
+  document.getElementById('pass').value='';
+  say('');
+  load();
+});
+document.getElementById('reload').onclick=load;
+if(secret) load(); else gateCard.hidden=false;
+</script>
+</body></html>
