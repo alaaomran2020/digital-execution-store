@@ -13,7 +13,7 @@ smallest honest next step is.
 | Order record | `/order/`, `localStorage` (`de:orders:v1`) | The order exists as a record with a state and a history, on the device that created it. |
 | Payment instruction | `/order/` | Amount, Vodafone Cash number `01011673107`, and the order reference as the transfer note. The WhatsApp handoff is prefilled with the whole order. |
 | State machine | `commerce.js` | `draft → awaiting_payment → paid → delivered`, plus `cancelled` and `expired`. `paid` is reachable only with actor `seller`; the buyer's browser cannot mark an order paid, and no code treats a screenshot or a client signal as proof. |
-| Admin | `/admin/` | Lists the orders on that device, imports an order pasted as JSON, marks it paid, issues a delivery link (signed, with an expiry), revokes it, cancels or expires an order. |
+| Admin | local file only (not published) | Lists the orders on that machine, imports an order pasted as JSON, marks it paid, issues a delivery link with an expiry, revokes it. It is deliberately **not** part of the published site: a public page that can mint delivery links would let any visitor forge one. |
 | Delivery | `/delivery/?ref=…&t=…` | Accepts a link only when the order is `delivered`, the token equals the one the seller issued, it is not revoked, and it has not expired. Otherwise it says which check failed. |
 
 `qa/commerce-qa.mjs` tests the core in node (34 checks). `test-commerce.mjs`
@@ -27,6 +27,7 @@ A static host cannot hold a shared order record, and it cannot gate a file.
   seller's copy is in his browser after he pastes the WhatsApp text (or opens the
   order on the same device). There is no server that both sides read. Clearing
   browser data loses the record, and two devices do not see the same orders.
+- **Nothing that mints a delivery link is published.** The admin tool lives on the seller's machine only. Until phase 3 gives it real authentication it does not ship to the site, so an anonymous visitor has nothing to open and nothing to mint.
 - **The delivery link proves the seller issued it, not that the file is private.**
   The page compares the link with the token it stored when the seller issued it, so
   a forged, revoked or expired link is refused. But if the file itself sat on the
