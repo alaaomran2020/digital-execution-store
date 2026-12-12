@@ -69,7 +69,10 @@ export function media(product, prefix, size) {
   const small = optimized(product, size);
   const img = `<img src="${src}" alt="${esc(product.name)}"${size === 'hero' ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" width="1200" height="750">`;
   const picture = small && !blank ? `<picture><source type="image/webp" srcset="${prefix}${small}">${img}</picture>` : img;
-  const cover = blank ? `<span class="pf-cover" data-family="${familyOf(product).key}"><b>${esc(product.name)}</b><small>${esc(product.category || '')}</small></span>` : '';
+  // On a card the title right below already says the name, so the cover carries
+  // the field instead of repeating it. The product page hero keeps the name.
+  const coverLabel = size === 'hero' ? `<b>${esc(product.name)}</b><small>${esc(product.category || '')}</small>` : `<small>${esc(fieldOf(product).label)}</small>`;
+  const cover = blank ? `<span class="pf-cover" data-family="${familyOf(product).key}">${coverLabel}</span>` : '';
   const tag = !blank ? `<span class="pf-card-tag">${esc(fieldOf(product).label)}</span>` : '';
   return `${picture}${cover}${tag}`;
 }
@@ -141,7 +144,8 @@ export function catalogCard(product, prefix = '../') {
     product.demo_url ? 'ديمو متاح' : '',
     'التسليم على واتساب',
   ].filter(Boolean).map((label) => `<li>${esc(label)}</li>`).join('');
-  return `<article class="pf-card" data-product-card data-family="${familyOf(product).key}" data-field="${fieldOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>
+  const blankCover = imageIsBlank(product.image);
+  return `<article class="pf-card" data-product-card data-cover="${blankCover ? 'blank' : 'photo'}" data-family="${familyOf(product).key}" data-field="${fieldOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>
 <div class="pf-card-media">${media(product, prefix, 'card')}</div>
 <div class="pf-card-body"><h2 class="pf-card-name"><a href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">${esc(product.name)}</a></h2>
 ${problem ? `<p class="pf-card-line">${esc(problem)}</p>` : ''}

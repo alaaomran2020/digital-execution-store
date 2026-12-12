@@ -47,9 +47,14 @@ for(const p of products){
   slugs.add(p.slug);
   if(p.price!==p.commerce?.price) fail(p.slug+": top-level price differs from commerce.price");
   if(p.status==="published"){
-    if(p.price!==699) fail(p.slug+": published package sale price must be 699 EGP");
-    if(p.commerce?.list_price!==1000) fail(p.slug+": published package list price must be 1000 EGP");
-    if(p.commerce?.savings!==301) fail(p.slug+": published package savings must be 301 EGP");
+    if(p.price!==299) fail(p.slug+": published package sale price must be 299 EGP");
+    // A struck-through price is only allowed when the registry really carries a
+    // higher list price and the saving it claims adds up. No discount, no claim.
+    const list=p.commerce?.list_price, save=p.commerce?.savings;
+    if(list!==undefined||save!==undefined){
+      if(!(Number(list)>Number(p.price))) fail(p.slug+": list price must be above the sale price");
+      if(Number(save)!==Number(list)-Number(p.price)) fail(p.slug+": savings must equal list price minus sale price");
+    }
   }
   if(p.currency!==p.commerce?.currency) fail(p.slug+": currency mismatch");
   if(p.analytics?.product_slug!==p.slug) fail(p.slug+": analytics product_slug mismatch");
@@ -75,9 +80,16 @@ for(const p of products){
       if(!body.includes(`${attr}="${value}"`)) fail(p.slug+": product body missing "+attr+"="+value);
     }
     if(!html.includes('data-track="product_whatsapp_click"')) fail(p.slug+": checkout WhatsApp tracking missing");
-    if(!html.includes('data-list-price="1000"')) fail(p.slug+": product page missing unified list price 1000");
-    if(!html.includes('data-savings="301"')) fail(p.slug+": product page missing unified savings 301");
-    if(!html.includes('وفّر 301 جنيه')) fail(p.slug+": product page missing unified savings copy");
+    // The struck-through price and the saving are shown only when the registry
+    // carries a real list price for this product; otherwise the page shows the
+    // price alone and claims nothing.
+    if(p.commerce?.list_price!==undefined){
+      if(!html.includes(`data-list-price="${p.commerce.list_price}"`)) fail(p.slug+": product page missing the registry list price");
+      if(!html.includes(`data-savings="${p.commerce.savings}"`)) fail(p.slug+": product page missing the registry savings");
+      if(!html.includes(`وفّر ${p.commerce.savings} جنيه`)) fail(p.slug+": product page missing the savings copy");
+    } else if(html.includes('pf-save')||html.includes('data-savings="30')) {
+      fail(p.slug+": product page shows a discount the registry does not carry");
+    }
     if(!/src="\.\.\/\.\.\/script\.js(?:\?[^"]*)?"/.test(html)) fail(p.slug+": unified script.js missing");
     const hasLegacyMobileNav=html.includes('id="menuToggle"')&&html.includes('id="mobileNav"');
     const hasDetailsMobileNav=html.includes('class="mobile-menu"')&&html.includes('class="menu-toggle"')&&html.includes('class="mobile-nav"');
