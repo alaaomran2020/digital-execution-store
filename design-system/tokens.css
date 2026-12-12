@@ -25,18 +25,18 @@
   --ds-leading-tight:1.55;
 
   /* Colour */
-  --ds-bg:#f8faff;
+  --ds-bg:#fbf7f0;
   --ds-surface:#fff;
-  --ds-surface-2:#f0f4fc;
-  --ds-surface-3:#eaf0ff;
+  --ds-surface-2:#f7f0e4;
+  --ds-surface-3:#f2e8d8;
   --ds-ink:#17233b;
   --ds-ink-strong:#0e192d;
   --ds-muted:#55657f;
   --ds-primary:#245de9;
   --ds-primary-strong:#1948bf;
   --ds-accent:#4c43dc;
-  --ds-border:#dfe6f2;
-  --ds-border-strong:#bccce9;
+  --ds-border:#e7dccb;
+  --ds-border-strong:#d5c4a8;
   --ds-success:#13765d;
   --ds-danger:#b42332;
   --ds-warn:#956000;
@@ -46,6 +46,19 @@
   --ds-btn-ink:#244376;
   --ds-btn-ghost-ink:#2454bf;
   --ds-ink-on-light:#152137;
+
+  /* Egyptian identity: warm sand and terracotta over the brand navy.
+     Sand is a surface, terracotta is an accent; neither replaces the navy. */
+  --ds-sand:#f6ecdb;
+  --ds-sand-2:#f0e2cb;
+  --ds-sand-line:#e6d7bf;
+  --ds-sand-glow:#f6e7cf80;
+  --ds-terracotta:#a84a26;
+  --ds-terracotta-ink:#8d3c1e;
+  --ds-terracotta-soft:#c4703f;
+  --ds-navy:#0b1c2e;
+  --ds-navy-2:#12293f;
+  --ds-on-navy:#f2e7d5;
   --ds-shadow-card:0 12px 28px #233b6810;
   --ds-shadow-hover:0 8px 22px #245de91a;
 

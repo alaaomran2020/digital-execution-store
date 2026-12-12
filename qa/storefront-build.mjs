@@ -43,7 +43,7 @@ const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 const ASSET_V = '20261212d';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
-const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}">`;
+const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
 const mode = JSON.parse(read('data/storefront-mode.json'));
@@ -139,7 +139,7 @@ ${STATS_META}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../design-system/tokens.css?v=${ASSET_V}">
 <link rel="stylesheet" href="../../design-system/components.css?v=${ASSET_V}">
-<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -231,7 +231,7 @@ ${STATS_META}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../design-system/tokens.css?v=${ASSET_V}">
 <link rel="stylesheet" href="../design-system/components.css?v=${ASSET_V}">
-<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../design-system/identity.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>

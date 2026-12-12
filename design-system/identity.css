@@ -1,0 +1,184 @@
+/* Digital Execution — Egyptian identity layer.
+   Layer 3 of 3. Loaded after the tokens and components.
+   Direction: warm sand and terracotta over the navy the brand already uses.
+   Decoration never sits behind text: the lattice appears only as a hairline
+   divider or as a texture on surfaces that carry no copy. */
+
+/* ---------- eyebrow: terracotta, with a small woven dot ---------- */
+.ds-eyebrow,
+.dept-kicker,
+.eyebrow {
+  color: var(--ds-terracotta-ink);
+}
+.ds-eyebrow::before,
+.dept-kicker::before,
+.eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--ds-terracotta);
+  transform: rotate(45deg);
+  flex: 0 0 auto;
+}
+
+/* ---------- warm wash behind the first screen ---------- */
+.pf-home-top,
+.ds-hero {
+  background-image:
+    radial-gradient(ellipse 70% 60% at 78% 8%, var(--ds-sand-glow), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 6% 92%, var(--ds-sand-glow), transparent 72%);
+}
+
+/* ---------- hairline lattice divider between sections ---------- */
+.dept-section ~ .dept-section::before,
+.ds-section ~ .ds-section::before {
+  content: "";
+  display: block;
+  height: 14px;
+  margin-bottom: var(--ds-space-5, 20px);
+  background-image: url("/assets/motif/de-lattice.svg");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 44px 14px;
+  opacity: 0.16;
+}
+
+/* ---------- quiet texture on dark surfaces that carry no copy ---------- */
+.pf-card--dark,
+.ds-surface-dark {
+  background-image: url("/assets/motif/de-lattice.svg");
+  background-size: 96px 96px;
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+}
+
+/* ---------- headings on a phone: keep the Arabic display face readable ---------- */
+@media (max-width: 430px) {
+  .ds-page h1,
+  .pf-head h1 {
+    font-size: clamp(26px, 7.4vw, 32px);
+    line-height: 1.42;
+  }
+  .ds-page h2,
+  .pf-head h2 {
+    font-size: clamp(21px, 6vw, 26px);
+    line-height: 1.5;
+  }
+  .ds-eyebrow,
+  .dept-kicker {
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- keep the primary action exactly as it was ---------- */
+.ds-btn--primary,
+.pf-wa {
+  color: var(--ds-on-primary);
+}
+
+/* ---------- surfaces that used to be cool blue now sit in the sand family ---------- */
+body .site-header-shell {
+  background: rgba(251, 247, 240, .97);
+  border-bottom: 1px solid var(--ds-sand-line);
+}
+.pf-head .pf-all,
+.pf-catalog .pf-all,
+.ds-link-arrow {
+  color: var(--ds-terracotta-ink);
+}
+.pf-catalog-toolbar,
+.ds-panel {
+  background: var(--ds-surface);
+  border-color: var(--ds-sand-line);
+}
+
+/* ---------- a woven hairline under the first screen ---------- */
+.pf-home-top {
+  position: relative;
+}
+.pf-home-top::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 14px;
+  background-image: url("/assets/motif/de-lattice.svg");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 44px 14px;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+/* ---------- the announcement strip and the woven band under the header ---------- */
+body .site-announcement {
+  background: var(--ds-sand-2);
+  color: var(--ds-ink);
+}
+body .site-announcement a {
+  color: var(--ds-terracotta-ink);
+}
+body .site-header-shell::after {
+  content: "";
+  display: block;
+  height: 10px;
+  background-image: url("/assets/motif/de-lattice.svg");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 40px 10px;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+/* ---------- a short terracotta rule under section headings ---------- */
+.dept-heading,
+.ds-section-head h2 {
+  position: relative;
+  padding-bottom: 10px;
+}
+.dept-heading::after,
+.ds-section-head h2::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 46px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ds-terracotta);
+}
+
+/* ---------- the same sand family on the older premium pages ---------- */
+.premium-site {
+  --bg: var(--ds-bg);
+  --line: var(--ds-border);
+}
+.premium-site .dept-hero {
+  background: linear-gradient(120deg, var(--ds-sand), var(--ds-bg) 72%);
+  border-color: var(--ds-sand-line);
+}
+.premium-site .dept-callout,
+.premium-site .de-final-cta {
+  background: var(--ds-sand);
+  border-color: var(--ds-sand-line);
+}
+.premium-site .section.alt {
+  background: var(--ds-surface-2);
+}
+.premium-site .hero {
+  background: radial-gradient(ellipse at 65% 40%, var(--ds-sand-glow), transparent 70%);
+}
+
+/* ---------- terracotta eyebrows on the premium pages too ---------- */
+body.premium-site .eyebrow,
+body.premium-site .dept-kicker {
+  color: var(--ds-terracotta-ink);
+}
+body.premium-site .dept-kicker::before {
+  background: var(--ds-terracotta);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+}
