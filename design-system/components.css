@@ -58,6 +58,13 @@
 .ds-btn:hover{transform:translateY(-2px);box-shadow:var(--ds-shadow-hover)}
 .ds-btn--primary{background:var(--ds-primary);border-color:var(--ds-primary);color:var(--ds-on-primary);box-shadow:var(--ds-shadow-sm)}
 .ds-btn--ghost{background:var(--ds-surface-3);border-color:var(--ds-surface-3);color:var(--ds-btn-ghost-ink)}
+/* Action colours outrank page link colours. A page-level `a` rule otherwise
+   repaints a primary button as dark ink on the blue fill (2.85:1), on any page
+   that hosts a card: the store surfaces and the open homepage alike. */
+.ds-btn.ds-btn:hover{color:var(--ds-btn-ghost-ink)}
+.ds-btn.ds-btn--primary,.ds-btn.ds-btn--primary:hover{color:var(--ds-on-primary)}
+.ds-btn.ds-btn--ghost,.ds-btn.ds-btn--ghost:hover{color:var(--ds-btn-ghost-ink)}
+
 .ds-badge{display:inline-flex;align-items:center;gap:var(--ds-space-1);padding:3px 10px;border-radius:var(--ds-radius-pill);background:var(--ds-surface-3);color:var(--ds-primary-strong);font-size:11px;font-weight:600}
 
 /* Accessibility */
@@ -83,3 +90,44 @@
   .ds-hero,.ds-section{padding-block:12px;background:var(--ds-surface)}
   .ds-panel,.ds-card{break-inside:avoid;box-shadow:none}
 }
+
+/* ---------- Phase 1: store components ---------- */
+
+/* Section header: kicker, title, one line, optional link. */
+.ds-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--ds-space-4);flex-wrap:wrap;margin-bottom:var(--ds-space-4)}
+.ds-section-head h2{margin:0;font-size:var(--ds-h2)}
+.ds-section-head p{margin:var(--ds-space-1) 0 0;color:var(--ds-muted);font-size:var(--ds-text-sm);max-width:60ch}
+.ds-section-link{font-size:var(--ds-text-sm);font-weight:600;color:var(--ds-primary);white-space:nowrap}
+
+/* Breadcrumb: one line of context above a page title. */
+.ds-breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-space-2);font-size:var(--ds-text-xs);color:var(--ds-muted);margin:0 0 var(--ds-space-3);padding:0;list-style:none}
+.ds-breadcrumb a{color:var(--ds-muted)}
+.ds-breadcrumb a:hover{color:var(--ds-primary)}
+.ds-breadcrumb li+li::before{content:"/";margin-inline-end:var(--ds-space-2);color:var(--ds-border-strong)}
+.ds-breadcrumb [aria-current="page"]{color:var(--ds-ink);font-weight:600}
+
+/* Filter chip: pressed state is the selected filter, so it works without JS state classes. */
+.ds-chips{display:flex;gap:var(--ds-space-2);overflow-x:auto;padding-bottom:var(--ds-space-1);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ds-chips::-webkit-scrollbar{display:none}
+.ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 15px;border:1px solid var(--ds-border);border-radius:var(--ds-radius-pill);background:var(--ds-chip-bg);color:var(--ds-chip-ink);font-size:var(--ds-text-sm);font-weight:600;white-space:nowrap;transition:background var(--ds-motion),color var(--ds-motion),border-color var(--ds-motion)}
+.ds-chip:hover{border-color:var(--ds-border-strong)}
+.ds-chip[aria-pressed="true"]{background:var(--ds-chip-active-bg);border-color:var(--ds-chip-active-bg);color:var(--ds-chip-active-ink)}
+.ds-chip-count{font-size:var(--ds-text-2xs);opacity:.72;font-variant-numeric:tabular-nums}
+
+/* Search field: one line, 44px tap target, clear button inside. */
+.ds-field{display:flex;align-items:center;gap:var(--ds-space-2);min-height:48px;padding:0 var(--ds-space-4);background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius-pill);transition:border-color var(--ds-motion),box-shadow var(--ds-motion)}
+.ds-field:focus-within{border-color:var(--ds-primary);box-shadow:var(--ds-ring)}
+.ds-field input{flex:1;min-width:0;border:0;background:none;padding:11px 0;font-size:var(--ds-text-md);color:var(--ds-ink)}
+.ds-field input:focus{outline:none}
+.ds-field-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Empty state: a search that returns nothing says what to do next. */
+.ds-empty{display:flex;flex-direction:column;align-items:center;gap:var(--ds-space-3);padding:var(--ds-space-7) var(--ds-space-4);text-align:center;border:1px dashed var(--ds-border-strong);border-radius:var(--ds-radius-lg);background:var(--ds-surface)}
+.ds-empty strong{font-size:var(--ds-text-lg)}
+.ds-empty p{margin:0;color:var(--ds-muted);font-size:var(--ds-text-sm);max-width:46ch}
+
+/* Trust strip: three or four short promises, no prose. */
+.ds-trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-space-3);margin:0;padding:0;list-style:none}
+.ds-trust li{display:flex;align-items:center;gap:var(--ds-space-2);font-size:var(--ds-text-sm);color:var(--ds-ink);background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);padding:10px var(--ds-space-3)}
+.ds-trust span[aria-hidden]{color:var(--ds-primary);font-weight:700}
+@media(min-width:760px){.ds-trust{grid-template-columns:repeat(4,minmax(0,1fr))}}
