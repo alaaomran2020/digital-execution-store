@@ -1075,5 +1075,94 @@
       "published_version": "1.0.0"
     },
     "image": "assets/social/product-professional-services-office-os-20260926.png"
+  },
+  {
+    "schema_version": 3,
+    "slug": "utility-billing-system",
+    "name": "نظام تحصيل المياه والكهرباء",
+    "category": "جداول وأنظمة إدارة",
+    "short_description": "ملف إكسل عربي لإدارة المشتركين وقراءات العدادات والفواتير والتحصيل وتقرير شهري.",
+    "price": 299,
+    "currency": "EGP",
+    "image": "assets/social/product-utility-billing-20261212.png",
+    "version": "1.0.0",
+    "source_type": "Original",
+    "license_type": "Commercial Use",
+    "resell_allowed": false,
+    "editable": true,
+    "brandable": false,
+    "delivery_type": "Manual",
+    "lifetime_updates": true,
+    "demo_url": null,
+    "product_url": "products/utility-billing-system/",
+    "featured": false,
+    "last_updated": "2026-12-12",
+    "status": "published",
+    "identity": {
+      "product_type": "excel_workbook",
+      "edition": "Single File Edition",
+      "brand": "Digital Execution"
+    },
+    "market": {
+      "audience": [
+        "ملاك العقارات",
+        "مديرو الوحدات والعمارات",
+        "المحصّلون في الشركات الصغيرة"
+      ],
+      "problem": "تجميع قراءات العدادات وحساب فواتير المياه والكهرباء ومتابعة المتأخرات في ملف واحد بدل شيتات متفرقة.",
+      "alternatives": [],
+      "differentiation": [
+        "ملف إكسل واحد",
+        "معادلات مفتوحة تقدر تعدّلها",
+        "بدون اشتراك شهري",
+        "يشتغل على Excel وGoogle Sheets"
+      ]
+    },
+    "offer": {
+      "outcome": "فاتورة كل مشترك كل شهر ومتبقي كل واحد واقفين لوحدهم، وتقرير تحصيل شهري جاهز.",
+      "mechanism": "قراءة العدادات مرة كل شهر، والملف بيحسب الاستهلاك والقيمة والفاتورة والمتبقي وتقرير التحصيل.",
+      "contents": [
+        "ملف الإكسل v1.0.0 (6 أوراق: الإعدادات، المشتركون، القراءات، الفواتير، التحصيل، تقرير التحصيل)",
+        "بيانات تجريبية لـ8 مشتركين و3 شهور",
+        "دليل استخدام عربي",
+        "ترخيص استخدام",
+        "تحديثات الإصدار"
+      ]
+    },
+    "commerce": {
+      "price": 299,
+      "currency": "EGP",
+      "billing": "one_time",
+      "bundle": null,
+      "upgrade": null,
+      "payment_method": "Vodafone Cash"
+    },
+    "trust": {
+      "preview_type": "real_product_screenshots",
+      "previews": [
+        "assets/social/product-utility-billing-20261212.png"
+      ],
+      "license": {
+        "type": "Commercial Use",
+        "resell_allowed": false,
+        "transferable": false
+      },
+      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+    },
+    "delivery": {
+      "method": "manual_after_payment_verification",
+      "channel": "WhatsApp",
+      "includes_updates": true,
+      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+    },
+    "analytics": {
+      "product_slug": "utility-billing-system",
+      "trackable": true
+    },
+    "lifecycle": {
+      "stage": "PUBLISHED",
+      "published_version": "1.0.0"
+    },
+    "segment": "business"
   }
 ]
