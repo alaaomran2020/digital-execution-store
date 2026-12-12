@@ -5,6 +5,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+const SITE = 'https://digital-execution.cc';
+const WHATSAPP = '201011673107';
+// THE single place a product becomes an order. The price passed here is the
+// same value the page prints, so the message and the page cannot disagree.
+export const orderUrl = (product, price) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+  `أهلاً، عايز أطلب: ${product.name}\nالسعر: ${price} جنيه\n${SITE}/${product.product_url}`,
+)}`;
+
 const root = process.cwd();
 const esc = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
@@ -152,5 +160,5 @@ ${problem ? `<p class="pf-card-line">${esc(problem)}</p>` : ''}
 ${audience.length ? `<p class="pf-card-aud">${esc(audience.join(' · '))}</p>` : ''}
 ${trust ? `<ul class="pf-card-trust">${trust}</ul>` : ''}
 <span class="pf-card-proof" data-proof-slug="${esc(product.slug)}" hidden></span>
-<div class="pf-card-foot"><span class="pf-price">${product.price} جنيه</span><a class="ds-btn ds-btn--primary pf-card-cta" href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">شوف التفاصيل</a></div></div></article>`;
+<div class="pf-card-foot"><span class="pf-price">${product.price} جنيه</span><span class="pf-card-actions"><a class="ds-btn ds-btn--primary pf-card-cta" href="${orderUrl(product, product.price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">اطلب على واتساب</a><a class="pf-card-more" href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">التفاصيل</a></span></div></div></article>`;
 }
