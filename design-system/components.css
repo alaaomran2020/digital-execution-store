@@ -58,6 +58,13 @@
 .ds-btn:hover{transform:translateY(-2px);box-shadow:var(--ds-shadow-hover)}
 .ds-btn--primary{background:var(--ds-primary);border-color:var(--ds-primary);color:var(--ds-on-primary);box-shadow:var(--ds-shadow-sm)}
 .ds-btn--ghost{background:var(--ds-surface-3);border-color:var(--ds-surface-3);color:var(--ds-btn-ghost-ink)}
+/* Action colours outrank page link colours. A page-level `a` rule otherwise
+   repaints a primary button as dark ink on the blue fill (2.85:1), on any page
+   that hosts a card: the store surfaces and the open homepage alike. */
+.ds-btn.ds-btn:hover{color:var(--ds-btn-ghost-ink)}
+.ds-btn.ds-btn--primary,.ds-btn.ds-btn--primary:hover{color:var(--ds-on-primary)}
+.ds-btn.ds-btn--ghost,.ds-btn.ds-btn--ghost:hover{color:var(--ds-btn-ghost-ink)}
+
 .ds-badge{display:inline-flex;align-items:center;gap:var(--ds-space-1);padding:3px 10px;border-radius:var(--ds-radius-pill);background:var(--ds-surface-3);color:var(--ds-primary-strong);font-size:11px;font-weight:600}
 
 /* Accessibility */

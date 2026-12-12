@@ -60,3 +60,8 @@
 /* Free-tools hero: one column that hugs its copy instead of a half-empty panel. */
 .landing-free-hero{max-width:900px;margin-inline:auto}
 @media(max-width:630px){.landing-free-hero{max-width:none}}
+
+/* The endcap is the one dark panel on the homepage: its kicker needs a light
+   tint to clear AA, while the light sections keep the darker accent. */
+.premium-site .landing-endcap .dept-kicker{color:#a9c4ff}
+.premium-site .landing-endcap .dept-kicker:before{background:#a9c4ff}
