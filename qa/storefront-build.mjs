@@ -38,7 +38,7 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261212e';
+const ASSET_V = '20261212f';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
@@ -82,8 +82,11 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
   const contents = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const limits = (product.offer?.limitations || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const previews = (product.trust?.previews || []).filter(Boolean);
+  // Real screenshots of the product itself, as a swipe strip the buyer can step
+  // through on a phone. Each image is a crop of the actual file (workbook sheet or
+  // app screen), so what the buyer sees is what they get. Tapping opens it full size.
   const gallery = previews.length > 1
-    ? `<details class="pf-details"><summary>صور من المنتج</summary><div class="pf-gallery">${previews.map((shot, index) => `<button type="button" data-lightbox="../../${esc(shot)}" aria-label="تكبير صورة ${index + 1}"><img src="../../${esc(shot)}" alt="${name} - صورة ${index + 1}" loading="lazy" decoding="async"></button>`).join('')}</div></details>`
+    ? `<div class="pf-shots" data-shots="${previews.length}"><div class="pf-shots-track" id="pfShots" tabindex="0" aria-label="صور من المنتج">${previews.map((shot, index) => `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}" alt="${name} - صورة ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"></button>`).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
     : '';
   const lightbox = previews.length > 1
     ? `<div class="pf-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="تكبير صورة المنتج"><button class="pf-lightbox-close" id="lightboxClose" type="button" aria-label="إغلاق الصورة">×</button><img id="lightboxImage" alt="" loading="lazy" src="../../${esc(previews[0])}"></div>`
@@ -161,6 +164,7 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 <div class="pf-hero-copy">
 <h1>${name}</h1>
 <p class="pf-hero-lead">${line}</p>
+${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
@@ -184,7 +188,6 @@ ${whyBlock}
 
 ${limits || product.trust?.support_policy ? `<details class="pf-details"><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
-${gallery}
 ${faq.length ? `<details class="pf-details"><summary>أسئلة بتتكرر</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
 </div></section>
 ${relatedBlock}
