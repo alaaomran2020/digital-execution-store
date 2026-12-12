@@ -10,13 +10,11 @@ const months=['يناير','فبراير','مارس','أبريل','مايو','ي
 const dateText=d=>{const [y,m,day]=d.split('-');return `${Number(day)} ${months[Number(m)-1]} ${y}`;};
 const price=p=>`${p.price} جنيه`;
 const dates=p=>`<span data-registry-release>الإصدار ${p.version} · آخر تحديث <time datetime="${p.last_updated}">${dateText(p.last_updated)}</time></span>`;
-function visible(s,p,version=true){return s.split(/(<script\b[^>]*>[\s\S]*?<\/script>|<[^>]*>)/gi).map(t=>t.startsWith('<')?t:t.replace(/\b[\d,]+(?:\.\d+)?\s+جنيه/g,match=>/^(1,?000|301)\s/.test(match)?match:price(p)).replace(version?/\b\d+\.\d+\.\d+\b/g:/(?!)/,p.version).replace(/\d{1,2} (?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) 20\d{2}/g,dateText(p.last_updated))).join('');}
-function catalogCard(p){return `<article class="catalog-card featured-card" data-product-card ${attrs(p)}><div>
-<span class="product-type">${esc(p.category)} · منتج رقمي</span>
-<h2>${esc(p.name)}</h2><p>${esc(p.offer.outcome)}</p>
-<div class="badges"><span class="price-list"><s>${p.commerce.list_price.toLocaleString('en-US')} جنيه</s></span><span class="price-sale">${price(p)}</span><span class="price-save">وفّر ${p.commerce.savings} جنيه</span><span>دفعة واحدة</span>${dates(p)}</div>
-<a class="btn primary" href="../${esc(p.product_url)}" data-track="product_click" data-product-slug="${esc(p.slug)}" data-source="products" data-cta-location="catalog_card">عرض التفاصيل</a>
-</div><picture><img src="../${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async"></picture></article>`;}
+export function visible(s,p,version=true){return s.split(/(<script\b[^>]*>[\s\S]*?<\/script>|<[^>]*>)/gi).map(t=>t.startsWith('<')?t:t.replace(/\b[\d,]+(?:\.\d+)?\s+جنيه/g,match=>/^(1,?000|301)\s/.test(match)?match:price(p)).replace(version?/\b\d+\.\d+\.\d+\b/g:/(?!)/,p.version).replace(/\d{1,2} (?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) 20\d{2}/g,dateText(p.last_updated))).join('');}
+export function catalogCard(p,prefix='../'){return `<article class="pf-card" data-product-card ${attrs(p)}>
+<div class="pf-card-media"><img src="${prefix}${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async"></div>
+<div class="pf-card-body"><h2 class="pf-card-name"><a href="${prefix}${esc(p.product_url)}" data-track="product_click" data-product-slug="${esc(p.slug)}" data-source="products" data-cta-location="catalog_card">${esc(p.name)}</a></h2><p class="pf-card-line">${esc(p.short_description||p.offer?.outcome||'')}</p>
+<div class="pf-card-foot"><span class="pf-price">${price(p)}</span><a class="ds-btn ds-btn--primary pf-card-cta" href="${prefix}${esc(p.product_url)}" data-track="product_click" data-product-slug="${esc(p.slug)}" data-source="products" data-cta-location="catalog_card">شوف المنتج</a></div></div></article>`;}
 export function syncStorefront(root,write=false){
  const products=JSON.parse(fs.readFileSync(path.join(root,'data/products.json'),'utf8')).filter(p=>p.status==='published');
  const changes=[];
@@ -32,7 +30,7 @@ export function syncStorefront(root,write=false){
  });
  update('products/index.html',html=>{
   const cards=/(?:<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>\s*)+/;
-  html=html.replace(cards,products.map(catalogCard).join('\n')+'\n');
+  html=html.replace(cards,products.map(product=>catalogCard(product)).join('\n')+'\n');
   return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag,json)=>{const d=JSON.parse(json);if(d['@type']!=='ItemList')return tag;d.numberOfItems=products.length;d.itemListElement=products.map((p,i)=>({'@type':'ListItem',position:i+1,url:'https://digital-execution.cc/'+p.product_url,name:p.name}));return `<script type="application/ld+json">${JSON.stringify(d)}</script>`;});
  });
  update('index.html',html=>html.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g,card=>{
