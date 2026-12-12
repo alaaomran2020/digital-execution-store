@@ -121,7 +121,8 @@
     "product_url": "products/career-kit/",
     "featured": true,
     "last_updated": "2026-09-23",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Pending further review",
     "identity": {
       "product_type": "career_toolkit",
       "edition": "Fresh Graduate + Experienced",
@@ -460,7 +461,8 @@
     "product_url": "products/business-control-pack/",
     "featured": false,
     "last_updated": "2026-09-24",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Not currently offered",
     "identity": {
       "product_type": "business_toolkit",
       "edition": "Self-Service Edition",
@@ -556,7 +558,8 @@
     "product_url": "products/business-bundle/",
     "featured": true,
     "last_updated": "2026-09-24",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Temporarily unavailable",
     "identity": {
       "product_type": "business_bundle",
       "edition": "Self-Service Bundle",
@@ -653,7 +656,8 @@
     "product_url": "products/pricing-calculator/",
     "featured": true,
     "last_updated": "2026-09-24",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Pending further review",
     "identity": {
       "product_type": "business_calculator",
       "edition": "Commercial Edition",
@@ -749,7 +753,8 @@
     "product_url": "products/customer-sales-tracker/",
     "featured": true,
     "last_updated": "2026-09-24",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Temporarily unavailable",
     "identity": {
       "product_type": "business_spreadsheet",
       "edition": "Commercial Edition",
@@ -843,7 +848,8 @@
     "product_url": "products/break-even-calculator/",
     "featured": true,
     "last_updated": "2026-09-25",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Not currently offered",
     "identity": {
       "product_type": "business_calculator",
       "edition": "Commercial Edition",
@@ -942,7 +948,8 @@
     "product_url": "products/expense-profit-tracker/",
     "featured": true,
     "last_updated": "2026-09-25",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Temporarily unavailable",
     "identity": {
       "product_type": "financial_tracker",
       "edition": "Commercial Edition",
@@ -1037,7 +1044,8 @@
     "product_url": "products/civil-engineer-toolkit/",
     "featured": true,
     "last_updated": "2026-09-25",
-    "status": "published",
+    "status": "paused",
+    "status_reason": "Under maintenance",
     "identity": {
       "product_type": "professional_engineering_bundle",
       "edition": "Civil Engineer Edition",

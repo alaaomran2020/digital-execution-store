@@ -45,7 +45,8 @@
       "product_url": { "type": "string" },
       "featured": { "type": "boolean" },
       "last_updated": { "type": "string" },
-      "status": { "type": "string" },
+      "status": { "type": "string", "enum": ["published", "validating", "paused"] },
+      "status_reason": { "type": "string", "minLength": 10, "maxLength": 40 },
       "identity": {
         "type": "object",
         "required": ["product_type", "brand"],
@@ -155,6 +156,8 @@
         "additionalProperties": false
       }
     },
+    "if": { "properties": { "status": { "const": "paused" } }, "required": ["status"] },
+    "then": { "required": ["status_reason"] },
     "additionalProperties": true
   }
 }
