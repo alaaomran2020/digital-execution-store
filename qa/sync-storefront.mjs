@@ -23,7 +23,7 @@ export function syncStorefront(root,write=false){
  function update(file,fn){const target=path.join(root,file),old=fs.readFileSync(target,'utf8'),next=fn(old);if(old!==next){changes.push(file);if(write)fs.writeFileSync(target,next);}}
  for(const p of products)update(p.product_url+'index.html',html=>{
   html=html.replace(/<body\b[^>]*>/,tag=>setAttrs(tag,p));
-  html=visible(html,p,p.slug!=='business-bundle');
+  html=visible(html,p,true);
   html=html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag,json)=>{const d=JSON.parse(json);if(!['Product','SoftwareApplication'].includes(d['@type']))return tag;d.url='https://digital-execution.cc/'+p.product_url;d.sku=p.slug;d.dateModified=p.last_updated;if(d['@type']==='SoftwareApplication')d.softwareVersion=p.version;else d.additionalProperty=[...(d.additionalProperty||[]).filter(x=>x.name!=='version'),{'@type':'PropertyValue',name:'version',value:p.version}];Object.assign(d.offers,{price:String(p.price),priceCurrency:p.currency,url:d.url});return `<script type="application/ld+json">${JSON.stringify(d)}</script>`;});
   const release=dates(p);
   if(/<span data-registry-release>[\s\S]*?<\/time><\/span>/.test(html))html=html.replace(/<span data-registry-release>[\s\S]*?<\/time><\/span>/,release);

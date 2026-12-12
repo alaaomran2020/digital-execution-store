@@ -64,23 +64,15 @@
       "implementation_readiness": 100
     },
     "upsell": {
-      "status": "ACTIVE",
-      "readiness": 100,
-      "next_product": "business-control-pack",
-      "asset": "/products/business-control-pack/",
-      "price_egp": 249,
+      "status": "NOT_AVAILABLE",
+      "readiness": 0,
+      "reason": "No upsell product is currently offered after the 2026-12-12 catalog cleanup.",
       "implementation_readiness": 100
     },
     "bundle": {
-      "status": "ACTIVE",
-      "readiness": 100,
-      "bundle": "business-bundle",
-      "asset": "/products/business-bundle/",
-      "price_egp": 549,
-      "contents": [
-        "restock-desk",
-        "business-control-pack"
-      ],
+      "status": "NOT_AVAILABLE",
+      "readiness": 0,
+      "reason": "No bundle is currently offered after the 2026-12-12 catalog cleanup.",
       "implementation_readiness": 100
     },
     "repeat_purchase": {
