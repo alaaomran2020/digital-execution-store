@@ -1164,5 +1164,450 @@
       "published_version": "1.0.0"
     },
     "segment": "business"
+  },
+  {
+    "schema_version": 3,
+    "slug": "inventory-system",
+    "name": "نظام المخزون والأصناف",
+    "category": "جداول وأنظمة إدارة",
+    "short_description": "ملف إكسل عربي لمتابعة الأصناف والحركة والنواقص وقائمة إعادة الطلب.",
+    "price": 299,
+    "currency": "EGP",
+    "image": "assets/social/product-inventory-system-20261212.png",
+    "version": "2.17.0",
+    "source_type": "Original",
+    "license_type": "Commercial Use",
+    "resell_allowed": false,
+    "editable": true,
+    "brandable": false,
+    "delivery_type": "Manual",
+    "lifetime_updates": true,
+    "demo_url": null,
+    "product_url": "products/inventory-system/",
+    "featured": false,
+    "last_updated": "2026-12-12",
+    "status": "published",
+    "identity": {
+      "product_type": "excel_workbook",
+      "edition": "Single File Edition",
+      "brand": "Digital Execution"
+    },
+    "market": {
+      "audience": [
+        "أصحاب المخازن والمتاجر",
+        "مديرو المشتريات",
+        "الأنشطة اللي بتتابع أصناف كتير"
+      ],
+      "problem": "معرفة الناقص وتكلفة إعادة الطلب بسرعة من غير شيتات متفرقة.",
+      "alternatives": [],
+      "differentiation": [
+        "ملف إكسل واحد",
+        "معادلات مفتوحة",
+        "بدون اشتراك شهري",
+        "يشتغل على Excel وGoogle Sheets"
+      ]
+    },
+    "offer": {
+      "outcome": "رصيد كل صنف وقيمته وقائمة الشراء المقترحة في مكان واحد.",
+      "mechanism": "تسجيل كل حركة وارد وصادر وتسوية، والرصيد وقيمة المخزون بيتحسبوا لوحدهم، وتقرير إعادة الطلب بيقول تطلب إيه ومن مين.",
+      "contents": [
+        "ملف الإكسل v2.17.0 (6 أوراق: لوحة التحكم، الأصناف، حركة المخزون، تقرير إعادة الطلب، القوائم، دليل الاستخدام)",
+        "بيانات تجريبية: 18 صنفًا و28 حركة",
+        "دليل استخدام عربي داخل الملف",
+        "ترخيص استخدام",
+        "تحديثات الإصدار"
+      ]
+    },
+    "commerce": {
+      "price": 299,
+      "currency": "EGP",
+      "billing": "one_time",
+      "bundle": null,
+      "upgrade": null,
+      "payment_method": "Vodafone Cash"
+    },
+    "trust": {
+      "preview_type": "real_product_screenshots",
+      "previews": [
+        "assets/social/product-inventory-system-20261212.png"
+      ],
+      "license": {
+        "type": "Commercial Use",
+        "resell_allowed": false,
+        "transferable": false
+      },
+      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+    },
+    "delivery": {
+      "method": "manual_after_payment_verification",
+      "channel": "WhatsApp",
+      "includes_updates": true,
+      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+    },
+    "analytics": {
+      "product_slug": "inventory-system",
+      "trackable": true
+    },
+    "lifecycle": {
+      "stage": "PUBLISHED",
+      "published_version": "2.17.0"
+    },
+    "segment": "business"
+  },
+  {
+    "schema_version": 3,
+    "slug": "sales-invoicing-system",
+    "name": "نظام المبيعات والفواتير",
+    "category": "جداول وأنظمة إدارة",
+    "short_description": "ملف إكسل عربي لإصدار الفواتير وتسجيل المبيعات والمدفوع والمتبقي.",
+    "price": 299,
+    "currency": "EGP",
+    "image": "assets/social/product-sales-invoicing-system-20261212.png",
+    "version": "2.17.0",
+    "source_type": "Original",
+    "license_type": "Commercial Use",
+    "resell_allowed": false,
+    "editable": true,
+    "brandable": false,
+    "delivery_type": "Manual",
+    "lifetime_updates": true,
+    "demo_url": null,
+    "product_url": "products/sales-invoicing-system/",
+    "featured": false,
+    "last_updated": "2026-12-12",
+    "status": "published",
+    "identity": {
+      "product_type": "excel_workbook",
+      "edition": "Single File Edition",
+      "brand": "Digital Execution"
+    },
+    "market": {
+      "audience": [
+        "المتاجر الصغيرة",
+        "أصحاب الخدمات",
+        "المحاسبون في الأنشطة الصغيرة"
+      ],
+      "problem": "إصدار فاتورة محترمة ومتابعة المتبقي على العملاء بدون برنامج مدفوع.",
+      "alternatives": [],
+      "differentiation": [
+        "فاتورة قابلة للطباعة",
+        "ضريبة وخصم تلقائي",
+        "بدون اشتراك شهري",
+        "ملف واحد"
+      ]
+    },
+    "offer": {
+      "outcome": "فاتورة جاهزة للطباعة لكل عميل، وسجل مبيعات بيحسب المتبقي وحالة كل فاتورة.",
+      "mechanism": "بيانات الشركة والعملاء والأصناف مرة واحدة، وكل فاتورة ببنودها بتتجمع تلقائيًا مع الخصم والضريبة والمتبقي.",
+      "contents": [
+        "ملف الإكسل v2.17.0 (9 أوراق: لوحة المبيعات، الفاتورة، سجل الفواتير، بنود الفواتير، العملاء، الأصناف والأسعار، بيانات الشركة، القوائم، دليل الاستخدام)",
+        "فاتورة جاهزة للطباعة من قائمة منسدلة",
+        "بيانات تجريبية",
+        "دليل استخدام عربي داخل الملف",
+        "ترخيص استخدام"
+      ]
+    },
+    "commerce": {
+      "price": 299,
+      "currency": "EGP",
+      "billing": "one_time",
+      "bundle": null,
+      "upgrade": null,
+      "payment_method": "Vodafone Cash"
+    },
+    "trust": {
+      "preview_type": "real_product_screenshots",
+      "previews": [
+        "assets/social/product-sales-invoicing-system-20261212.png"
+      ],
+      "license": {
+        "type": "Commercial Use",
+        "resell_allowed": false,
+        "transferable": false
+      },
+      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+    },
+    "delivery": {
+      "method": "manual_after_payment_verification",
+      "channel": "WhatsApp",
+      "includes_updates": true,
+      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+    },
+    "analytics": {
+      "product_slug": "sales-invoicing-system",
+      "trackable": true
+    },
+    "lifecycle": {
+      "stage": "PUBLISHED",
+      "published_version": "2.17.0"
+    },
+    "segment": "business"
+  },
+  {
+    "schema_version": 3,
+    "slug": "expenses-profit-system",
+    "name": "نظام المصروفات والأرباح",
+    "category": "جداول وأنظمة إدارة",
+    "short_description": "ملف إكسل عربي لتسجيل الإيرادات والمصروفات ومعرفة الربح الشهري.",
+    "price": 299,
+    "currency": "EGP",
+    "image": "assets/social/product-expenses-profit-system-20261212.png",
+    "version": "2.17.0",
+    "source_type": "Original",
+    "license_type": "Commercial Use",
+    "resell_allowed": false,
+    "editable": true,
+    "brandable": false,
+    "delivery_type": "Manual",
+    "lifetime_updates": true,
+    "demo_url": null,
+    "product_url": "products/expenses-profit-system/",
+    "featured": false,
+    "last_updated": "2026-12-12",
+    "status": "published",
+    "identity": {
+      "product_type": "excel_workbook",
+      "edition": "Single File Edition",
+      "brand": "Digital Execution"
+    },
+    "market": {
+      "audience": [
+        "أصحاب الأنشطة الصغيرة",
+        "الفريلانسرز",
+        "المحاسبون"
+      ],
+      "problem": "متابعة الربح الشهري بدقة من غير جداول يدوية.",
+      "alternatives": [],
+      "differentiation": [
+        "ملخص شهري تلقائي",
+        "فئات قابلة للتعديل",
+        "بدون اشتراك شهري"
+      ]
+    },
+    "offer": {
+      "outcome": "تعرف كل شهر كسبت إيه وصرفت إيه، والفرق بينهم بالسالب والموجب.",
+      "mechanism": "كل إيراد ومصروف بسطر، والملخص الشهري بيجمعهم ويحسب صافي الربح والهامش تلقائيًا.",
+      "contents": [
+        "ملف الإكسل v2.17.0 (6 أوراق: لوحة الربح، الإيرادات، المصروفات، الملخص الشهري، الفئات، دليل الاستخدام)",
+        "بيانات تجريبية: 11 إيرادًا و28 مصروفًا",
+        "دليل استخدام عربي داخل الملف",
+        "ترخيص استخدام"
+      ]
+    },
+    "commerce": {
+      "price": 299,
+      "currency": "EGP",
+      "billing": "one_time",
+      "bundle": null,
+      "upgrade": null,
+      "payment_method": "Vodafone Cash"
+    },
+    "trust": {
+      "preview_type": "real_product_screenshots",
+      "previews": [
+        "assets/social/product-expenses-profit-system-20261212.png"
+      ],
+      "license": {
+        "type": "Commercial Use",
+        "resell_allowed": false,
+        "transferable": false
+      },
+      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+    },
+    "delivery": {
+      "method": "manual_after_payment_verification",
+      "channel": "WhatsApp",
+      "includes_updates": true,
+      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+    },
+    "analytics": {
+      "product_slug": "expenses-profit-system",
+      "trackable": true
+    },
+    "lifecycle": {
+      "stage": "PUBLISHED",
+      "published_version": "2.17.0"
+    },
+    "segment": "business"
+  },
+  {
+    "schema_version": 3,
+    "slug": "wholesale-accounts-system",
+    "name": "حسابات عملاء الجملة",
+    "category": "جداول وأنظمة إدارة",
+    "short_description": "ملف إكسل عربي لحسابات العملاء الآجلة والدفعات وأعمار الديون وكشف الحساب.",
+    "price": 299,
+    "currency": "EGP",
+    "image": "assets/social/product-wholesale-accounts-system-20261212.png",
+    "version": "2.17.0",
+    "source_type": "Original",
+    "license_type": "Commercial Use",
+    "resell_allowed": false,
+    "editable": true,
+    "brandable": false,
+    "delivery_type": "Manual",
+    "lifetime_updates": true,
+    "demo_url": null,
+    "product_url": "products/wholesale-accounts-system/",
+    "featured": false,
+    "last_updated": "2026-12-12",
+    "status": "published",
+    "identity": {
+      "product_type": "excel_workbook",
+      "edition": "Single File Edition",
+      "brand": "Digital Execution"
+    },
+    "market": {
+      "audience": [
+        "تجار الجملة",
+        "الموزعون",
+        "أصحاب الحسابات الآجلة"
+      ],
+      "problem": "متابعة المديونيات وأعمارها وحدود الائتمان من غير ما حد ينسى حد.",
+      "alternatives": [],
+      "differentiation": [
+        "أعمار ديون تلقائية",
+        "كشف حساب للعميل",
+        "حد ائتمان لكل عميل"
+      ]
+    },
+    "offer": {
+      "outcome": "تعرف كل عميل عليه كام، ومتأخر قد إيه، وتطلعه كشف حساب في ثانية.",
+      "mechanism": "فواتير الآجل والدفعات بتتسجل مرة واحدة، والرصيد وأعمار الديون وكشف الحساب بيتحسبوا تلقائيًا لكل عميل.",
+      "contents": [
+        "ملف الإكسل v2.17.0 (8 أوراق: لوحة الحسابات، العملاء، فواتير الآجل، الدفعات، أعمار الديون، كشف حساب، القوائم، دليل الاستخدام)",
+        "كشف حساب جاهز للطباعة لكل عميل",
+        "بيانات تجريبية: 8 عملاء و12 فاتورة و10 دفعات",
+        "دليل استخدام عربي داخل الملف",
+        "ترخيص استخدام"
+      ]
+    },
+    "commerce": {
+      "price": 299,
+      "currency": "EGP",
+      "billing": "one_time",
+      "bundle": null,
+      "upgrade": null,
+      "payment_method": "Vodafone Cash"
+    },
+    "trust": {
+      "preview_type": "real_product_screenshots",
+      "previews": [
+        "assets/social/product-wholesale-accounts-system-20261212.png"
+      ],
+      "license": {
+        "type": "Commercial Use",
+        "resell_allowed": false,
+        "transferable": false
+      },
+      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+    },
+    "delivery": {
+      "method": "manual_after_payment_verification",
+      "channel": "WhatsApp",
+      "includes_updates": true,
+      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+    },
+    "analytics": {
+      "product_slug": "wholesale-accounts-system",
+      "trackable": true
+    },
+    "lifecycle": {
+      "stage": "PUBLISHED",
+      "published_version": "2.17.0"
+    },
+    "segment": "business"
+  },
+  {
+    "schema_version": 3,
+    "slug": "business-excel-bundle",
+    "name": "باقة الأنظمة الأربعة",
+    "category": "جداول وأنظمة إدارة",
+    "short_description": "أربع أنظمة إكسل: مخزون، مبيعات وفواتير، مصروفات وأرباح، حسابات عملاء الجملة.",
+    "price": 499,
+    "currency": "EGP",
+    "image": "assets/social/product-business-excel-bundle-20261212.png",
+    "version": "2.17.0",
+    "source_type": "Original",
+    "license_type": "Commercial Use",
+    "resell_allowed": false,
+    "editable": true,
+    "brandable": false,
+    "delivery_type": "Manual",
+    "lifetime_updates": true,
+    "demo_url": null,
+    "product_url": "products/business-excel-bundle/",
+    "featured": false,
+    "last_updated": "2026-12-12",
+    "status": "published",
+    "identity": {
+      "product_type": "bundle",
+      "edition": "Single File Edition",
+      "brand": "Digital Execution"
+    },
+    "market": {
+      "audience": [
+        "أصحاب الأنشطة الصغيرة",
+        "المتاجر",
+        "تجار الجملة"
+      ],
+      "problem": "أربع أدوات أساسية لإدارة النشاط بسعر واحد بدل شراء كل واحدة لوحدها.",
+      "alternatives": [],
+      "differentiation": [
+        "أربع ملفات كاملة",
+        "سعر أقل من شراء كل واحد",
+        "تحديثات الإصدار"
+      ]
+    },
+    "offer": {
+      "outcome": "الأنظمة الأربعة مع بعض بسعر أقل من شراء كل واحد لوحده.",
+      "mechanism": "كل نظام ملف إكسل مستقل بدليل عربي، وتقدر تستخدم اللي تحتاجه وتسيبه يشتغل مع التاني بنفس الأرقام.",
+      "contents": [
+        "نظام المخزون والأصناف v2.17.0",
+        "نظام المبيعات والفواتير v2.17.0",
+        "نظام المصروفات والأرباح v2.17.0",
+        "حسابات عملاء الجملة v2.17.0",
+        "دليل استخدام عربي لكل ملف",
+        "ترخيص استخدام"
+      ]
+    },
+    "commerce": {
+      "price": 499,
+      "currency": "EGP",
+      "billing": "one_time",
+      "bundle": null,
+      "upgrade": null,
+      "payment_method": "Vodafone Cash"
+    },
+    "trust": {
+      "preview_type": "real_product_screenshots",
+      "previews": [
+        "assets/social/product-inventory-system-20261212.png",
+        "assets/social/product-sales-invoicing-system-20261212.png",
+        "assets/social/product-expenses-profit-system-20261212.png",
+        "assets/social/product-wholesale-accounts-system-20261212.png"
+      ],
+      "license": {
+        "type": "Commercial Use",
+        "resell_allowed": false,
+        "transferable": false
+      },
+      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+    },
+    "delivery": {
+      "method": "manual_after_payment_verification",
+      "channel": "WhatsApp",
+      "includes_updates": true,
+      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+    },
+    "analytics": {
+      "product_slug": "business-excel-bundle",
+      "trackable": true
+    },
+    "lifecycle": {
+      "stage": "PUBLISHED",
+      "published_version": "2.17.0"
+    },
+    "segment": "business"
   }
 ]

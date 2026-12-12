@@ -47,7 +47,9 @@ for(const p of products){
   slugs.add(p.slug);
   if(p.price!==p.commerce?.price) fail(p.slug+": top-level price differs from commerce.price");
   if(p.status==="published"){
-    if(p.price!==299) fail(p.slug+": published package sale price must be 299 EGP");
+    // The price ladder the owner set: 149 single sheet product, 299 standard,
+    // 499 two combined, 699 a system plus a setup session. Nothing else.
+    if(![149,299,499,699].includes(p.price)) fail(p.slug+": published price must be on the 149/299/499/699 ladder, found "+p.price);
     // A struck-through price is only allowed when the registry really carries a
     // higher list price and the saving it claims adds up. No discount, no claim.
     const list=p.commerce?.list_price, save=p.commerce?.savings;
