@@ -34,7 +34,7 @@ eq((await call('/products/')).status, 200, 'the product route still serves');
 eq((await post('/api/orders', {items: [], customer: {name: 'عميل', phone: '01000000000'}})).status, 400, 'empty cart refused over HTTP');
 const forged = await post('/api/orders', {items: [{slug: 'restock-desk', qty: 1, price: 5}], customer: {name: 'عميل تجربة', phone: '01000000000'}});
 eq(forged.status, 201, 'order created');
-eq(forged.body.totals.total, 699, 'price came from the registry, not the request');
+eq(forged.body.totals.total, 299, 'price came from the registry, not the request');
 const ref = forged.body.reference;
 const buyerToken = forged.body.buyerToken;
 

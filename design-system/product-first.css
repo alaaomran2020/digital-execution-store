@@ -37,9 +37,9 @@ p.pf-count{font-size:var(--ds-text-xs);color:var(--ds-muted);margin:0 0 var(--ds
 @media(min-width:700px){.pf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ds-space-4)}}
 @media(min-width:1080px){.pf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pf-section+.pf-section{margin-top:var(--ds-space-6)}
-.pf-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ds-space-3);margin:0 0 var(--ds-space-3);padding-bottom:var(--ds-space-2);border-bottom:1px solid var(--ds-border)}
-.pf-section-head h2{margin:0;font-size:var(--ds-text-lg);font-weight:700}
-.pf-section-head span{font-size:var(--ds-text-xs);color:var(--ds-muted);font-variant-numeric:tabular-nums}
+.pf-section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px var(--ds-space-3);margin:0 0 var(--ds-space-3);padding-bottom:var(--ds-space-2);border-bottom:1px solid var(--ds-border)}
+.pf-section-head h2{margin:0;font-size:var(--ds-text-lg);font-weight:700;min-width:0}
+.pf-section-head span{font-size:var(--ds-text-xs);color:var(--ds-muted);font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
 
 /* ---------- Card: image, name, one line, price, action ---------- */
 .pf-card{display:flex;flex-direction:column;min-width:0;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg);overflow:hidden;transition:transform var(--ds-motion),box-shadow var(--ds-motion),border-color var(--ds-motion)}
@@ -203,5 +203,16 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
    never breaks across two lines. */
 @media(max-width:480px){
   .pf-grid{grid-template-columns:1fr}
-  .pf-card-cta{white-space:nowrap}
+  
 }
+
+/* The card action is one line at every width, never a two-line button. */
+.pf-card-cta{white-space:nowrap;flex:0 0 auto}
+.pf-card-foot{flex-wrap:nowrap;gap:6px}
+.pf-price{white-space:nowrap}
+
+/* A card whose product has no usable cover image gets a short band with the
+   field name, not a tall empty frame: the title already carries the product. */
+.pf-card[data-cover="blank"] .pf-card-media{aspect-ratio:auto;height:84px}
+.pf-card[data-cover="blank"] .pf-cover{justify-content:center;align-items:flex-start;padding:10px 12px}
+.pf-card[data-cover="blank"] .pf-cover small{font-size:13px;font-weight:700;opacity:.95;letter-spacing:.01em}

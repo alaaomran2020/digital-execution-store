@@ -47,7 +47,7 @@ const created = await createOrder({request: req('POST', '/api/orders', {items: [
 eq(created.status, 201, 'order created');
 const payload = await created.json();
 ok(/^DE-\d{6}-[A-Z0-9]{4}$/.test(payload.reference), 'reference issued: ' + payload.reference);
-eq(payload.totals.total, 1398, 'server used the registry price, not the client price');
+eq(payload.totals.total, 598, 'server used the registry price, not the client price');
 ok(typeof payload.buyerToken === 'string' && payload.buyerToken.length > 20, 'buyer token issued');
 const ref = payload.reference;
 

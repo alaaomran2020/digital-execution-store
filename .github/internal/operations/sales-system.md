@@ -4,8 +4,8 @@
 تحويل الزيارات والاستفسارات إلى مبيعات فعلية بأبسط Funnel ممكن، بدون CRM معقد أو أدوات مدفوعة.
 
 ## المنتجات الحالية
-- ReStock Desk — 699 EGP
-- Career Kit — 699 EGP
+- ReStock Desk — 299 EGP
+- Career Kit — 299 EGP
 
 الأسعار المذكورة هنا للرجوع السريع فقط. مصدر الحقيقة للأسعار وحالة النشر هو `data/products.json`؛ لا يتم تسعير منتج غير منشور أو اعتماد مستند قديم بدل السجل.
 
@@ -90,9 +90,9 @@ Sales System يعتبر شغال فعليًا عندما يتم تسجيل كل 
 - original_order_id يربط الطلب الجديد بأول طلب عند الإمكان.
 
 ## Business Bundle
-- ReStock Desk: 699 EGP.
-- Business Control Pack: 699 EGP.
-- Business Bundle: 699 EGP.
+- ReStock Desk: 299 EGP.
+- Business Control Pack: 299 EGP.
+- Business Bundle: 299 EGP.
 - سعر المنتجين منفصلين حاليًا: 1398 EGP. يجب الرجوع إلى سجل المنتجات قبل إرسال أي مقارنة تسويقية أو خصم.
 
 

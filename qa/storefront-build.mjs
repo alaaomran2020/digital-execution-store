@@ -38,9 +38,12 @@ const HEAD_END = '<!-- storefront:first-screen:end -->';
 const FREE_START = '<!-- storefront:free-tools:start -->';
 const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
+// Bumped whenever the storefront CSS or JS changes, so a phone that cached the
+// old file picks up the new one instead of rendering yesterday's layout.
+const ASSET_V = '20261212d';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
-const CSS_LINKS = '<link rel="stylesheet" href="/design-system/tokens.css"><link rel="stylesheet" href="/design-system/components.css"><link rel="stylesheet" href="/design-system/product-first.css">';
+const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
 const mode = JSON.parse(read('data/storefront-mode.json'));
@@ -131,13 +134,13 @@ ${STATS_META}
 <meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/${esc(product.image)}">
 <meta property="og:site_name" content="Digital Execution">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../../design-system/tokens.css">
-<link rel="stylesheet" href="../../design-system/components.css">
-<link rel="stylesheet" href="../../design-system/product-first.css">
+<link rel="stylesheet" href="../../design-system/tokens.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../../design-system/components.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-</head><body class="ds-page" data-page="product" data-product-slug="${esc(product.slug)}" data-product-name="${name}" data-product-version="${esc(product.version)}" data-product-price="${price}" data-product-currency="${esc(product.currency)}" data-list-price="${esc(list)}" data-savings="${esc(savings)}" data-product-status="${esc(product.status)}" data-published-version="${esc(product.lifecycle?.published_version)}" data-last-updated="${esc(product.last_updated)}">
+</head><body class="ds-page" data-page="product" data-product-slug="${esc(product.slug)}" data-product-name="${name}" data-product-version="${esc(product.version)}" data-product-price="${price}" data-product-currency="${esc(product.currency)}" data-list-price="${esc(list ?? '')}" data-savings="${esc(savings ?? '')}" data-product-status="${esc(product.status)}" data-published-version="${esc(product.lifecycle?.published_version)}" data-last-updated="${esc(product.last_updated)}">
 ${header}
 <main id="main">
 <div class="ds-container pf-crumb-wrap"><ul class="ds-breadcrumb"><li><a href="/">الرئيسية</a></li><li><a href="/products/">المنتجات</a></li><li aria-current="page">${name}</li></ul></div>
@@ -147,7 +150,7 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 <div class="pf-hero-copy">
 <h1>${name}</h1>
 <p class="pf-hero-lead">${line}</p>
-<div class="pf-hero-price"><strong>${price} جنيه</strong><s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span></div>
+<div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div>
@@ -223,9 +226,9 @@ ${STATS_META}
 <meta property="og:title" content="المنتجات | Digital Execution"><meta property="og:description" content="منتجات Digital Execution الرقمية: باكجات مهنية وأنظمة إدارة بسعر واضح ودفعة واحدة.">
 <meta property="og:url" content="${url}"><meta property="og:site_name" content="Digital Execution">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../design-system/tokens.css">
-<link rel="stylesheet" href="../design-system/components.css">
-<link rel="stylesheet" href="../design-system/product-first.css">
+<link rel="stylesheet" href="../design-system/tokens.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../design-system/components.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
