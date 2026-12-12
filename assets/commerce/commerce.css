@@ -27,3 +27,5 @@
 .cx-warn{font-size:var(--ds-text-sm);color:var(--ds-danger);margin:var(--ds-space-2) 0 0}
 .cx-muted{font-size:var(--ds-text-xs);color:var(--ds-muted);margin:0}
 .cx-list{display:grid;gap:var(--ds-space-2)}
+
+.cx-actions .ds-btn[disabled],.cx-actions .ds-btn:disabled{opacity:.45;cursor:not-allowed}

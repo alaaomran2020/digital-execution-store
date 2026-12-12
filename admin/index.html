@@ -26,13 +26,14 @@
   <div class="cx-card">
     <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button></div>
     <p class="cx-muted" id="summary"></p>
+    <p class="cx-muted">تأكيد الدفع بيعمل حاجتين مرة واحدة: الطلب يتحول "مدفوع"، ورابط التحميل يظهر عند العميل في صفحته لوحده. اللي باقي عليك إنك ترفع ملف الطلب وتضغط زر واتساب.</p>
     <div id="orders"></div>
   </div>
   <p class="cx-muted"><a href="/products/">المنتجات</a> · <a href="/">الرئيسية</a></p>
 </div>
 </div></main>
 <script type="module">
-import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke} from '/assets/commerce/commerce.js';
+import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerUpload,apiSellerFile,buyerWhatsAppLink} from '/assets/commerce/commerce.js';
 const KEY='de:seller-pass';
 const gateCard=document.getElementById('gateCard');
 const panel=document.getElementById('panel');
@@ -40,10 +41,13 @@ const ordersBox=document.getElementById('orders');
 const summary=document.getElementById('summary');
 const LABELS={awaiting_payment:'بانتظار الدفع',paid:'مدفوع',delivered:'مسلّم',cancelled:'ملغي',expired:'منتهي',draft:'مسودة'};
 const money=(n)=>`${n} جنيه`;
+const when=(iso)=>{ try{ return iso?new Date(iso).toLocaleString('ar-EG'):''; }catch{ return ''; } };
+const size=(bytes)=>!bytes?'0 بايت':(bytes<1024?`${bytes} بايت`:`${Math.round(bytes/1024)} كيلوبايت`);
 let secret=sessionStorage.getItem(KEY)||'';
-const lastLinks=new Map(); // reference -> link issued in this tab, so a refresh does not hide it
+const lastLinks=new Map(); // reference -> {page, direct, expiresAt}, kept for this tab
+const files=new Map();     // reference -> {ready, size}
 
-function say(message,isError){
+function say(message){
   const box=document.getElementById('gateError');
   box.textContent=message;
   box.hidden=!message;
@@ -55,27 +59,57 @@ async function load(){
     gateCard.hidden=true;
     panel.hidden=false;
     summary.textContent=`${data.count} طلب على السيرفر.`;
+    for(const order of data.orders){
+      if(order.delivery?.token){
+        const origin=location.origin;
+        lastLinks.set(order.reference,{
+          page:`${origin}/delivery/?ref=${encodeURIComponent(order.reference)}&t=${encodeURIComponent(order.delivery.token)}`,
+          direct:`${origin}/api/download?ref=${encodeURIComponent(order.reference)}&t=${encodeURIComponent(order.delivery.token)}`,
+          expiresAt:order.delivery.expiresAt,
+        });
+      }
+    }
     ordersBox.innerHTML=data.orders.length?data.orders.map(card).join(''):'<p class="cx-muted">مفيش طلبات لسه.</p>';
     wire(ordersBox);
     bind();
+    refreshFileStates(data.orders);
   }catch(err){
-    if(err.status===401||err.status===503){ sessionStorage.removeItem(KEY); secret=''; panel.hidden=true; gateCard.hidden=false; say(err.status===503 ? 'السيرفر مش مظبط كلمة سر المتجر.' : 'كلمة السر غلط.'); }
-    else say('تعذر تحميل الطلبات: '+err.message,true);
+    if(err.status===401||err.status===503){
+      sessionStorage.removeItem(KEY); secret=''; panel.hidden=true; gateCard.hidden=false;
+      say(err.status===503 ? 'السيرفر مش مظبط كلمة سر المتجر.' : 'كلمة السر غلط.');
+    } else say('تعذر تحميل الطلبات: '+err.message);
+  }
+}
+
+async function refreshFileStates(orders){
+  for(const order of orders){
+    try{
+      const state=await apiSellerFile(secret, order.reference);
+      files.set(order.reference, state);
+      const box=ordersBox.querySelector(`.cx-card[data-ref="${order.reference}"] [data-file-state]`);
+      if(box) box.textContent=state.ready?`الملف مرفوع (${size(state.size||0)})`:'الملف مش مرفوع لسه';
+    }catch{}
   }
 }
 
 function card(o){
   const paid=o.state==='paid'||o.state==='delivered';
+  const link=lastLinks.get(o.reference);
+  const wa=link?buyerWhatsAppLink(o,link):'';
+  const file=files.get(o.reference);
   return `<div class="cx-card" data-ref="${o.reference}">
-    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${o.reference}</strong><br><small>${new Date(o.createdAt).toLocaleString('ar-EG')}</small></div><span class="cx-state" data-state="${o.state}">${LABELS[o.state]||o.state}</span></div>
+    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${o.reference}</strong><br><small>${when(o.createdAt)}</small></div><span class="cx-state" data-state="${o.state}">${LABELS[o.state]||o.state}</span></div>
     <div class="cx-row"><div><strong>${o.customer.name}</strong><br><small dir="ltr">${o.customer.phone}${o.customer.email?' · '+o.customer.email:''}</small></div><strong>${money(o.totals.total)}</strong></div>
     <div class="cx-row"><div>${o.items.map((i)=>`<small>${i.name} × ${i.qty}</small>`).join('<br>')}</div></div>
     <div class="cx-actions">
       <button class="ds-btn ds-btn--primary" data-act="confirm" ${paid?'disabled':''}>تأكيد استلام الدفع</button>
-      <button class="ds-btn" data-act="issue" ${paid?'':'disabled'}>إصدار رابط تحميل</button>
-      <button class="ds-btn" data-act="revoke" ${o.state==='delivered'?'':'disabled'}>إلغاء الرابط</button>
+      <label class="ds-btn" style="cursor:pointer">اختار ملف الطلب<input type="file" data-file hidden></label>
+      <button class="ds-btn" data-act="upload">ارفع الملف</button>
+      <button class="ds-btn" data-act="issue" ${paid?'':'disabled'}>إصدار رابط جديد</button>
+      <button class="ds-btn" data-act="revoke" ${o.delivery?.token?'':'disabled'}>إلغاء الرابط</button>
     </div>
-    <div class="cx-muted" data-out style="overflow-wrap:anywhere">${lastLinks.has(o.reference)?`آخر رابط تسليم: <a dir="ltr" data-link="${lastLinks.get(o.reference).page}">افتح صفحة التسليم</a> · <button class="ds-btn" type="button" data-copy="${lastLinks.get(o.reference).page}">انسخ رابط التسليم</button><br><small>تحميل مباشر: <a dir="ltr" data-link="${lastLinks.get(o.reference).direct}">تحميل الملف</a></small>`:''}</div>
+    <p class="cx-muted" data-file-state>${file?(file.ready?`الملف مرفوع (${size(file.size||0)})`:'الملف مش مرفوع لسه'):'بجاري فحص الملف…'}</p>
+    <div class="cx-muted" data-out style="overflow-wrap:anywhere">${link?`${wa?`<a class="ds-btn ds-btn--primary" dir="rtl" data-link="${wa}" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a> · `:''}<a dir="ltr" data-link="${link.page}">افتح صفحة التحميل</a> · <button class="ds-btn" type="button" data-copy="${link.page}">انسخ رابط التحميل</button><br><small>صالح لحد ${when(link.expiresAt)} · <a dir="ltr" data-link="${link.direct}">تحميل مباشر</a></small>`:''}</div>
   </div>`;
 }
 
@@ -85,18 +119,31 @@ function bind(){
   ordersBox.querySelectorAll('.cx-card[data-ref]').forEach((el)=>{
     const ref=el.dataset.ref;
     const out=el.querySelector('[data-out]');
+    const fileState=el.querySelector('[data-file-state]');
+    const input=el.querySelector('[data-file]');
     const run=async(act,fn)=>{
       out.textContent='جاري التنفيذ…';
       try{
         const res=await fn();
-        const page=act==='issue'?(()=>{const u=new URL(res.link);return `${u.origin}/delivery/?ref=${u.searchParams.get('ref')}&t=${u.searchParams.get('t')}`;})():'';
-        if(act==='issue') lastLinks.set(ref,{page,direct:res.link});
+        if(act==='confirm'&&res.download){ lastLinks.set(ref,{page:res.download.page,direct:res.download.link,expiresAt:res.download.expiresAt}); }
+        if(act==='issue'&&res.download){ lastLinks.set(ref,{page:res.download.page,direct:res.download.link,expiresAt:res.download.expiresAt}); }
         if(act==='revoke') lastLinks.delete(ref);
-        out.innerHTML=act==='issue'?`رابط التسليم للعميل (صالح لحد ${res.expiresAt?new Date(res.expiresAt).toLocaleString('ar-EG'):''}):<br><a dir="ltr" data-link="${page}">افتح صفحة التسليم</a> · <button class="ds-btn" type="button" data-copy="${page}">انسخ رابط التسليم</button><br><small>تحميل مباشر: <a dir="ltr" data-link="${res.link}">تحميل الملف</a></small>`:'تم.';
-        wire(out);
-        setTimeout(load,900);
-      }
-      catch(err){ out.textContent='مرفوض: '+err.message; }
+        if(act==='confirm'&&res.warning) out.textContent='اتأكد الدفع، بس الرابط مش اتعمل: '+res.warning;
+        setTimeout(load,400);
+      }catch(err){ out.textContent='مرفوض: '+err.message; }
+    };
+    el.querySelector('[data-act="confirm"]').onclick=()=>run('confirm',()=>apiSellerConfirm(secret,ref));
+    el.querySelector('[data-act="issue"]').onclick=()=>run('issue',()=>apiSellerIssue(secret,ref,72));
+    el.querySelector('[data-act="revoke"]').onclick=()=>run('revoke',()=>apiSellerRevoke(secret,ref));
+    el.querySelector('[data-act="upload"]').onclick=async()=>{
+      const file=input.files&&input.files[0];
+      if(!file){ fileState.textContent='اختار ملف الأول.'; return; }
+      fileState.textContent='جاري الرفع…';
+      try{
+        const res=await apiSellerUpload(secret,ref,file);
+        fileState.textContent=res.ready?`الملف مرفوع (${size(res.size||0)})`:'الرفع خلص بس الملف مش ظاهر.';
+        setTimeout(load,400);
+      }catch(err){ fileState.textContent='الرفع فشل: '+err.message; }
     };
     out.addEventListener('click',async(event)=>{
       const copy=event.target.closest('[data-copy]');
@@ -104,9 +151,6 @@ function bind(){
       try{ await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent='اتنسخ ✓'; }
       catch{ copy.textContent='انسخه باليد من الرابط'; }
     });
-    el.querySelector('[data-act="confirm"]').onclick=()=>run('confirm',()=>apiSellerConfirm(secret,ref));
-    el.querySelector('[data-act="issue"]').onclick=()=>run('issue',()=>apiSellerIssue(secret,ref,72));
-    el.querySelector('[data-act="revoke"]').onclick=()=>run('revoke',()=>apiSellerRevoke(secret,ref));
   });
 }
 

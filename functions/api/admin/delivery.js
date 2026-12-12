@@ -1,6 +1,6 @@
 // POST   /api/admin/delivery {reference, hours} — issue a short-lived link
 // DELETE /api/admin/delivery {reference}        — revoke it
-import {json, fail, sellerGate, issueDelivery, revokeDelivery} from '../_lib.js';
+import {json, fail, sellerGate, issueDelivery, revokeDelivery, deliveryView} from '../_lib.js';
 
 export async function onRequestPost({request, env}) {
   const gate = sellerGate(request, env);
@@ -10,8 +10,8 @@ export async function onRequestPost({request, env}) {
   const result = await issueDelivery(env, String(body?.reference || ''), body?.hours);
   if (result.error) return fail(result.error, result.status || 400);
   const url = new URL(request.url);
-  const link = `${url.origin}/api/download?ref=${encodeURIComponent(result.order.reference)}&t=${encodeURIComponent(result.token)}`;
-  return json({reference: result.order.reference, state: result.order.state, expiresAt: result.expiresAt, link});
+  const download = await deliveryView(env, result.order, url.origin);
+  return json({reference: result.order.reference, state: result.order.state, expiresAt: result.expiresAt, link: download?.link || null, download});
 }
 
 export async function onRequestDelete({request, env}) {
