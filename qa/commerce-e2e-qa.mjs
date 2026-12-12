@@ -24,12 +24,11 @@ const post = (path, body, headers = {}) => call(path, {method: 'POST', headers: 
 const del = (path, body, headers = {}) => call(path, {method: 'DELETE', headers: {'content-type': 'application/json', ...headers}, body: JSON.stringify(body)});
 const seller = {'x-seller-passphrase': PASS};
 
-/* ---------- pages load ---------- */
-for (const page of ['/cart/', '/order/', '/delivery/', '/admin/', '/products/']) {
-  eq((await call(page)).status, 200, `${page} serves`);
+/* ---------- the parked backend is not wired to any page ---------- */
+for (const page of ['/cart/', '/order/', '/delivery/', '/admin/']) {
+  eq((await call(page)).status, 404, `${page} is not part of the live site`);
 }
-const adminPage = await call('/admin/');
-ok(!String(adminPage.body).includes(PASS), 'the seller page does not contain the passphrase');
+eq((await call('/products/')).status, 200, 'the product route still serves');
 
 /* ---------- buyer places an order ---------- */
 eq((await post('/api/orders', {items: [], customer: {name: 'عميل', phone: '01000000000'}})).status, 400, 'empty cart refused over HTTP');
@@ -98,6 +97,29 @@ const record = JSON.parse(await env.ORDERS.get(`dl:${tokenId}`));
 await env.ORDERS.put(`dl:${tokenId}`, JSON.stringify({...record, expiresAt: new Date(Date.now() - 60000).toISOString()}));
 eq((await call(`/api/download?ref=${ref}&t=${encodeURIComponent(token2)}`)).status, 410, 'expired link refused');
 
+
+/* ---------- the product library: one upload serves every order of the product ---------- */
+const lib = await call('/api/admin/library', {headers: seller});
+eq(lib.status, 200, 'the library answers the seller');
+eq(lib.body.count, 9, 'the library lists the published products');
+eq((await call('/api/admin/library')).status, 401, 'the library is refused without the passphrase');
+const putLib = (slug, body) => fetch(`${base}/api/admin/upload?slug=${slug}`, {method: 'PUT', headers: {...seller, 'content-type': 'application/zip'}, body: Buffer.from(body)});
+eq((await putLib('restock-desk', 'PRODUCT-ZIP')).status, 200, 'one product upload');
+const libReady = await call('/api/admin/library', {headers: seller});
+eq(libReady.body.ready, 1, 'the library reports the product as ready');
+
+const madeA = await (await post('/api/orders', {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل أ', phone: '01000000011'}})).body;
+const madeB = await (await post('/api/orders', {items: [{slug: 'restock-desk', qty: 2}], customer: {name: 'عميل ب', phone: '01000000012'}})).body;
+await post('/api/admin/confirm', {reference: madeA.reference}, seller);
+await post('/api/admin/confirm', {reference: madeB.reference}, seller);
+for (const [made, label] of [[madeA, 'first'], [madeB, 'second']]) {
+  const read = await call(`/api/orders?ref=${made.reference}&token=${made.buyerToken}`);
+  eq(read.body.download.ready, true, `${label} order is ready with no per-order upload`);
+  eq(read.body.download.source, 'product', `${label} order uses the product library`);
+  const bytes = await (await fetch(read.body.download.link)).text();
+  eq(bytes, 'PRODUCT-ZIP', `${label} order downloads the product package`);
+}
+
 /* ---------- unknown order, and a missing file binding ---------- */
 eq((await call(`/api/orders?ref=DE-000000-ZZZZ&token=${buyerToken}`)).status, 404, 'unknown order refused');
 const empty = createServer({SELLER_PASSPHRASE: PASS});
@@ -117,4 +139,4 @@ eq(bare.download, 503, 'a missing file binding is reported on download, not fake
 eq(bare.upload, 503, 'a missing file binding is reported on upload');
 
 server.close();
-console.log(`PASS ${checks} end-to-end HTTP checks: pages, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding`);
+console.log(`PASS ${checks} end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product library reuse`);

@@ -120,19 +120,8 @@ function productMetadataFrom(element){
 function setupPurchase(){
   if(!PRODUCT_CONTEXT?.product_slug) return;
   document.querySelectorAll("[data-payment-number]").forEach(el=>el.textContent=STORE_CONTEXT.phone);
-  const waBtn=document.getElementById("waBtn");
-  if(waBtn){
-    const amount=PRODUCT_CONTEXT.price?PRODUCT_CONTEXT.price+" جنيه":"";
-    const version=PRODUCT_CONTEXT.version?" v"+PRODUCT_CONTEXT.version:"";
-    const msg=[
-      "مرحبًا، أريد شراء "+PRODUCT_CONTEXT.product_name+version+" من "+STORE_CONTEXT.brand+".",
-      "",
-      amount?"السعر: "+amount:"",
-      "رقم Vodafone Cash: "+STORE_CONTEXT.phone,
-      "وسأرسل صورة أو رقم عملية الدفع هنا للتأكيد."
-    ].filter(Boolean).join("\n");
-    waBtn.href="https://wa.me/"+STORE_CONTEXT.whatsapp+"?text="+encodeURIComponent(msg);
-  }
+  // The order link is built once, where the page is rendered (qa/storefront-build.mjs
+  // -> orderUrl). Nothing rewrites it here, so every button carries the same message.
   const copyBtn=document.getElementById("copyBtn");
   if(copyBtn) copyBtn.addEventListener("click",async()=>{
     try{

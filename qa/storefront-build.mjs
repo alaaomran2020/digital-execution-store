@@ -27,7 +27,12 @@ const money = (value) => Number(value).toLocaleString('en-US');
 
 const SITE = 'https://digital-execution.cc';
 const PHONE = '01011673107';
-const WA = '201011673107';
+const WHATSAPP = '201011673107';
+// THE single place to switch a real gateway on later: return any URL here and
+// every order button on every product page follows it. Today it is WhatsApp.
+export const orderUrl = (product, price) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+  `أهلاً، عايز أطلب: ${product.name}\nالسعر: ${price} جنيه\nصفحة المنتج: ${SITE}/${product.product_url}`,
+)}`;
 const HEAD_START = '<!-- storefront:first-screen:start -->';
 const HEAD_END = '<!-- storefront:first-screen:end -->';
 const FREE_START = '<!-- storefront:free-tools:start -->';
@@ -73,7 +78,6 @@ function productPage(product) {
     ['الترخيص؟', license.type ? (license.resell_allowed ? `ترخيص ${license.type}، ويسمح بإعادة البيع.` : `ترخيص ${license.type}، وإعادة البيع أو التوزيع غير مسموح.`) : ''],
     ['الدعم؟', product.trust?.support_policy || ''],
   ].filter(([, answer]) => answer);
-  const waText = encodeURIComponent(`مرحبًا، أريد شراء ${product.name} من Digital Execution.`);
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -92,8 +96,8 @@ function productPage(product) {
     dateModified: product.last_updated,
   };
   const header = siteHeader({
-    links: [['/', 'الرئيسية'], ['/products/', 'المنتجات'], ['/cart/', 'السلة'], ['/tools/', 'الأدوات المجانية'], ['#buy', 'السعر والدفع'], ['#more', 'التفاصيل']],
-    cta: ['#buy', `اشترِ — ${price} جنيه`, ' data-track="buy_intent_click" data-product-slug="' + esc(product.slug) + '" data-source="product_page" data-cta-location="header"'],
+    links: [['/', 'الرئيسية'], ['/products/', 'المنتجات'], ['/tools/', 'الأدوات المجانية'], ['#buy', 'السعر والدفع'], ['#more', 'التفاصيل']],
+    cta: [orderUrl(product, price), `اطلب على واتساب — ${price} جنيه`, ' target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="' + esc(product.slug) + '" data-source="product_page" data-cta-location="header"'],
   });
   const hero = media(product, '../../', 'hero');
   const heroBlank = imageIsBlank(product.image);
@@ -138,7 +142,7 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 <h1>${name}</h1>
 <p class="pf-hero-lead">${line}</p>
 <div class="pf-hero-price"><strong>${price} جنيه</strong><s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span></div>
-<div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" href="#buy" data-track="buy_intent_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اشترِ — ${price} جنيه</a><button class="ds-btn" type="button" id="addToCart" data-slug="${esc(product.slug)}" data-name="${name}" data-price="${price}" data-track="add_to_cart" data-product-slug="${esc(product.slug)}">أضف للسلة</button>${demo}</div>
+<div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div>
 </div></div></section>
@@ -150,7 +154,7 @@ ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 <p class="pf-release">${release(product)}</p>
 </div>
 <div class="pf-buy-cta">
-<a id="waBtn" class="ds-btn ds-btn--primary pf-wa" href="https://wa.me/${WA}?text=${waText}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="checkout">اشترِ ${name} — ${price} جنيه</a>
+<a id="waBtn" class="ds-btn ds-btn--primary pf-wa" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="checkout">اطلب على واتساب — ${price} جنيه</a>
 <p class="ds-small">مش بنطلب PIN أو OTP. احتفظ بنسخة من ملف المنتج بعد التحميل.</p>
 </div>
 </div></section>
@@ -164,21 +168,9 @@ ${faq.length ? `<details class="pf-details"><summary>أسئلة سريعة</summ
 </div></section>
 ${relatedBlock}
 </main>
-<div class="pf-mobilebar"><div><small>${name}</small><strong>${price} جنيه</strong></div><a href="#buy" data-track="buy_intent_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="mobile_sticky">اشترِ</a></div>
+<div class="pf-mobilebar"><div><small>${name}</small><strong>${price} جنيه</strong></div><a href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="mobile_sticky">اطلب على واتساب</a></div>
 ${lightbox}
 <footer></footer>
-<script type="module">
-import {addToCart,loadCart} from '/assets/commerce/commerce.js';
-const button=document.getElementById('addToCart');
-if(button){
-  button.addEventListener('click',()=>{
-    addToCart({slug:button.dataset.slug,name:button.dataset.name,price:Number(button.dataset.price)});
-    const count=loadCart().reduce((sum,item)=>sum+item.qty,0);
-    button.textContent='في السلة ('+count+') — افتح السلة';
-    button.onclick=()=>{location.href='/cart/'};
-  });
-}
-</script>
 <script src="../../script.js?v=20261212-pf" defer></script>
 <script src="/footer.js?v=20261020-premium" defer></script>
 </body></html>

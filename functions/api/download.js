@@ -1,6 +1,6 @@
 // GET /api/download?ref=…&t=… — verified server-side, then the file is streamed.
 // The file never has a stable public URL: only this endpoint can reach it.
-import {fail, verifyDelivery} from './_lib.js';
+import {fail, verifyDelivery, readOrder, resolveFile} from './_lib.js';
 
 export async function onRequestGet({request, env}) {
   const url = new URL(request.url);
@@ -15,7 +15,11 @@ export async function onRequestGet({request, env}) {
   }
   if (!check.ok) return fail(check.reason, check.status || 403);
   if (!env.FILES) return fail('file storage is not configured', 503);
-  const key = `${reference}/${check.record.fileKey || 'package.zip'}`;
+  const order = await readOrder(env, reference);
+  if (!order) return fail('not found', 404);
+  const resolved = await resolveFile(env, order);
+  if (!resolved.ready) return fail(resolved.reason || 'file not found', 404);
+  const key = resolved.key;
   const object = await env.FILES.get(key);
   if (!object) return fail('file not found', 404);
   return new Response(object.body, {

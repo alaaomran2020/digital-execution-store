@@ -112,18 +112,42 @@ export function sellerGate(request, env) {
   return {ok: true};
 }
 
-/* ---------- the file that belongs to an order ---------- */
+/* ---------- the file that belongs to an order ----------
+   Two places, checked in this order:
+     1. <reference>/package.zip   a copy made for this one order (custom work)
+     2. products/<slug>/package.zip  the product's own file, uploaded once and
+        reused for every order of that product
+   A multi-product order has no single product file, so it needs its own copy. */
 export const fileKey = (reference) => `${reference}/package.zip`;
+export const productFileKey = (slug) => `products/${slug}/package.zip`;
 
-export async function fileState(env, reference) {
+const headOf = async (env, key) => {
+  if (!env.FILES) return null;
+  try { return await env.FILES.head(key); } catch { return null; }
+};
+
+export function orderSlugs(order) {
+  const slugs = [...new Set((order?.items || []).map((item) => String(item.slug || '')).filter(Boolean))];
+  return slugs;
+}
+
+export async function resolveFile(env, order) {
   if (!env.FILES) return {ready: false, reason: 'file storage is not configured'};
-  try {
-    const head = await env.FILES.head(fileKey(reference));
-    if (!head) return {ready: false, reason: 'file not uploaded yet'};
-    return {ready: true, size: head.size ?? null, uploaded: head.uploaded?.toISOString?.() || null};
-  } catch {
-    return {ready: false, reason: 'file storage unavailable'};
-  }
+  const own = await headOf(env, fileKey(order.reference));
+  if (own) return {ready: true, source: 'order', key: fileKey(order.reference), size: own.size ?? null, uploaded: own.uploaded?.toISOString?.() || null};
+  const slugs = orderSlugs(order);
+  if (slugs.length !== 1) return {ready: false, reason: slugs.length ? 'multi-product order needs its own file' : 'no product in this order', source: null};
+  const key = productFileKey(slugs[0]);
+  const product = await headOf(env, key);
+  if (product) return {ready: true, source: 'product', slug: slugs[0], key, size: product.size ?? null, uploaded: product.uploaded?.toISOString?.() || null};
+  return {ready: false, reason: 'no file for this product yet', source: null, slug: slugs[0]};
+}
+
+// Kept for callers that only have a reference (upload status, older tests).
+export async function fileState(env, reference) {
+  const order = await readOrder(env, reference);
+  if (!order) return {ready: false, reason: 'not found'};
+  return resolveFile(env, order);
 }
 
 export async function putFile(env, reference, body, contentType = 'application/zip') {
@@ -131,7 +155,26 @@ export async function putFile(env, reference, body, contentType = 'application/z
   const order = await readOrder(env, reference);
   if (!order) return {error: 'not found', status: 404};
   await env.FILES.put(fileKey(reference), body, {httpMetadata: {contentType}});
-  return {key: fileKey(reference), state: await fileState(env, reference)};
+  return {key: fileKey(reference), state: await resolveFile(env, order)};
+}
+
+export async function putProductFile(env, slug, body, contentType = 'application/zip') {
+  if (!env.FILES) return {error: 'file storage is not configured', status: 503};
+  if (!/^[a-z0-9-]{2,80}$/.test(String(slug || ''))) return {error: 'invalid slug', status: 400};
+  const key = productFileKey(slug);
+  await env.FILES.put(key, body, {httpMetadata: {contentType}});
+  const head = await headOf(env, key);
+  return {key, ready: Boolean(head), size: head?.size ?? null};
+}
+
+export async function libraryState(env, catalogue) {
+  const rows = [];
+  for (const [slug, product] of catalogue) {
+    const head = await headOf(env, productFileKey(slug));
+    rows.push({slug, name: product.name, price: Number(product.price), ready: Boolean(head), size: head?.size ?? null, uploaded: head?.uploaded?.toISOString?.() || null});
+  }
+  rows.sort((a, b) => Number(b.ready) - Number(a.ready) || a.name.localeCompare(b.name, 'ar'));
+  return rows;
 }
 
 /* ---------- delivery tokens ---------- */
@@ -221,12 +264,14 @@ export const liveDelivery = (order) => {
 export async function deliveryView(env, order, origin) {
   const delivery = liveDelivery(order);
   if (!delivery) return null;
-  const state = await fileState(env, order.reference);
+  const state = await resolveFile(env, order);
   const ref = encodeURIComponent(order.reference);
   const token = encodeURIComponent(delivery.token);
   return {
     expiresAt: delivery.expiresAt,
     ready: state.ready,
+    source: state.source || null,
+    reason: state.ready ? null : state.reason || null,
     size: state.size ?? null,
     page: `${origin}/delivery/?ref=${ref}&t=${token}`,
     link: `${origin}/api/download?ref=${ref}&t=${token}`,
