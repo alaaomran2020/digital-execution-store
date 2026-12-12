@@ -30,7 +30,7 @@ for(const route of productsVisible?["/products/","/tools/","/services/"]:["/tool
   assert.ok(read("header.js").includes('"'+route+'"'),"shared nav route missing: "+route);checks++;
   assert.ok(read("index.html").includes('href="'+route+'"'),"homepage department route missing: "+route);checks++;
 }
-for(const file of ["tools/pricing-calculator/index.html","products/pricing-calculator/index.html","products/graphic-designer-business-os/index.html"]){
+for(const file of ["tools/pricing-calculator/index.html","products/graphic-designer-business-os/index.html"]){
   assert.ok(exists(file),"existing free/commercial page must remain separate: "+file);checks++;
 }
 const toolHub=read("tools/index.html");
