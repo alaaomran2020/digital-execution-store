@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
-import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader} from './storefront-parts.mjs';
+import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl} from './storefront-parts.mjs';
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -28,11 +28,9 @@ const money = (value) => Number(value).toLocaleString('en-US');
 const SITE = 'https://digital-execution.cc';
 const PHONE = '01011673107';
 const WHATSAPP = '201011673107';
-// THE single place to switch a real gateway on later: return any URL here and
-// every order button on every product page follows it. Today it is WhatsApp.
-export const orderUrl = (product, price) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-  `أهلاً، عايز أطلب: ${product.name}\nالسعر: ${price} جنيه\n${SITE}/${product.product_url}`,
-)}`;
+// The order link itself lives in storefront-parts.mjs so the catalogue cards and
+// the product pages cannot build two different messages.
+export {orderUrl} from './storefront-parts.mjs';
 const HEAD_START = '<!-- storefront:first-screen:start -->';
 const HEAD_END = '<!-- storefront:first-screen:end -->';
 const FREE_START = '<!-- storefront:free-tools:start -->';
