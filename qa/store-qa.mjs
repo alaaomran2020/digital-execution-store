@@ -13,6 +13,12 @@ if (typeof storefrontMode.productsVisible !== 'boolean') {
   console.error('Store QA: productsVisible must be a boolean');
   process.exit(1);
 }
+// Every paused registry entry is checked in both modes: neutral reason, route
+// kept, and never offered on a displayed page.
+const pausedGuard=spawnSync(process.execPath,['qa/paused-products-qa.mjs'],{stdio:'inherit'});
+if (pausedGuard.error) console.error('Store QA: paused-product guard could not run:',pausedGuard.error.message);
+if ((pausedGuard.status ?? 1) !== 0) process.exit(pausedGuard.status ?? 1);
+
 if (storefrontMode.productsVisible === false) {
   const result=spawnSync(process.execPath,['qa/storefront-paused-qa.mjs'],{stdio:'inherit'});
   if (result.error) console.error('Store QA: paused checks could not run:',result.error.message);
