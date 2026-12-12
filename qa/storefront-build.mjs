@@ -55,6 +55,9 @@ const STATS_META = mode.commerceBackend === true ? '<meta name="store-stats" con
 const release = (product) => `<span data-registry-release>الإصدار ${product.version} · آخر تحديث <time datetime="${product.last_updated}">${dateText(product.last_updated)}</time></span>`;
 
 const pauseNotice = () => read('qa/templates/pause-notice.tpl');
+// A single product that is not on sale while the store is open: never the
+// store-wide pause notice, which would tell a buyer the whole catalogue closed.
+const productUnavailable = (product) => read('qa/templates/product-unavailable.tpl').replaceAll('{{NAME}}', esc(product.name));
 
 /* ---------- product page ---------- */
 function productPage(product) {
@@ -323,7 +326,7 @@ export function renderStorefront() {
     // Only products with a real route get a page; registry rows without one keep no route.
     if (product.product_url !== `products/${product.slug}/`) continue;
     if (!visible && !fs.existsSync(path.join(root, `products/${product.slug}/index.html`))) continue;
-    files.set(`products/${product.slug}/index.html`, visible && product.status === 'published' ? productPage(product) : pauseNotice());
+    files.set(`products/${product.slug}/index.html`, !visible ? pauseNotice() : product.status === 'published' ? productPage(product) : productUnavailable(product));
   }
   files.set('products/index.html', visible ? catalogPage(published) : pauseNotice());
   files.set('index.html', homepage(read('index.html')));
