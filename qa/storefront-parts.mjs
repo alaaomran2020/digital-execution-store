@@ -132,5 +132,5 @@ export function catalogCard(product, prefix = '../') {
   return `<article class="pf-card" data-product-card data-family="${familyOf(product).key}" data-field="${fieldOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>
 <div class="pf-card-media">${media(product, prefix, 'card')}</div>
 <div class="pf-card-body"><h2 class="pf-card-name"><a href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">${esc(product.name)}</a></h2><p class="pf-card-line">${esc(product.short_description || product.offer?.outcome || '')}</p>
-<div class="pf-card-foot"><span class="pf-price">${product.price} جنيه</span><a class="ds-btn ds-btn--primary pf-card-cta" href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">شوف المنتج</a></div></div></article>`;
+<div class="pf-card-foot"><span class="pf-price">${product.price} جنيه</span><a class="ds-btn ds-btn--primary pf-card-cta" href="${href}" data-track="product_click" data-product-slug="${esc(product.slug)}" data-source="products" data-cta-location="catalog_card">شوف التفاصيل</a></div></div></article>`;
 }
