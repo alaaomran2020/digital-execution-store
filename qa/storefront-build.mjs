@@ -92,7 +92,7 @@ function productPage(product) {
     dateModified: product.last_updated,
   };
   const header = siteHeader({
-    links: [['/', 'الرئيسية'], ['/products/', 'المنتجات'], ['/tools/', 'الأدوات المجانية'], ['#buy', 'السعر والدفع'], ['#more', 'التفاصيل']],
+    links: [['/', 'الرئيسية'], ['/products/', 'المنتجات'], ['/cart/', 'السلة'], ['/tools/', 'الأدوات المجانية'], ['#buy', 'السعر والدفع'], ['#more', 'التفاصيل']],
     cta: ['#buy', `اشترِ — ${price} جنيه`, ' data-track="buy_intent_click" data-product-slug="' + esc(product.slug) + '" data-source="product_page" data-cta-location="header"'],
   });
   const hero = media(product, '../../', 'hero');
@@ -138,7 +138,7 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 <h1>${name}</h1>
 <p class="pf-hero-lead">${line}</p>
 <div class="pf-hero-price"><strong>${price} جنيه</strong><s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span></div>
-<div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" href="#buy" data-track="buy_intent_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اشترِ — ${price} جنيه</a>${demo}</div>
+<div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" href="#buy" data-track="buy_intent_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اشترِ — ${price} جنيه</a><button class="ds-btn" type="button" id="addToCart" data-slug="${esc(product.slug)}" data-name="${name}" data-price="${price}" data-track="add_to_cart" data-product-slug="${esc(product.slug)}">أضف للسلة</button>${demo}</div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div>
 </div></div></section>
@@ -167,6 +167,18 @@ ${relatedBlock}
 <div class="pf-mobilebar"><div><small>${name}</small><strong>${price} جنيه</strong></div><a href="#buy" data-track="buy_intent_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="mobile_sticky">اشترِ</a></div>
 ${lightbox}
 <footer></footer>
+<script type="module">
+import {addToCart,loadCart} from '/assets/commerce/commerce.js';
+const button=document.getElementById('addToCart');
+if(button){
+  button.addEventListener('click',()=>{
+    addToCart({slug:button.dataset.slug,name:button.dataset.name,price:Number(button.dataset.price)});
+    const count=loadCart().reduce((sum,item)=>sum+item.qty,0);
+    button.textContent='في السلة ('+count+') — افتح السلة';
+    button.onclick=()=>{location.href='/cart/'};
+  });
+}
+</script>
 <script src="../../script.js?v=20261212-pf" defer></script>
 <script src="/footer.js?v=20261020-premium" defer></script>
 </body></html>
