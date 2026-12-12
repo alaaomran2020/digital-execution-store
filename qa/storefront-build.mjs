@@ -38,12 +38,17 @@ const HEAD_END = '<!-- storefront:first-screen:end -->';
 const FREE_START = '<!-- storefront:free-tools:start -->';
 const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
+// The download counter is only rendered as a live hook when a backend exists.
+// With no backend the cards show their trust signals and no number at all.
 const CSS_LINKS = '<link rel="stylesheet" href="/design-system/tokens.css"><link rel="stylesheet" href="/design-system/components.css"><link rel="stylesheet" href="/design-system/product-first.css">';
 
 const products = JSON.parse(read('data/products.json'));
 const mode = JSON.parse(read('data/storefront-mode.json'));
 const visible = mode.productsVisible === true;
 const published = products.filter((product) => product.status === 'published');
+// The download counter is only rendered as a live hook when a backend exists.
+// With no backend the cards show their trust signals and no number at all.
+const STATS_META = mode.commerceBackend === true ? '<meta name="store-stats" content="/api/stats">' : '';
 const release = (product) => `<span data-registry-release>الإصدار ${product.version} · آخر تحديث <time datetime="${product.last_updated}">${dateText(product.last_updated)}</time></span>`;
 
 const pauseNotice = () => read('qa/templates/pause-notice.tpl');
@@ -114,6 +119,7 @@ function productPage(product) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8faff">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+${STATS_META}
 <meta name="author" content="Digital Execution">
 <link rel="icon" type="image/svg+xml" href="../../favicon/favicon.svg">
 <title>${name} | Digital Execution</title>
@@ -209,6 +215,7 @@ ${items.map((product) => catalogCard(product, '../')).join('\n')}
 <meta name="author" content="Digital Execution">
 <link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
 <title>المنتجات | Digital Execution</title>
+${STATS_META}
 <meta name="description" content="منتجات Digital Execution الرقمية: باكجات مهنية وأنظمة إدارة بسعر واضح ودفعة واحدة.">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="ar-EG" href="${url}">
@@ -260,6 +267,7 @@ function homeFirstScreen() {
   if (!visible) return `${HEAD_START}\n${paused}\n${HEAD_END}`;
   const cards = published.map((product) => catalogCard(product, '')).join('\n') + '\n';
   return `${HEAD_START}
+${STATS_META}
 <section class="pf-home-top" aria-labelledby="store-title">
 <div class="pf-head"><div><h1 id="store-title">منتجات جاهزة لشغلك</h1><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
 <div class="pf-grid">

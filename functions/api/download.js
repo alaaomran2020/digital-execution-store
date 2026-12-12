@@ -1,6 +1,6 @@
 // GET /api/download?ref=…&t=… — verified server-side, then the file is streamed.
 // The file never has a stable public URL: only this endpoint can reach it.
-import {fail, verifyDelivery, readOrder, resolveFile} from './_lib.js';
+import {fail, verifyDelivery, readOrder, resolveFile, bumpStats, orderSlugs} from './_lib.js';
 
 export async function onRequestGet({request, env}) {
   const url = new URL(request.url);
@@ -22,6 +22,8 @@ export async function onRequestGet({request, env}) {
   const key = resolved.key;
   const object = await env.FILES.get(key);
   if (!object) return fail('file not found', 404);
+  // A real download happened: count it against the product(s) in this order.
+  await bumpStats(env, orderSlugs(order));
   return new Response(object.body, {
     headers: {
       'content-type': object.httpMetadata?.contentType || 'application/octet-stream',

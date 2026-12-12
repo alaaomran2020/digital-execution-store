@@ -9,6 +9,7 @@ import {onRequestPost as confirm} from '../functions/api/admin/confirm.js';
 import {onRequestPost as issue, onRequestDelete as revoke} from '../functions/api/admin/delivery.js';
 import {onRequestPut as upload, onRequestGet as fileStatus} from '../functions/api/admin/upload.js';
 import {onRequestGet as library} from '../functions/api/admin/library.js';
+import {onRequestGet as stats} from '../functions/api/stats.js';
 import {onRequestGet as download} from '../functions/api/download.js';
 import {memoryBucket} from './commerce-dev-server.mjs';
 
@@ -167,4 +168,24 @@ const mixedRead = await (await readOrder({request: req('GET', `/api/orders?ref=$
 eq(mixedRead.download.ready, false, 'a multi-product order waits for its own file');
 eq(mixedRead.download.reason, 'multi-product order needs its own file', 'and says why');
 
-console.log(`PASS ${checks} commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-order override, multi-product order`);
+
+/* ---------- the download counter is a real count, never a seeded number ---------- */
+const counter = env();
+const statFor = async (slug) => (await (await stats({request: req('GET', `/api/stats?slug=${slug}`), env: counter})).json()).downloads;
+eq(await statFor('restock-desk'), 0, 'a fresh counter reads zero');
+eq((await stats({request: req('GET', '/api/stats?slug=nope'), env: counter})).status, 404, 'an unknown product has no counter');
+eq((await stats({request: req('GET', '/api/stats'), env: counter})).status, 400, 'a missing slug is refused');
+const counted = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل عدّاد', phone: '01000000007'}}), env: counter})).json();
+await confirm({request: req('POST', '/api/admin/confirm', {reference: counted.reference}, seller), env: counter});
+await upload({request: new Request('https://store.example/api/admin/upload?slug=restock-desk', {method: 'PUT', headers: {'x-seller-passphrase': 'seller-secret'}, body: 'COUNTED-ZIP'}), env: counter});
+const countedRead = await (await readOrder({request: req('GET', `/api/orders?ref=${counted.reference}&token=${counted.buyerToken}`), env: counter})).json();
+eq(await statFor('restock-desk'), 0, 'a link that was only created does not count');
+eq((await download({request: req('GET', new URL(countedRead.download.link).pathname + new URL(countedRead.download.link).search), env: counter})).status, 200, 'the first real download happens');
+eq(await statFor('restock-desk'), 1, 'one real download is counted once');
+eq((await download({request: req('GET', new URL(countedRead.download.link).pathname + new URL(countedRead.download.link).search), env: counter})).status, 200, 'the same link downloads again');
+eq(await statFor('restock-desk'), 2, 'a second real download counts again');
+eq(await statFor('lawyer-professional-toolkit'), 0, 'other products stay at zero');
+eq((await download({request: req('GET', `/api/download?ref=${counted.reference}&t=garbage`), env: counter})).status, 400, 'a refused link is not counted');
+eq(await statFor('restock-desk'), 2, 'refused attempts never move the number');
+
+console.log(`PASS ${checks} commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-order override, multi-product order, real download counter`);

@@ -149,3 +149,59 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
 @media(prefers-reduced-motion:reduce){
   .pf-card,.pf-card:hover{transition:none;transform:none}
 }
+
+/* ---------- motion: response, not decoration ----------
+   Everything here is CSS only: nothing waits for JavaScript, nothing hides a
+   product behind an animation, and prefers-reduced-motion turns it all off. */
+.pf-card:focus-within{transform:translateY(-2px);box-shadow:var(--ds-shadow-card);border-color:var(--ds-border-strong)}
+.pf-card-media img{transition:transform var(--ds-motion-slow,420ms) cubic-bezier(.2,.7,.3,1)}
+.pf-card:hover .pf-card-media img,.pf-card:focus-within .pf-card-media img{transform:scale(1.035)}
+.pf-card .pf-card-cta{transition:transform var(--ds-motion,180ms) ease,box-shadow var(--ds-motion,180ms) ease}
+.pf-card:hover .pf-card-cta{box-shadow:0 6px 16px -8px #1f4fd84d}
+.pf-filter{transition:transform var(--ds-motion,180ms) ease,background-color var(--ds-motion,180ms) ease,color var(--ds-motion,180ms) ease}
+.pf-filter:active{transform:scale(.97)}
+.pf-filter[aria-pressed="true"]{transition:none}
+.pf-count{transition:color var(--ds-motion,180ms) ease}
+.pf-search input{transition:border-color var(--ds-motion,180ms) ease,box-shadow var(--ds-motion,180ms) ease}
+.pf-search input:focus-visible{border-color:var(--ds-border-strong);box-shadow:0 0 0 4px #1f4fd81a}
+.pf-hero-media img,.pf-media img{animation:pf-fade-in 320ms ease-out both}
+.pf-buy-cta .pf-wa{transition:transform var(--ds-motion,180ms) ease,box-shadow var(--ds-motion,180ms) ease}
+.pf-buy-cta .pf-wa:hover{transform:translateY(-1px);box-shadow:0 10px 22px -12px #1f4fd866}
+
+@keyframes pf-fade-in{from{opacity:0;transform:scale(1.01)}to{opacity:1;transform:none}}
+
+/* Reveal on scroll where the browser supports scroll-driven animation. Where it
+   does not, the content is simply there: no JavaScript, no hidden sections. */
+@supports (animation-timeline: view()){
+  .pf-catalog .pf-section,.pf-related{animation:pf-rise both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  @keyframes pf-rise{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .pf-card,.pf-card:hover,.pf-card:focus-within,.pf-card-media img,.pf-card:hover .pf-card-media img,
+  .pf-card .pf-card-cta,.pf-filter,.pf-count,.pf-search input,.pf-hero-media img,.pf-media img,
+  .pf-buy-cta .pf-wa{transition:none;animation:none;transform:none}
+  @supports (animation-timeline: view()){
+    .pf-catalog .pf-section,.pf-related{animation:none}
+  }
+}
+
+/* ---------- card: problem, audience, inside, price, action ---------- */
+.pf-card-aud{margin:0;font-size:11.5px;line-height:1.5;color:var(--ds-muted)}
+.pf-card-trust{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0;padding:0}
+.pf-card-trust li{font-size:10.5px;line-height:1.6;color:var(--ds-muted);background:var(--ds-surface-2);border:1px solid var(--ds-border);border-radius:var(--ds-radius-pill);padding:1px 7px;white-space:nowrap}
+.pf-card-proof{margin:2px 0 0;font-size:11px;font-weight:600;color:var(--ds-ink)}
+.pf-card-proof[hidden]{display:none}
+.pf-card-line{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:630px){
+  .pf-card-line{-webkit-line-clamp:2}
+  .pf-card-aud{font-size:11px}
+  .pf-card-trust li{font-size:10px}
+}
+
+/* Phone: one card per row so the five answers stay readable, and the action
+   never breaks across two lines. */
+@media(max-width:480px){
+  .pf-grid{grid-template-columns:1fr}
+  .pf-card-cta{white-space:nowrap}
+}
