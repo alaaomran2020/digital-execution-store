@@ -38,7 +38,7 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261212m';
+const ASSET_V = '20261212n';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
@@ -167,13 +167,13 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
+<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، والملفات توصلك بعد تأكيد التحويل.</li></ol></div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div>
 </div></div></section>
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
-<h2>إزاي تشتري</h2>
-<ol class="pf-steps"><li>حوّل ${price} جنيه على فودافون كاش.</li><li>ابعت صورة التحويل أو رقم العملية على واتساب.</li><li>أول ما أتأكد من التحويل، هبعتلك نسختك على واتساب.</li></ol>
+<h2>الدفع والتحويل</h2>
 <div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">انسخ الرقم</button></div>
 <p class="pf-release">${release(product)}</p>
 </div>
@@ -262,6 +262,7 @@ ${header}
 <div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
 </div>
 <p class="pf-count" id="catalogSearchStatus" aria-live="polite"><span data-catalog-count>${list.length} منتج</span></p>
+<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، والملفات توصلك بعد تأكيد التحويل.</li></ol></div>
 <div class="pf-sections">
 ${sections}
 </div>

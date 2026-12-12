@@ -252,3 +252,6 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
   .pf-shot{flex-basis:32%}
   .pf-shot img{max-height:46vh}
 }
+.pf-how{margin:var(--ds-space-4) 0 0}
+.pf-how ol.pf-steps{margin:0;padding-inline-start:20px;font-size:var(--ds-text-sm);line-height:1.9;color:var(--ds-ink)}
+.pf-catalog .pf-how{max-width:640px;margin:0 0 var(--ds-space-5);padding:var(--ds-space-4);background:var(--ds-gradient-soft);border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg)}
