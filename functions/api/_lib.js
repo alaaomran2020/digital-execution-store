@@ -13,6 +13,7 @@ import {STATES, canTransition, computeTotals, makeReference} from '../../assets/
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers}});
 export const fail = (message, status = 400) => json({error: message}, status);
+export {json};
 
 const enc = new TextEncoder();
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -83,7 +84,7 @@ export async function createOrder(env, {items, customer}) {
     totals,
     customer,
     payment: {method: 'Vodafone Cash', number: '01011673107', note: reference, confirmedBy: null, confirmedAt: null},
-    delivery: {tokenId: null, issuedAt: null, expiresAt: null, revokedAt: null},
+    delivery: {tokenId: null, token: null, issuedAt: null, expiresAt: null, revokedAt: null},
     history: [{state: 'draft', at: now.toISOString(), actor: 'buyer'}, {state: 'awaiting_payment', at: now.toISOString(), actor: 'buyer'}],
   };
   await writeOrder(env, order);
@@ -111,35 +112,72 @@ export function sellerGate(request, env) {
   return {ok: true};
 }
 
-/* ---------- state changes ---------- */
-export async function confirmPayment(env, reference) {
+/* ---------- the file that belongs to an order ---------- */
+export const fileKey = (reference) => `${reference}/package.zip`;
+
+export async function fileState(env, reference) {
+  if (!env.FILES) return {ready: false, reason: 'file storage is not configured'};
+  try {
+    const head = await env.FILES.head(fileKey(reference));
+    if (!head) return {ready: false, reason: 'file not uploaded yet'};
+    return {ready: true, size: head.size ?? null, uploaded: head.uploaded?.toISOString?.() || null};
+  } catch {
+    return {ready: false, reason: 'file storage unavailable'};
+  }
+}
+
+export async function putFile(env, reference, body, contentType = 'application/zip') {
+  if (!env.FILES) return {error: 'file storage is not configured', status: 503};
   const order = await readOrder(env, reference);
   if (!order) return {error: 'not found', status: 404};
-  if (!canTransition(order.state, 'paid')) return {error: `cannot pay from ${order.state}`, status: 409};
-  const now = new Date().toISOString();
-  const next = {...order, state: 'paid', payment: {...order.payment, confirmedBy: 'seller', confirmedAt: now}, history: [...order.history, {state: 'paid', at: now, actor: 'seller'}]};
-  await writeOrder(env, next);
-  return {order: next};
+  await env.FILES.put(fileKey(reference), body, {httpMetadata: {contentType}});
+  return {key: fileKey(reference), state: await fileState(env, reference)};
 }
 
 /* ---------- delivery tokens ---------- */
 const signKey = async (secret) => crypto.subtle.importKey('raw', enc.encode(secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign', 'verify']);
+const clampHours = (hours) => Math.max(1, Math.min(720, Number(hours) || 72));
+
+async function mintDelivery(env, order, hours) {
+  if (!env.DOWNLOAD_SECRET) return {error: 'download secret is not configured', status: 503};
+  const tokenId = randomToken(18);
+  const expiresAt = new Date(Date.now() + clampHours(hours) * 3600e3).toISOString();
+  const record = {reference: order.reference, expiresAt, revokedAt: null, createdAt: new Date().toISOString()};
+  await env.ORDERS.put(`dl:${tokenId}`, JSON.stringify(record), {expiration: Math.floor(Date.parse(expiresAt) / 1000)});
+  const signature = await crypto.subtle.sign('HMAC', await signKey(env.DOWNLOAD_SECRET), enc.encode(`${tokenId}.${order.reference}`));
+  return {tokenId, token: `${tokenId}.${b64url(signature)}`, expiresAt};
+}
+
+/* ---------- state changes ---------- */
+// Confirming payment also mints the buyer's link, so the buyer's own order page
+// has a download the moment payment is confirmed — no extra step for the seller.
+export async function confirmPayment(env, reference, hours) {
+  const order = await readOrder(env, reference);
+  if (!order) return {error: 'not found', status: 404};
+  if (!canTransition(order.state, 'paid')) return {error: `cannot pay from ${order.state}`, status: 409};
+  const now = new Date().toISOString();
+  let next = {...order, state: 'paid', payment: {...order.payment, confirmedBy: 'seller', confirmedAt: now}, history: [...order.history, {state: 'paid', at: now, actor: 'seller'}]};
+  const minted = await mintDelivery(env, next, hours);
+  if (minted.error) {
+    // Payment is still recorded; the link is missing and the reason is reported.
+    await writeOrder(env, next);
+    return {order: next, delivery: null, warning: minted.error};
+  }
+  next = {...next, delivery: {tokenId: minted.tokenId, token: minted.token, issuedAt: now, expiresAt: minted.expiresAt, revokedAt: null}};
+  await writeOrder(env, next);
+  return {order: next, delivery: {token: minted.token, expiresAt: minted.expiresAt}};
+}
 
 export async function issueDelivery(env, reference, hours = 72) {
   const order = await readOrder(env, reference);
   if (!order) return {error: 'not found', status: 404};
   if (order.state !== 'paid' && order.state !== 'delivered') return {error: 'order is not paid', status: 409};
-  if (!env.DOWNLOAD_SECRET) return {error: 'download secret is not configured', status: 503};
-  const tokenId = randomToken(18);
-  const expiresAt = new Date(Date.now() + Math.max(1, Math.min(720, Number(hours) || 72)) * 3600e3).toISOString();
-  const record = {reference, expiresAt, revokedAt: null, createdAt: new Date().toISOString()};
-  await env.ORDERS.put(`dl:${tokenId}`, JSON.stringify(record), {expiration: Math.floor(new Date(expiresAt).getTime() / 1000)});
-  const signature = await crypto.subtle.sign('HMAC', await signKey(env.DOWNLOAD_SECRET), enc.encode(`${tokenId}.${reference}`));
-  const token = `${tokenId}.${b64url(signature)}`;
+  const minted = await mintDelivery(env, order, hours);
+  if (minted.error) return minted;
   const now = new Date().toISOString();
-  const next = {...order, state: 'delivered', delivery: {tokenId, issuedAt: now, expiresAt, revokedAt: null}, history: [...order.history, {state: 'delivered', at: now, actor: 'seller'}]};
+  const next = {...order, state: 'delivered', delivery: {tokenId: minted.tokenId, token: minted.token, issuedAt: now, expiresAt: minted.expiresAt, revokedAt: null}, history: [...order.history, {state: 'delivered', at: now, actor: 'seller'}]};
   await writeOrder(env, next);
-  return {order: next, token, expiresAt};
+  return {order: next, token: minted.token, expiresAt: minted.expiresAt};
 }
 
 export async function revokeDelivery(env, reference) {
@@ -171,4 +209,28 @@ export async function verifyDelivery(env, token, {reference} = {}) {
   return {ok: true, record};
 }
 
-export {json, STATES};
+/* ---------- what the buyer is allowed to see ---------- */
+export const liveDelivery = (order) => {
+  const delivery = order?.delivery;
+  if (!delivery?.token) return null;
+  if (delivery.revokedAt) return null;
+  if (Date.parse(delivery.expiresAt) <= Date.now()) return null;
+  return delivery;
+};
+
+export async function deliveryView(env, order, origin) {
+  const delivery = liveDelivery(order);
+  if (!delivery) return null;
+  const state = await fileState(env, order.reference);
+  const ref = encodeURIComponent(order.reference);
+  const token = encodeURIComponent(delivery.token);
+  return {
+    expiresAt: delivery.expiresAt,
+    ready: state.ready,
+    size: state.size ?? null,
+    page: `${origin}/delivery/?ref=${ref}&t=${token}`,
+    link: `${origin}/api/download?ref=${ref}&t=${token}`,
+  };
+}
+
+export {STATES};

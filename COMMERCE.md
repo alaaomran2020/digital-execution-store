@@ -14,6 +14,8 @@ still open.
 | Checkout | `/cart/` → `POST /api/orders` | Name, phone, email + slugs and quantities. The **server** prices the cart from `data/products.json`; a price sent by the browser is ignored. Returns the reference (`DE-YYMMDD-XXXX`) and a buyer token. |
 | Order record | `order:<reference>` in KV | One shared record with a state, a history and the customer details. The buyer reads it back at `/order/?ref=…` with the token kept on that device (`de:tickets:v1`). No card data, no PIN, no OTP, no payment inside the page. |
 | Payment instruction | `/order/` | Amount, Vodafone Cash number `01011673107`, the order reference as the transfer note, and a prefilled WhatsApp handoff. |
+| Self-service delivery | `/order/` + `POST /api/admin/confirm` | Confirming payment mints the buyer's link in the same write. The buyer's own page (same link, nothing re-entered) shows the download as soon as the file is in the bucket, and polls every 15 seconds while it waits. The read is `no-store`, so a confirmed order never shows a cached "awaiting payment". |
+| One tap to the buyer | `/admin/` | A single button opens the seller's own WhatsApp to the buyer's number with an Arabic message ready: order reference, product name, the buyer's download link and its expiry. Nothing is sent from our side. |
 | State machine | `assets/commerce/commerce.js` + `functions/api/_lib.js` | `draft → awaiting_payment → paid → delivered`, plus `cancelled` and `expired`. `paid` is reachable only through `POST /api/admin/confirm`, which needs the seller's passphrase. Nothing in a browser can mark an order paid. |
 | Seller page | `/admin/` | Asks for the store passphrase, keeps it in `sessionStorage` for the tab, and sends it as `x-seller-passphrase` on every call. The page contains no secret: without the passphrase every endpoint answers 401. |
 | Delivery | `/delivery/?ref=…&t=…` | The page asks `GET /api/download?…&check=1` and shows the state the **server** reports. The download itself goes through `GET /api/download`, which verifies the signature, the expiry, the revocation and that the link belongs to that order before streaming the file. |
@@ -26,6 +28,7 @@ still open.
 | `GET /api/orders?ref=&token=` | the buyer who placed it | Returns the order with phone and email masked. A wrong or missing token is a 404, not a hint. |
 | `GET /api/admin/orders`, `POST /api/admin/confirm`, `POST /api/admin/delivery`, `DELETE /api/admin/delivery` | the seller only | List orders, move `awaiting_payment → paid`, issue a link (`dl:<tokenId>`, expiry ≤ 720 hours, HMAC over `tokenId.reference`), revoke it. |
 | `GET /api/download?ref=&t=` | anyone holding a live link | Verifies HMAC signature, order match, revocation and expiry, then streams the object from the `FILES` bucket. `&check=1` returns the same verdict as JSON for the delivery page. |
+| `PUT /api/admin/upload?ref=` | the seller only | Takes the package bytes straight into the bucket as `<reference>/package.zip`. `GET` on the same path reports whether the file exists and its size. |
 
 Bindings the functions need (Cloudflare → Pages → Settings → Variables and Bindings):
 
@@ -40,10 +43,10 @@ Bindings the functions need (Cloudflare → Pages → Settings → Variables and
 
 | Script | What it proves |
 | --- | --- |
-| `qa/commerce-qa.mjs` (28 checks) | Totals, references, the state machine, the payment instruction, and that the client module no longer exports any token signer or order creator. |
-| `qa/commerce-api-qa.mjs` (32 checks) | The handlers directly: create, buyer read, seller gate, confirm, issue, download, wrong order, tampered, revoked, expired, unconfigured bindings. |
-| `qa/commerce-e2e-qa.mjs` (38 checks) | The same path over real HTTP against `qa/commerce-dev-server.mjs`, which mounts the real handlers with an in-memory KV and a placeholder file. |
-| `/tmp/e2e-ui.mjs` (36 checks × desktop + 390px) | A real headless Chrome drives the pages: add to cart, checkout, order page, a refused confirm from the page, seller login with a wrong and a right passphrase, confirm, issue, download, wrong order, tampered, revoked, and the buyer's page following the server state. |
+| `qa/commerce-qa.mjs` (38 checks) | Totals, references, the state machine, the payment instruction, the buyer WhatsApp message and number normalisation, and that the client module no longer exports any token signer or order creator. |
+| `qa/commerce-api-qa.mjs` (42 checks) | The handlers directly: create, an unpaid order with no link anywhere, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings. |
+| `qa/commerce-e2e-qa.mjs` (44 checks) | The same path over real HTTP against `qa/commerce-dev-server.mjs`, which mounts the real handlers with an in-memory KV and an in-memory bucket. |
+| `/tmp/e2e-ui.mjs` (37 checks × desktop + 390px) | A real headless Chrome drives the pages: add to cart, checkout, an unconfirmed order with no link in the page source, a refused confirm from the page, seller login with a wrong and a right passphrase, one confirmation, the WhatsApp message contents, the buyer page turning into a working download after the upload, tampered and wrong-order links, revoke, and the buyer page dropping the link. |
 
 `qa/commerce-dev-server.mjs` is a local stand-in for Pages: static files from the
 repo root plus `/api/*` wired to the same functions. It is how the browser checks
@@ -56,8 +59,13 @@ run before anything is deployed.
   with a real login (Cloudflare Access or an account table with hashed passwords).
 - **No payment gateway.** Vodafone Cash transfer, confirmed by hand. Nothing here
   treats a transfer as received until the seller confirms it.
-- **Files must be uploaded to the bucket by hand.** There is no seller UI for
-  uploads yet; a link points at `<reference>/package.zip` in `FILES`.
+- **The package is uploaded per order.** The panel has one file picker and one
+  upload button; the file lands at `<reference>/package.zip`. There is no product
+  level package yet, so a second order of the same product needs its own upload.
+  Uploading a product package once per product is the next step, not this one.
+- **A link lives 72 hours by default** (1 to 720 hours when the seller re-issues).
+  The seller can revoke it at any time; a revoked or expired link disappears from
+  the buyer's page and answers 410.
 - **The delivery link is a bearer token.** Anyone it is forwarded to can use it
   until it expires or is revoked. That is why the default lifetime is short.
 - **KV is eventually consistent.** A confirmation written in one region can take a

@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="cache-control" content="no-store">
 <title>طلبك | Digital Execution</title>
 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
 <link rel="stylesheet" href="/design-system/tokens.css">
@@ -10,17 +11,20 @@
 </head><body class="ds-page">
 <main id="main"><div class="commerce-page">
 <h1>طلبك</h1>
-<p class="commerce-lede">الطلب متسجل على السيرفر برقم ترجعله في أي وقت من نفس الجهاز. الحالة بتتغير لما صاحب المتجر يأكد استلام الدفع.</p>
+<p class="commerce-lede">الطلب متسجل على السيرفر برقم ترجعله في أي وقت من نفس الجهاز. أول ما صاحب المتجر يأكد استلام الدفع، رابط التحميل بيظهر هنا لوحده — من غير ما تعمل حاجة.</p>
 <div id="orderBody"><div class="cx-card"><p class="cx-muted">جاري تحميل الطلب…</p></div></div>
 </div></main>
 <script type="module">
 import {apiGetOrder,ticketFor,paymentInstruction,whatsappHandoff,STATES} from '/assets/commerce/commerce.js';
-const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع — تم التأكيد',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
+const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع — الرابط جاهز',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
 const body=document.getElementById('orderBody');
 const money=(n)=>`${n} جنيه`;
+const when=(iso)=>{ try{ return new Date(iso).toLocaleString('ar-EG'); }catch{ return ''; } };
+const size=(bytes)=>!bytes?'':(bytes<1024?`${bytes} بايت`:`${Math.round(bytes/1024)} كيلوبايت`);
 const params=new URLSearchParams(location.search);
 const ref=params.get('ref')||'';
 const token=params.get('token')||ticketFor(ref);
+let timer=null;
 
 function notice(title,detail){
   body.innerHTML=`<div class="cx-card"><p class="cx-warn">${title}</p><p class="cx-muted">${detail||''}</p><p><a class="ds-btn" href="/cart/">ارجع للسلة</a></p></div>`;
@@ -29,12 +33,22 @@ function notice(title,detail){
 function render(order){
   const pay=paymentInstruction(order);
   const paid=order.state==='paid'||order.state==='delivered';
+  const download=order.download||null;
   body.innerHTML=`
   <div class="cx-card">
     <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${LABELS[order.state]||order.state}</span></div>
     ${order.items.map((i)=>`<div class="cx-row"><div><strong>${i.name}</strong><br><small>${i.qty} × ${money(i.price)}</small></div><strong>${money(i.price*i.qty)}</strong></div>`).join('')}
     <div class="cx-total"><span>الإجمالي</span><strong>${money(order.totals.total)}</strong></div>
   </div>
+  ${download?`<div class="cx-card" id="downloadCard">
+    <h2>${download.ready?'الملفات جاهزة':'الملف بيتجهز'}</h2>
+    ${download.ready
+      ? `<p>الدفع اتأكد، وتقدر تحمّل طلبك دلوقتي. الرابط مربوط بالطلب ده بس.</p>
+         <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="downloadBtn">حمّل الملفات</a><a class="ds-btn" id="downloadPageBtn">افتح صفحة التحميل</a></div>
+         <p class="cx-muted">الرابط صالح لحد ${when(download.expiresAt)}.${download.size?` حجم الملف ${size(download.size)}.`:''}</p>`
+      : `<p>الدفع اتأكد، والملف بيترفع حالًا. الصفحة دي بتتحدث لوحدها، ومش محتاج تعمل حاجة.</p>
+         <p class="cx-muted">الرابط صالح لحد ${when(download.expiresAt)}.</p>`}
+  </div>`:''}
   ${paid?'':`<div class="cx-card cx-pay">
     <h2>طريقة الدفع</h2>
     <p>${pay.lines[0]}</p>
@@ -42,30 +56,43 @@ function render(order){
     <p class="cx-muted">${pay.lines[2]}</p>
     <p>المبلغ: <strong>${pay.amount}</strong> — الرقم: <strong>${pay.number}</strong> — ملاحظة التحويل: <strong>${pay.note}</strong></p>
     <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="waBtn" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a><button class="ds-btn" type="button" id="copyNote">انسخ رقم الطلب</button></div>
-    <p class="cx-note">الطلب مش مدفوع لحد ما صاحب المتجر يأكد استلام التحويل. مفيش تأكيد تلقائي من المتصفح.</p>
+    <p class="cx-note">الطلب مش مدفوع لحد ما صاحب المتجر يأكد استلام التحويل. مفيش تأكيد تلقائي من المتصفح، ومفيش رابط تحميل قبل التأكيد.</p>
   </div>`}
-  ${order.state==='paid'?`<div class="cx-card"><h2>الملفات</h2><p>الدفع اتأكد على السيرفر. صاحب المتجر بيبعت رابط التحميل على واتساب، والرابط بيقف شغال لوقت محدود وبعدين بيقفل.</p></div>`:''}
-  ${order.state==='delivered'?`<div class="cx-card"><h2>التحميل</h2><p>الطلب اتسلّم. افتح رابط التحميل اللي وصلك على واتساب — الرابط مربوط بالطلب ده بس وبيقف بعد مدة.</p></div>`:''}
   <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>
-  <p class="cx-muted"><button class="ds-btn" type="button" id="refresh">حدّث الحالة</button></p>`;
+  <p class="cx-muted"><button class="ds-btn" type="button" id="refresh">حدّث الحالة</button> <span id="autoNote"></span></p>`;
+  const downloadBtn=document.getElementById('downloadBtn');
+  if(downloadBtn) downloadBtn.href=download.link;
+  const pageBtn=document.getElementById('downloadPageBtn');
+  if(pageBtn) pageBtn.href=download.page;
   const waButton=document.getElementById('waBtn');
   if(waButton) waButton.href=whatsappHandoff(order);
   document.getElementById('copyNote')?.addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(order.reference)}catch{}
   });
-  document.getElementById('refresh').onclick=()=>load();
+  document.getElementById('refresh').onclick=()=>load({manual:true});
 }
 
-async function load(){
+async function load({manual=false}={}){
   if(!/^DE-[0-9]{6}-[A-Z0-9]{4}$/.test(ref)) return notice('رقم الطلب مش صحيح','افتح الصفحة من رابط الطلب أو من السلة.');
   if(!token) return notice('مفيش صلاحية لعرض الطلب على الجهاز ده','الطلب متسجل على السيرفر، بس المتصفح ده مش اللي اتعمل عليه. افتح رابط الطلب من نفس الجهاز، أو كلّم المتجر على واتساب برقم الطلب.');
+  if(timer){ clearTimeout(timer); timer=null; }
   try{
-    render(await apiGetOrder(ref,token));
+    const order=await apiGetOrder(ref,token);
+    render(order);
+    // Keep the page honest while the seller has not confirmed yet: no stale
+    // "awaiting payment" screen sitting there after the payment landed.
+    const waiting=order.state==='awaiting_payment'||(order.state==='paid'&&!order.download?.ready);
+    if(waiting){
+      const note=document.getElementById('autoNote');
+      if(note) note.textContent='· بتتحدث لوحدها كل 15 ثانية';
+      timer=setTimeout(()=>load(),15000);
+    }
   }catch(err){
     if(err.status===404) notice('مفيش طلب بالرقم ده','اتأكد من رقم الطلب. لو الطلب اتعمل من جهاز تاني، افتحه من نفس الجهاز.');
     else notice('تعذر تحميل الطلب دلوقتي','جرّب تحديث الصفحة بعد شوية.');
   }
 }
 load();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(); });
 </script>
 </body></html>
