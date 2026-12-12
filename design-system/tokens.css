@@ -108,3 +108,27 @@
   --de-muted:var(--ds-muted);
   --de-border:var(--ds-border);
 }
+
+/* Phase 1 additions: the storefront surfaces need a display step, numeric prices,
+   a brand gradient for covers, and one focus ring. Values stay derived from the
+   brand palette above so every page reads as one identity. */
+:root{
+  --ds-h0:clamp(28px,5vw,42px);
+  --ds-text-2xs:11px;
+  --ds-leading-display:1.24;
+  --ds-radius-xs:8px;
+  --ds-radius-xl:20px;
+  --ds-cover-from:#17357f;
+  --ds-cover-to:#4c43dc;
+  --ds-gradient-brand:linear-gradient(135deg,var(--ds-cover-from),var(--ds-cover-to));
+  --ds-gradient-soft:linear-gradient(180deg,var(--ds-surface),var(--ds-surface-2));
+  --ds-gradient-bundle:linear-gradient(140deg,#17357f,#4c43dc);
+  --ds-gradient-os:linear-gradient(140deg,#0d2a5e,#245de9);
+  --ds-gradient-software:linear-gradient(140deg,#123a63,#0e7c86);
+  --ds-ring:0 0 0 3px #245de933;
+  --ds-shadow-bar:0 10px 30px #17233b1f;
+  --ds-chip-bg:var(--ds-surface);
+  --ds-chip-ink:var(--ds-ink);
+  --ds-chip-active-bg:var(--ds-ink);
+  --ds-chip-active-ink:var(--ds-on-primary);
+}

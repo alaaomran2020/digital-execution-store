@@ -458,6 +458,19 @@ function normalizeCatalogText(value){
     .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
     .replace(/[^\p{L}\p{N}]+/gu," ").trim();
 }
+// Light Arabic stemming for catalog search: a buyer types "عيادة" or "محامي"
+// while the registry says "العيادات" and "المحامي". Dropping the article and one
+// plural/possessive ending and the weak letters that broken plurals change
+// (متجر/متاجر, مكتب/مكاتب) makes both sides meet without changing stored data.
+function stemCatalogText(value){
+  return normalizeCatalogText(value).split(" ").filter(Boolean)
+    .map(word=>{
+      const base=word.replace(/^(وال|بال|كال|فال|ال)/,"").replace(/(ات|ون|ين|ها|هم|ه|ي)$/,"");
+      const skeleton=base.replace(/[اوي]/g,"");
+      return skeleton.length>=3?skeleton:base;
+    })
+    .filter(Boolean).join(" ");
+}
 function setupCatalogSearch(){
   if(pageType!=="product_list") return;
   const input=document.getElementById("catalogSearch");
@@ -465,23 +478,56 @@ function setupCatalogSearch(){
   const empty=document.querySelector("[data-catalog-empty]");
   const cards=[...document.querySelectorAll("[data-product-card]")];
   if(!input||!cards.length) return;
+  const wrap=document.querySelector("[data-catalog-search]");
+  const chips=[...document.querySelectorAll("[data-catalog-filter]")];
+  const sections=[...document.querySelectorAll("[data-catalog-section]")];
+  const clearBtn=document.querySelector("[data-catalog-clear]");
+  const resetBtn=document.querySelector("[data-catalog-reset]");
+  let family="all";
+  const indexed=cards.map(card=>({
+    card,
+    family:card.dataset.family||"other",
+    text:stemCatalogText((card.dataset.search||"")+" "+(card.textContent||""))
+  }));
   const apply=()=>{
-    const q=normalizeCatalogText(input.value);
+    const q=stemCatalogText(input.value);
     let shown=0;
-    for(const card of cards){
-      const haystack=normalizeCatalogText((card.textContent||"")+" "+(card.dataset.productSlug||""));
-      const match=!q||haystack.includes(q);
-      card.hidden=!match;
+    for(const item of indexed){
+      const match=(family==="all"||item.family===family)&&(!q||item.text.includes(q));
+      item.card.hidden=!match;
       if(match) shown++;
     }
+    for(const section of sections){
+      const key=section.dataset.catalogSection;
+      section.hidden=!indexed.some(item=>!item.card.hidden&&item.family===key);
+    }
+    for(const chip of chips) chip.setAttribute("aria-pressed",String((chip.dataset.catalogFilter||"all")===family));
+    if(wrap) wrap.dataset.filled=String(Boolean(input.value.trim()));
     if(status) status.textContent=q?shown+" نتيجة من "+cards.length:cards.length+" منتج منشور";
     if(empty) empty.hidden=shown!==0;
+  };
+  const share=()=>{
+    if(!window.history?.replaceState) return;
+    const url=new URL(location.href);
+    const q=input.value.trim();
+    if(q) url.searchParams.set("q",q); else url.searchParams.delete("q");
+    history.replaceState(null,"",url.pathname+(url.search||"")+(url.hash||""));
   };
   input.addEventListener("input",apply);
   input.addEventListener("change",()=>{
     const q=normalizeCatalogText(input.value);
+    share();
     if(q) trackEvent("search",{source:"catalog",query_length:q.length,results:cards.filter(card=>!card.hidden).length});
   });
+  clearBtn?.addEventListener("click",()=>{input.value="";apply();share();input.focus()});
+  resetBtn?.addEventListener("click",()=>{input.value="";family="all";apply();share();input.focus()});
+  for(const chip of chips) chip.addEventListener("click",()=>{
+    family=chip.dataset.catalogFilter||"all";
+    trackEvent("catalog_filter",{source:"catalog",filter:family});
+    apply();
+  });
+  const initial=new URL(location.href).searchParams.get("q");
+  if(initial){input.value=initial}
   apply();
 }
 function appendTextList(parent,items){
