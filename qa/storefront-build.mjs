@@ -31,7 +31,7 @@ const WHATSAPP = '201011673107';
 // THE single place to switch a real gateway on later: return any URL here and
 // every order button on every product page follows it. Today it is WhatsApp.
 export const orderUrl = (product, price) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-  `أهلاً، عايز أطلب: ${product.name}\nالسعر: ${price} جنيه\nصفحة المنتج: ${SITE}/${product.product_url}`,
+  `أهلاً، عايز أطلب: ${product.name}\nالسعر: ${price} جنيه\n${SITE}/${product.product_url}`,
 )}`;
 const HEAD_START = '<!-- storefront:first-screen:start -->';
 const HEAD_END = '<!-- storefront:first-screen:end -->';
@@ -148,23 +148,23 @@ ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div></div></section>
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
-<h2>الشراء والدفع</h2>
-<ol class="pf-steps"><li>حوّل ${price} جنيه على فودافون كاش.</li><li>ابعت صورة أو رقم العملية على واتساب.</li><li>بعد تأكيد الدفع يوصلك رابط النسخة على واتساب.</li></ol>
-<div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">نسخ الرقم</button></div>
+<h2>إزاي تشتري</h2>
+<ol class="pf-steps"><li>حوّل ${price} جنيه على فودافون كاش.</li><li>ابعت صورة التحويل أو رقم العملية على واتساب.</li><li>أول ما أتأكد من التحويل، هبعتلك نسختك على واتساب.</li></ol>
+<div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">انسخ الرقم</button></div>
 <p class="pf-release">${release(product)}</p>
 </div>
 <div class="pf-buy-cta">
 <a id="waBtn" class="ds-btn ds-btn--primary pf-wa" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="checkout">اطلب على واتساب — ${price} جنيه</a>
-<p class="ds-small">مش بنطلب PIN أو OTP. احتفظ بنسخة من ملف المنتج بعد التحميل.</p>
+<p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
 </div>
 </div></section>
 <section class="ds-section pf-more purchase-facts-section" id="more"><div class="ds-container">
 <h2 class="pf-more-title">تفاصيل أكتر</h2>
-${contents ? `<details class="pf-details"><summary>اللي بيوصلك</summary><ul>${contents}</ul></details>` : ''}
+${contents ? `<details class="pf-details"><summary>هتستلم إيه</summary><ul>${contents}</ul></details>` : ''}
 ${limits || product.trust?.support_policy ? `<details class="pf-details"><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
 ${gallery}
-${faq.length ? `<details class="pf-details"><summary>أسئلة سريعة</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
+${faq.length ? `<details class="pf-details"><summary>أسئلة بتتكرر</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
 </div></section>
 ${relatedBlock}
 </main>
@@ -226,12 +226,12 @@ ${items.map((product) => catalogCard(product, '../')).join('\n')}
 ${header}
 <main id="main">
 <section class="pf-catalog"><div class="ds-container">
-<div class="pf-head"><div><h1>المنتجات</h1><p>كل منتج جاهز للاستخدام بسعر واحد ودفعة واحدة، والتسليم على واتساب بعد تأكيد الدفع.</p></div></div>
+<div class="pf-head"><div><h1>المنتجات</h1><p>كل منتج جاهز تشتغل بيه على طول. سعر واحد، دفعة واحدة، والتسليم على واتساب بعد ما أتأكد من التحويل.</p></div></div>
 <div class="pf-toolbar" data-catalog-search>
 <div class="pf-search">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
 <label class="pf-search-label" for="catalogSearch">ابحث في المنتجات</label>
-<input id="catalogSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم المنتج أو المهنة…">
+<input id="catalogSearch" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على منتج أو شغلانة…">
 <button class="pf-clear" type="button" data-catalog-clear aria-label="مسح البحث">×</button>
 </div>
 <div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
@@ -241,9 +241,9 @@ ${header}
 ${sections}
 </div>
 <div class="ds-empty" data-catalog-empty hidden>
-<strong>مفيش منتج مطابق للبحث</strong>
-<p>جرّب كلمة أقصر، أو اختار "الكل" وابص على المجموعات.</p>
-<button class="ds-btn" type="button" data-catalog-reset>اعرض كل المنتجات</button>
+<strong>مفيش حاجة بالاسم ده</strong>
+<p>جرّب كلمة أقصر، أو اضغط «الكل» تشوف كل المنتجات.</p>
+<button class="ds-btn" type="button" data-catalog-reset>وريني كل المنتجات</button>
 </div>
 </div></section>
 </main>
@@ -261,7 +261,7 @@ function homeFirstScreen() {
   const cards = published.map((product) => catalogCard(product, '')).join('\n') + '\n';
   return `${HEAD_START}
 <section class="pf-home-top" aria-labelledby="store-title">
-<div class="pf-head"><div><h1 id="store-title">منتجات جاهزة لشغلك</h1><span class="pf-home-note">سعر واضح، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
+<div class="pf-head"><div><h1 id="store-title">منتجات جاهزة لشغلك</h1><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
 <div class="pf-grid">
 ${cards}</div>
 </section>
