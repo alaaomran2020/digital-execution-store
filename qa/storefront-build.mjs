@@ -38,7 +38,7 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261212j';
+const ASSET_V = '20261212k';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
