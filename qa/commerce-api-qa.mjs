@@ -8,6 +8,7 @@ import {onRequestGet as listOrders} from '../functions/api/admin/orders.js';
 import {onRequestPost as confirm} from '../functions/api/admin/confirm.js';
 import {onRequestPost as issue, onRequestDelete as revoke} from '../functions/api/admin/delivery.js';
 import {onRequestPut as upload, onRequestGet as fileStatus} from '../functions/api/admin/upload.js';
+import {onRequestGet as library} from '../functions/api/admin/library.js';
 import {onRequestGet as download} from '../functions/api/download.js';
 import {memoryBucket} from './commerce-dev-server.mjs';
 
@@ -119,4 +120,51 @@ eq((await listOrders({request: req('GET', '/api/admin/orders', null, seller), en
 const noSecret = await confirm({request: req('POST', '/api/admin/confirm', {reference: ref}, seller), env: {...e, DOWNLOAD_SECRET: '', ORDERS: e.ORDERS}});
 ok([409, 503].includes(noSecret.status), 'a missing download secret is reported, never faked');
 
-console.log(`PASS ${checks} commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings`);
+
+/* ---------- the product library: one upload, every order of that product ---------- */
+const lib = env();
+eq((await library({request: req('GET', '/api/admin/library'), env: lib})).status, 401, 'the library is gated too');
+const emptyLib = await (await library({request: req('GET', '/api/admin/library', null, seller), env: lib})).json();
+eq(emptyLib.count, 9, 'the library lists the published products');
+eq(emptyLib.ready, 0, 'nothing uploaded yet');
+
+const putProduct = (slug, body) => upload({request: new Request(`https://store.example/api/admin/upload?slug=${slug}`, {method: 'PUT', headers: {'x-seller-passphrase': 'seller-secret', 'content-type': 'application/zip'}, body}), env: lib});
+eq((await putProduct('restock-desk', 'PRODUCT-PACKAGE')).status, 200, 'seller uploads the product file once');
+const libAfter = await (await library({request: req('GET', '/api/admin/library', null, seller), env: lib})).json();
+eq(libAfter.ready, 1, 'the library reports one product ready');
+const desk = libAfter.products.find((row) => row.slug === 'restock-desk');
+eq(desk.ready, true, 'the uploaded product shows as ready');
+eq(desk.size, 15, 'the library reports the file size');
+eq((await putProduct('No Spaces', 'x')).status, 400, 'an invalid slug is refused');
+
+// two orders of the same product, neither with its own upload
+const orderOne = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل أول', phone: '01000000001'}}), env: lib})).json();
+const orderTwo = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 3}], customer: {name: 'عميل تاني', phone: '01000000002'}}), env: lib})).json();
+await confirm({request: req('POST', '/api/admin/confirm', {reference: orderOne.reference}, seller), env: lib});
+await confirm({request: req('POST', '/api/admin/confirm', {reference: orderTwo.reference}, seller), env: lib});
+
+for (const [order, label] of [[orderOne, 'first'], [orderTwo, 'second']]) {
+  const read = await (await readOrder({request: req('GET', `/api/orders?ref=${order.reference}&token=${order.buyerToken}`), env: lib})).json();
+  eq(read.download.ready, true, `${label} order resolves to the product file with no per-order upload`);
+  eq(read.download.source, 'product', `${label} order reports the product library as the source`);
+  const got = await download({request: req('GET', new URL(read.download.link).pathname + new URL(read.download.link).search), env: lib});
+  eq(got.status, 200, `${label} order downloads`);
+  eq(await got.text(), 'PRODUCT-PACKAGE', `${label} order gets the product package`);
+}
+
+// a per-order copy wins over the product file
+const orderThree = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل تالت', phone: '01000000003'}}), env: lib})).json();
+await confirm({request: req('POST', '/api/admin/confirm', {reference: orderThree.reference}, seller), env: lib});
+await upload({request: new Request(`https://store.example/api/admin/upload?ref=${orderThree.reference}`, {method: 'PUT', headers: {'x-seller-passphrase': 'seller-secret'}, body: 'CUSTOM-COPY'}), env: lib});
+const custom = await (await readOrder({request: req('GET', `/api/orders?ref=${orderThree.reference}&token=${orderThree.buyerToken}`), env: lib})).json();
+eq(custom.download.source, 'order', 'a per-order copy is reported as the source');
+eq(await (await download({request: req('GET', new URL(custom.download.link).pathname + new URL(custom.download.link).search), env: lib})).text(), 'CUSTOM-COPY', 'the per-order copy is what the buyer downloads');
+
+// a multi-product order needs its own copy
+const mixed = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'lawyer-professional-toolkit', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib})).json();
+await confirm({request: req('POST', '/api/admin/confirm', {reference: mixed.reference}, seller), env: lib});
+const mixedRead = await (await readOrder({request: req('GET', `/api/orders?ref=${mixed.reference}&token=${mixed.buyerToken}`), env: lib})).json();
+eq(mixedRead.download.ready, false, 'a multi-product order waits for its own file');
+eq(mixedRead.download.reason, 'multi-product order needs its own file', 'and says why');
+
+console.log(`PASS ${checks} commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-order override, multi-product order`);

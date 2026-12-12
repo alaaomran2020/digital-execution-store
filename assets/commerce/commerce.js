@@ -136,6 +136,21 @@ export async function apiSellerUpload(passphrase, reference, file) {
   return data;
 }
 export const apiSellerFile = (passphrase, reference) => call(`/api/admin/upload?ref=${encodeURIComponent(reference)}`, {passphrase});
+export const apiSellerLibrary = (passphrase) => call('/api/admin/library', {passphrase});
+export async function apiSellerUploadProduct(passphrase, slug, file) {
+  const response = await fetch(`/api/admin/upload?slug=${encodeURIComponent(slug)}`, {
+    method: 'PUT',
+    headers: {'x-seller-passphrase': passphrase, 'content-type': file.type || 'application/zip'},
+    body: file,
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error((data && data.error) || `HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
 export const apiCheckLink = (reference, token) => call(`/api/download?ref=${encodeURIComponent(reference)}&t=${encodeURIComponent(token)}&check=1`);
 
 /* ---------- talking to the buyer on WhatsApp (the seller presses send) ----------
