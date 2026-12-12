@@ -33,19 +33,34 @@ export function memoryKV() {
   };
 }
 
+export function memoryBucket() {
+  const store = new Map();
+  return {
+    store,
+    async put(key, body, options = {}) {
+      const bytes = Buffer.from(await new Response(body).arrayBuffer());
+      store.set(key, {body: bytes, contentType: options?.httpMetadata?.contentType || 'application/zip', uploaded: new Date()});
+      return {key};
+    },
+    async head(key) {
+      const file = store.get(key);
+      return file ? {key, size: file.body.length, uploaded: file.uploaded} : null;
+    },
+    async get(key) {
+      const file = store.get(key);
+      if (!file) return null;
+      return {body: file.body, httpMetadata: {contentType: file.contentType}};
+    },
+  };
+}
+
 export function createServer(env = {}) {
   const fullEnv = {
     ORDERS: memoryKV(),
     ASSETS: {fetch: async (request) => serveStatic(new URL(request.url).pathname)},
     SELLER_PASSPHRASE: env.SELLER_PASSPHRASE ?? 'local-seller-pass',
     DOWNLOAD_SECRET: env.DOWNLOAD_SECRET ?? 'local-download-secret',
-    FILES: {
-      async get(key) {
-        const reference = key.split('/')[0];
-        if (!(await fullEnv.ORDERS.get(`order:${reference}`))) return null;
-        return {body: Buffer.from(`DELIVERY PACKAGE for ${reference}\n`), httpMetadata: {contentType: 'application/zip'}};
-      },
-    },
+    FILES: memoryBucket(),
     ...env,
   };
 
@@ -77,6 +92,7 @@ export function createServer(env = {}) {
       '/api/admin/orders': ['admin/orders.js', {GET: 'onRequestGet'}],
       '/api/admin/confirm': ['admin/confirm.js', {POST: 'onRequestPost'}],
       '/api/admin/delivery': ['admin/delivery.js', {POST: 'onRequestPost', DELETE: 'onRequestDelete'}],
+      '/api/admin/upload': ['admin/upload.js', {PUT: 'onRequestPut', GET: 'onRequestGet'}],
       '/api/download': ['download.js', {GET: 'onRequestGet'}],
     }[url.pathname];
     if (!route) return json(res, {error: 'not found'}, 404);

@@ -1,6 +1,7 @@
 // POST /api/orders   create an order (prices come from the registry, never the client)
-// GET  /api/orders?ref=…&token=…   the buyer reads their own order
-import {json, fail, loadCatalogue, validateCart, validateCustomer, createOrder, orderForBuyer, readOrder} from './_lib.js';
+// GET  /api/orders?ref=…&token=…   the buyer reads their own order, plus their
+//                                  download once the seller has confirmed payment
+import {json, fail, loadCatalogue, validateCart, validateCustomer, createOrder, orderForBuyer, deliveryView} from './_lib.js';
 
 export async function onRequestPost({request, env}) {
   let body;
@@ -22,7 +23,18 @@ export async function onRequestGet({request, env}) {
   const order = await orderForBuyer(env, reference, token);
   if (!order) return fail('not found', 404);
   const {customer, ...rest} = order;
-  return json({...rest, customer: {name: customer.name, phone: customer.phone.slice(-4).padStart(customer.phone.length, '*'), email: customer.email ? customer.email.replace(/^(.).*@/, '$1***@') : ''}});
+  // A download exists only after the seller confirmed payment: an unpaid order
+  // never carries a link, not even a dead one.
+  const download = await deliveryView(env, order, url.origin);
+  return json({
+    ...rest,
+    download,
+    customer: {
+      name: customer.name,
+      phone: customer.phone.slice(-4).padStart(customer.phone.length, '*'),
+      email: customer.email ? customer.email.replace(/^(.).*@/, '$1***@') : '',
+    },
+  }, 200, {'cache-control': 'no-store, max-age=0'});
 }
 
 export async function onRequestOptions() { return new Response(null, {status: 204}); }

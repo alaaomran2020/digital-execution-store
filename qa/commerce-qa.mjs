@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   STATES, canTransition, assertTransition, transition, computeTotals,
   makeReference, paymentInstruction, whatsappHandoff, PAYMENT,
+  buyerWhatsAppNumber, deliveryMessage, buyerWhatsAppLink,
 } from '../assets/commerce/commerce.js';
 
 let checks = 0;
@@ -52,6 +53,21 @@ ok(!instruction.lines.join(' ').includes('PIN'), 'instruction never asks for a P
 const wa = whatsappHandoff(paid);
 ok(wa.startsWith(`https://wa.me/${PAYMENT.whatsapp}?text=`), 'WhatsApp handoff target');
 ok(decodeURIComponent(wa).includes(paid.reference), 'handoff carries the reference');
+
+/* ---------- the WhatsApp handoff to the buyer ---------- */
+eq(buyerWhatsAppNumber('01000000000'), '201000000000', 'local mobile to international');
+eq(buyerWhatsAppNumber('+20 100 000 0000'), '201000000000', 'already international, spaces ignored');
+eq(buyerWhatsAppNumber('00201000000000'), '201000000000', 'double zero stripped');
+eq(buyerWhatsAppNumber('123'), '', 'too short is refused');
+const link={page:'https://digital-execution.cc/delivery/?ref=DE-261212-AAAA&t=abc', link:'https://digital-execution.cc/api/download?ref=DE-261212-AAAA&t=abc', expiresAt:'2026-12-15T10:00:00.000Z'};
+const message=deliveryMessage(paid, link);
+ok(message.includes(paid.reference), 'the message carries the order reference');
+ok(message.includes('ReStock') || message.includes(paid.items[0].name), 'the message carries the product name');
+ok(message.includes(link.page), 'the message carries the buyer download link');
+const waToBuyer=buyerWhatsAppLink({...paid, customer: {...paid.customer, phone: '01000000000'}}, link);
+ok(waToBuyer.startsWith('https://wa.me/201000000000?text='), 'the buyer handoff targets the buyer number');
+ok(!waToBuyer.includes(PAYMENT.whatsapp), 'the buyer handoff is not the store number');
+eq(buyerWhatsAppLink({...paid, customer: {...paid.customer, phone: '1'}}, link), '', 'no link for an unusable number');
 
 /* ---------- the client cannot mint or verify links any more ----------
    Signing moved to the server (functions/api/_lib.js). If a browser-side signer

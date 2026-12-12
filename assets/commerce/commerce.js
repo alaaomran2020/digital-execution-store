@@ -121,7 +121,53 @@ export const apiSellerOrders = (passphrase) => call('/api/admin/orders', {passph
 export const apiSellerConfirm = (passphrase, reference) => call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase});
 export const apiSellerIssue = (passphrase, reference, hours = 72) => call('/api/admin/delivery', {method: 'POST', body: {reference, hours}, passphrase});
 export const apiSellerRevoke = (passphrase, reference) => call('/api/admin/delivery', {method: 'DELETE', body: {reference}, passphrase});
+export async function apiSellerUpload(passphrase, reference, file) {
+  const response = await fetch(`/api/admin/upload?ref=${encodeURIComponent(reference)}`, {
+    method: 'PUT',
+    headers: {'x-seller-passphrase': passphrase, 'content-type': file.type || 'application/zip'},
+    body: file,
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error((data && data.error) || `HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+export const apiSellerFile = (passphrase, reference) => call(`/api/admin/upload?ref=${encodeURIComponent(reference)}`, {passphrase});
 export const apiCheckLink = (reference, token) => call(`/api/download?ref=${encodeURIComponent(reference)}&t=${encodeURIComponent(token)}&check=1`);
+
+/* ---------- talking to the buyer on WhatsApp (the seller presses send) ----------
+   The link opens the seller's own WhatsApp with the message ready. Nothing is
+   sent from here, and nothing is sent from any other number. */
+export function buyerWhatsAppNumber(phone) {
+  const digits = String(phone || '').replace(/[^0-9]/g, '').replace(/^00/, '');
+  if (!digits) return '';
+  if (digits.startsWith('20')) return digits.length >= 12 ? digits : '';
+  if (digits.startsWith('0')) return digits.length >= 10 ? `20${digits.slice(1)}` : '';
+  return digits.length >= 10 ? digits : '';
+}
+
+export function deliveryMessage(order, link) {
+  const products = order.items.map((item) => item.name).join(' + ');
+  const expiry = link?.expiresAt ? new Date(link.expiresAt).toLocaleString('ar-EG') : '';
+  return [
+    'أهلاً ' + order.customer.name + '،',
+    `تم تأكيد دفع طلبك ${order.reference}.`,
+    `المنتج: ${products}`,
+    `رابط التحميل: ${link?.page || link?.link || ''}`,
+    expiry ? `الرابط صالح لحد ${expiry}.` : '',
+    'لو الرابط وقف، ابعتلي هنا وأبعته تاني.',
+    'Digital Execution',
+  ].filter(Boolean).join('\n');
+}
+
+export function buyerWhatsAppLink(order, link) {
+  const number = buyerWhatsAppNumber(order.customer.phone);
+  if (!number) return '';
+  return `https://wa.me/${number}?text=${encodeURIComponent(deliveryMessage(order, link))}`;
+}
 
 /* ---------- payment instruction ---------- */
 export function paymentInstruction(order) {
