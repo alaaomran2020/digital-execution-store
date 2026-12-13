@@ -1,1726 +1,1731 @@
 [
-  {
-    "schema_version": 3,
-    "slug": "restock-desk",
-    "name": "ReStock Desk",
-    "category": "برامج وأنظمة",
-    "short_description": "برنامج عربي على جهازك يوريك الناقص في المخزن ويجمّع طلب كل مورد في خطوة واحدة.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/restock/dashboard.png",
-    "version": "1.2.2",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
-    "resell_allowed": false,
-    "editable": false,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": "https://restock-desk.pages.dev",
-    "product_url": "products/restock-desk/",
-    "featured": true,
-    "last_updated": "2026-09-22",
-    "status": "published",
-    "identity": {
-      "product_type": "software",
-      "edition": "Self-Service Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "أصحاب المتاجر اللي عندهم مخزن",
-        "الأنشطة اللي بتتابع نواقص وإعادة طلب"
-      ],
-      "problem": "مش عارف إيه اللي ناقص عندك، وبتجمّع طلبات الموردين بإيدك من أكتر من ملف.",
-      "alternatives": [],
-      "differentiation": [
-        "شغال على جهازك من غير نت",
-        "مفيش اشتراك شهري",
-        "مفيش سيرفر ولا API",
-        "نسخة احتياطية بضغطة"
-      ]
-    },
-    "offer": {
-      "outcome": "تعرف الناقص، وتحدّث الكميات، وتجمّع طلب كل مورد من مكان واحد.",
-      "mechanism": "بتحدّث الكميات، والبرنامج يعلّم الأصناف اللي وصلت حد إعادة الطلب ويجمّعها لك حسب المورد.",
-      "contents": [
-        "ReStock Desk v1.2.2",
-        "قالب CSV جاهز للاستيراد",
-        "بيانات Demo",
-        "دليل استخدام عربي",
-        "دليل حل المشاكل",
-        "Backup / Restore",
-        "ترخيص استخدام"
-      ],
-      "limitations": [
-        "Self-Service بدون تركيب عن بُعد",
-        "لا يشمل تخصيصًا",
-        "لا يشمل دعمًا فنيًا فرديًا",
-        "البيانات محفوظة محليًا في المتصفح ويُنصح بعمل Backup دوري"
-      ],
-      "first_10_minutes": [
-        "تفتح البرنامج وتلاقي أصناف تجريبية جاهزة — امسحها واكتب أصنافك أنت.",
-        "تحط حد إعادة الطلب لكل صنف، والبرنامج يوريك الأصناف اللي وصلت الحد في قايمة واحدة.",
-        "تدوس تجميع احتياج المورد، فيطلعلك طلب جاهز لكل مورد تبعتهوله زي ما هو."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/restock/dashboard.png",
-        "assets/restock/inventory.png",
-        "assets/restock/shortages.png",
-        "assets/restock/suppliers.png"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "Self-Service بدون تركيب أو تخصيص أو دعم فردي."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات ReStock Desk الرسمية مدى الحياة."
-    },
-    "analytics": {
-      "product_slug": "restock-desk",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "1.2.2"
-    },
-    "segment": "business"
+ {
+  "schema_version": 3,
+  "slug": "restock-desk",
+  "name": "ReStock Desk",
+  "category": "برامج وأنظمة",
+  "short_description": "برنامج عربي على جهازك يوريك الناقص في المخزن ويجمّع طلب كل مورد في خطوة واحدة.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/restock/dashboard.png",
+  "version": "1.2.2",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": false,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": "https://restock-desk.pages.dev",
+  "product_url": "products/restock-desk/",
+  "featured": true,
+  "last_updated": "2026-09-22",
+  "status": "published",
+  "identity": {
+   "product_type": "software",
+   "edition": "Self-Service Edition",
+   "brand": "Digital Execution"
   },
-  {
-    "schema_version": 3,
-    "slug": "career-kit",
-    "name": "Career Kit",
-    "category": "قوالب وأدوات مهنية",
-    "short_description": "باكدج عملي لتجهيز CV وLinkedIn والتقديم للوظائف للخريجين وأصحاب الخبرة.",
-    "price": 699,
-    "currency": "EGP",
-    "image": "assets/career-kit/career-kit-cover.svg",
-    "version": "1.0.0",
-    "source_type": "Original",
-    "license_type": "Personal Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": false,
-    "demo_url": null,
-    "product_url": "products/career-kit/",
-    "featured": true,
-    "last_updated": "2026-09-23",
-    "status": "paused",
-    "status_reason": "Pending further review",
-    "identity": {
-      "product_type": "career_toolkit",
-      "edition": "Fresh Graduate + Experienced",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "الخريجون الجدد",
-        "الموظفون وأصحاب الخبرة الباحثون عن فرصة جديدة"
-      ],
-      "problem": "تشتت تجهيز ملف التقديم للوظائف بين الـCV وLinkedIn وCover Letter ومتابعة التقديم والاستعداد للمقابلة.",
-      "alternatives": [],
-      "differentiation": [
-        "مسار Fresh Graduate مستقل",
-        "مسار Experienced مستقل",
-        "Workflow متكامل من تجهيز الـCV حتى متابعة التقديم وتحضير المقابلة",
-        "Arabic + English"
-      ]
-    },
-    "offer": {
-      "outcome": "تجهيز وتنظيم ملف التقديم المهني ومتابعة التقديمات في Workflow واحد.",
-      "mechanism": "اختيار المسار المهني ثم تجهيز CV وLinkedIn وCover Letter ومتابعة الطلبات والاستعداد للمقابلات.",
-      "contents": [
-        "CV Templates",
-        "Cover Letter Kit",
-        "LinkedIn Kit",
-        "Content Builder",
-        "Job Application Tracker",
-        "Interview Starter Pack",
-        "PDF Previews",
-        "Guidebook",
-        "License"
-      ],
-      "limitations": [
-        "لا يضمن الحصول على وظيفة",
-        "لا يضمن اجتياز ATS بعينه",
-        "إعادة البيع أو التوزيع أو مشاركة ملفات المصدر غير مسموح"
-      ]
-    },
-    "commerce": {
-      "price": 699,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash",
-      "list_price": 1000,
-      "savings": 301
-    },
-    "trust": {
-      "preview_type": "product_previews",
-      "previews": [
-        "assets/career-kit/career-kit-preview-fresh.svg",
-        "assets/career-kit/career-kit-preview-experienced.svg",
-        "assets/career-kit/career-kit-preview-tracker.svg"
-      ],
-      "license": {
-        "type": "Personal Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "Self-Service. يشمل Guidebook وإرشادات الاستخدام، ولا يشمل كتابة CV أو LinkedIn نيابة عن العميل أو مراجعة فردية."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": false,
-      "update_policy": "الإصدار v1.0.0 يُسلَّم كشراء مرة واحدة. أي تحديثات أو إصدارات لاحقة تُعلن شروطها بشكل مستقل."
-    },
-    "analytics": {
-      "product_slug": "career-kit",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "1.0.0"
-    },
-    "segment": "career"
+  "market": {
+   "audience": [
+    "أصحاب المتاجر اللي عندهم مخزن",
+    "الأنشطة اللي بتتابع نواقص وإعادة طلب"
+   ],
+   "problem": "مش عارف إيه اللي ناقص عندك، وبتجمّع طلبات الموردين بإيدك من أكتر من ملف.",
+   "alternatives": [],
+   "differentiation": [
+    "شغال على جهازك من غير نت",
+    "مفيش اشتراك شهري",
+    "مفيش سيرفر ولا API",
+    "نسخة احتياطية بضغطة"
+   ]
   },
-  {
-    "schema_version": 3,
-    "slug": "lawyer-professional-toolkit",
-    "name": "باكدج المحامي الاحترافي",
-    "category": "أدوات مهنية قانونية",
-    "segment": "professional",
-    "short_description": "نظام عربي واحد للعملاء والقضايا والجلسات والمهام والمستندات والأتعاب، لحد الأرشفة والإغلاق.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/social/product-lawyer-professional-toolkit-20261212.png",
-    "version": "1.3.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/lawyer-professional-toolkit/",
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "identity": {
-      "product_type": "professional_legal_management_bundle",
-      "edition": "Lawyer Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "المحامين",
-        "مكاتب المحاماة الصغيرة والمتوسطة",
-        "فرق المتابعة القانونية"
-      ],
-      "problem": "بيانات العميل والقضية والجلسة والمستند والأتعاب متفرقة، فبتضيع وقت في معرفة الملف واقف على إيه ومواعيده وحسابه.",
-      "alternatives": [
-        "ملفات Excel منفصلة",
-        "دفاتر المتابعة الورقية",
-        "تقويم ومجلدات منفصلة"
-      ],
-      "differentiation": [
-        "عربي RTL بالكامل",
-        "القضية محور كل حاجة",
-        "مركز تنبيهات للمواعيد",
-        "الأتعاب والمصروفات من غير ما يتحول لنظام محاسبة",
-        "فحص جودة قبل إغلاق القضية",
-        "بدون API أو سيرفر"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير شغل المكتب اليومي من تسجيل العميل والقضية لحد المتابعة والأرشفة والإغلاق في نظام واحد.",
-      "mechanism": "كود العميل بيتوصل بكود القضية، والجلسات والإجراءات والمستندات والحركات المالية بتتسجل عليها، مع حالات وتنبيهات وفحص جودة قبل الإغلاق.",
-      "contents": [
-        "مركز تحكم رئيسي",
-        "سجل العملاء والموكلين",
-        "إدارة القضايا",
-        "الجلسات والمواعيد",
-        "المهام القانونية",
-        "فهرس المستندات والمذكرات",
-        "سجل الإجراءات",
-        "الأتعاب والمصروفات",
-        "الأرشيف وإغلاق القضية",
-        "مركز التنبيهات",
-        "فحص الجودة",
-        "بيانات تجريبية",
-        "دليل تشغيل عربي",
-        "ترخيص استخدام مهني",
-        "CHANGELOG",
-        "تقرير QA"
-      ],
-      "limitations": [
-        "أداة تنظيم وإدارة عمل قانوني وليست مصدرًا للاستشارة القانونية",
-        "لا تتضمن مكتبة عقود أو قوانين أو أحكام قضائية",
-        "لا تولد مذكرات قانونية تلقائيًا",
-        "لا تستبدل المراجعة المهنية للمحامي"
-      ],
-      "first_10_minutes": [
-        "تسجّل أول عميل وكود قضية، والقضية تبقى هي محور كل حاجة بتتسجل عليها.",
-        "تحط الجلسة الجاية، فتظهر في مركز التنبيهات قبل ميعادها.",
-        "تسجّل الأتعاب والمصروف على القضية وتشوف موقفها المالي من غير ما تفتح أي ملف تاني."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Lawyer Professional Toolkit",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/lawyer-professional-toolkit-1-dashboard.webp",
-        "assets/previews/lawyer-professional-toolkit-2-clients.webp",
-        "assets/previews/lawyer-professional-toolkit-3-actions.webp",
-        "assets/previews/lawyer-professional-toolkit-4-quality.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل تقديم استشارة قانونية أو إعداد مستندات أو مذكرات نيابة عن العميل."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "analytics": {
-      "product_slug": "lawyer-professional-toolkit",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "1.3.0"
-    }
+  "offer": {
+   "outcome": "تعرف الناقص، وتحدّث الكميات، وتجمّع طلب كل مورد من مكان واحد.",
+   "mechanism": "بتحدّث الكميات، والبرنامج يعلّم الأصناف اللي وصلت حد إعادة الطلب ويجمّعها لك حسب المورد.",
+   "contents": [
+    "ReStock Desk v1.2.2",
+    "قالب CSV جاهز للاستيراد",
+    "بيانات Demo",
+    "دليل استخدام عربي",
+    "دليل حل المشاكل",
+    "Backup / Restore",
+    "ترخيص استخدام"
+   ],
+   "limitations": [
+    "Self-Service بدون تركيب عن بُعد",
+    "لا يشمل تخصيصًا",
+    "لا يشمل دعمًا فنيًا فرديًا",
+    "البيانات محفوظة محليًا في المتصفح ويُنصح بعمل Backup دوري"
+   ],
+   "first_10_minutes": [
+    "تفتح البرنامج وتلاقي أصناف تجريبية جاهزة — امسحها واكتب أصنافك أنت.",
+    "تحط حد إعادة الطلب لكل صنف، والبرنامج يوريك الأصناف اللي وصلت الحد في قايمة واحدة.",
+    "تدوس تجميع احتياج المورد، فيطلعلك طلب جاهز لكل مورد تبعتهوله زي ما هو."
+   ]
   },
-  {
-    "slug": "agricultural-engineer-toolkit",
-    "name": "باكدج المهندس الزراعي الاحترافي",
-    "category": "أدوات مهنية زراعية",
-    "segment": "professional",
-    "price": 299,
-    "currency": "EGP",
-    "version": "2.3.0",
-    "editable": true,
-    "brandable": false,
-    "lifetime_updates": true,
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "schema_version": 3,
-    "short_description": "نظام عربي واحد للمزارع والحقول والمواسم والعمليات والري والتسميد والمكافحة والمدخلات والمصروفات والحصاد.",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "delivery_type": "Manual",
-    "product_url": "products/agricultural-engineer-toolkit/",
-    "identity": {
-      "product_type": "professional_agricultural_management_bundle",
-      "edition": "Agricultural Engineer Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "المهندسين الزراعيين",
-        "مديري المزارع",
-        "المشروعات الزراعية الصغيرة والمتوسطة"
-      ],
-      "problem": "بيانات الحقل والموسم والعمليات والمصروفات والحصاد متفرقة، وصعب تعرف الموسم واقف على إيه.",
-      "alternatives": [
-        "جداول منفصلة",
-        "دفاتر ورقية",
-        "ملفات متابعة غير مترابطة"
-      ],
-      "differentiation": [
-        "عربي RTL بالكامل",
-        "الموسم هو محور الربط",
-        "مخزون ومصروفات مع بعض",
-        "ضوابط لإغلاق الموسم",
-        "نسخة احتياطية على جهازك",
-        "بدون API أو سيرفر"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير الموسم من الحقل والخطة لحد الحصاد والإغلاق.",
-      "mechanism": "المزرعة بتتوصل بالحقل والموسم، وبعدها العمليات والري والتسميد والمكافحة والمدخلات والمصروفات والحصاد.",
-      "contents": [
-        "لوحة تحكم",
-        "المزارع والحقول",
-        "المواسم والمحاصيل",
-        "العمليات والمهام",
-        "الري",
-        "التسميد",
-        "المكافحة والمتابعة",
-        "العمالة",
-        "المخزون والمدخلات",
-        "المصروفات",
-        "الحصاد والإنتاجية",
-        "إغلاق الموسم",
-        "فحص الجودة",
-        "نسخ احتياطي واستعادة",
-        "دليل تشغيل",
-        "ترخيص",
-        "CHANGELOG",
-        "تقرير QA"
-      ],
-      "limitations": [
-        "أداة تنظيم وإدارة وليست بديلًا عن المهندس الزراعي",
-        "لا تقدم تشخيصًا آليًا للأمراض",
-        "لا تقدم جرعات مبيدات أو أسمدة كتوصية",
-        "لا تعتمد على أسعار سوق أو طقس حي"
-      ],
-      "first_10_minutes": [
-        "تعمل مزرعة وحقل وموسم، والموسم يبقى هو اللي كل العمليات بتتسجل عليه.",
-        "تسجّل الري والتسميد والمكافحة والمدخلات يوم بيوم.",
-        "تشوف مصروف الموسم والحصاد في تقرير واحد قبل ما تقفل الموسم."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Agricultural Engineer Toolkit",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/agricultural-engineer-toolkit-1-dashboard.webp",
-        "assets/previews/agricultural-engineer-toolkit-2-farms.webp",
-        "assets/previews/agricultural-engineer-toolkit-3-seasons.webp",
-        "assets/previews/agricultural-engineer-toolkit-4-inputs.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل تقديم استشارات أو توصيات زراعية مهنية نيابة عن العميل."
-    },
-    "analytics": {
-      "product_slug": "agricultural-engineer-toolkit",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "2.3.0"
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "image": "assets/social/product-agricultural-engineer-toolkit-20261212.png"
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
   },
-  {
-    "schema_version": 3,
-    "slug": "teacher-professional-toolkit",
-    "name": "باكدج المدرس الاحترافي",
-    "category": "أدوات مهنية تعليمية",
-    "segment": "professional",
-    "short_description": "نظام عربي للطلاب والمجموعات والحصص والحضور والواجبات والتقييمات والتحصيل والمتابعة.",
-    "price": 299,
-    "currency": "EGP",
-    "version": "3.3.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/restock/dashboard.png",
+    "assets/restock/inventory.png",
+    "assets/restock/shortages.png",
+    "assets/restock/suppliers.png"
+   ],
+   "license": {
+    "type": "Commercial Use",
     "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "product_url": "products/teacher-professional-toolkit/",
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "identity": {
-      "product_type": "professional_teacher_management_bundle",
-      "edition": "Teacher Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "المعلمين",
-        "المدرسين الخصوصيين",
-        "اللي بيديروا مجموعات تعليمية"
-      ],
-      "problem": "الطلاب والحضور والتقييمات والفلوس والمتابعة كل واحد في ملف لوحده.",
-      "alternatives": [
-        "دفاتر ورقية",
-        "جداول منفصلة",
-        "تطبيقات عامة غير مترابطة"
-      ],
-      "differentiation": [
-        "عربي RTL بالكامل",
-        "الطالب مربوط بالمجموعة والحصة",
-        "حضور وواجبات وتقييم",
-        "مستحقات وتحصيل",
-        "فحص جودة وأرشفة",
-        "بدون API أو سيرفر"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير شغلك التعليمي اليومي من مكان واحد.",
-      "mechanism": "الطالب بيتوصل بالمجموعة، وبعدها الحصص والحضور والواجبات والتقييمات والرسوم والمدفوعات والمتابعة.",
-      "contents": [
-        "لوحة التحكم",
-        "الطلاب",
-        "المجموعات والتسجيل",
-        "الحصص",
-        "الحضور",
-        "الواجبات والتسليم",
-        "التقييمات",
-        "الرسوم والمدفوعات",
-        "المتابعة",
-        "التقارير",
-        "فحص الجودة",
-        "الأرشفة",
-        "نسخ احتياطي واستعادة",
-        "دليل تشغيل",
-        "ترخيص",
-        "CHANGELOG",
-        "تقرير QA"
-      ],
-      "limitations": [
-        "أداة تنظيم وإدارة وليست منصة تعليم إلكتروني",
-        "لا تولد محتوى دراسيًا أو إجابات تلقائيًا",
-        "لا تستبدل التقييم التربوي للمدرس"
-      ],
-      "first_10_minutes": [
-        "تضيف مجموعتك والطلاب اللي فيها.",
-        "تسجّل حضور الحصة والواجب في نفس الشاشة.",
-        "تشوف المستحق على كل طالب والمدفوع والمتبقي في قايمة واحدة."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Teacher Professional Toolkit",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/teacher-professional-toolkit-1-dashboard.webp",
-        "assets/previews/teacher-professional-toolkit-2-groups.webp",
-        "assets/previews/teacher-professional-toolkit-3-attendance.webp",
-        "assets/previews/teacher-professional-toolkit-4-reports.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إعداد المحتوى الدراسي أو التدريس نيابة عن العميل."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "analytics": {
-      "product_slug": "teacher-professional-toolkit",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "3.3.0"
-    },
-    "image": "assets/social/product-teacher-professional-toolkit-20261212.png"
+    "transferable": false
+   },
+   "support_policy": "Self-Service بدون تركيب أو تخصيص أو دعم فردي."
   },
-  {
-    "schema_version": 3,
-    "slug": "freelancer-business-os",
-    "name": "باكدج الفريلانسر الاحترافي",
-    "category": "إدارة الأعمال والعمل الحر",
-    "segment": "professional",
-    "short_description": "نظام عربي للعملاء والفرص وعروض الأسعار والمشاريع والمهام والتسليمات والفواتير والمدفوعات والمصروفات والربحية.",
-    "price": 299,
-    "currency": "EGP",
-    "version": "5.3.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "product_url": "products/freelancer-business-os/",
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "identity": {
-      "product_type": "freelancer_business_os",
-      "edition": "Freelancer Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "المصممين والمطورين المستقلين",
-        "المسوقين والكتّاب والمونتيرين والمترجمين",
-        "المستشارين المستقلين"
-      ],
-      "problem": "العملاء والعروض والفواتير والتحصيل والمصروفات متوزعين على أدوات وملفات، وبتنسى مين دفع ومين لسه.",
-      "alternatives": [
-        "جداول منفصلة",
-        "ملاحظات ومحادثات",
-        "أدوات باشتراكات شهرية"
-      ],
-      "differentiation": [
-        "من أول عميل محتمل لحد التحصيل",
-        "حاسبة تسعير جاهزة",
-        "ربحية لكل مشروع",
-        "نسخ احتياطي واسترجاع",
-        "بدون API أو سيرفر أو اشتراك"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير شغلك الحر من أول فرصة لحد التحصيل، وتعرف كل مشروع كسبك كام.",
-      "mechanism": "العميل المحتمل بيتحول لعميل، وبعدها بريف وعرض سعر ومشروع ومهام وتسليم وفاتورة ومدفوعات ومصروفات وربحية.",
-      "contents": [
-        "لوحة التحكم",
-        "Leads والعملاء",
-        "Briefs",
-        "عروض الأسعار",
-        "المشاريع والمهام",
-        "التسليمات والتعديلات",
-        "الفواتير والمدفوعات",
-        "المصروفات",
-        "حاسبة التسعير",
-        "تقارير الربحية",
-        "فحص الجودة",
-        "الأرشيف",
-        "Backup / Restore",
-        "دليل التشغيل",
-        "الترخيص",
-        "CHANGELOG",
-        "QA Report"
-      ],
-      "limitations": [
-        "أداة تنظيم وإدارة وليست نظام فوترة ضريبية معتمدًا",
-        "البيانات محفوظة محليًا ويُنصح بعمل Backup دوري",
-        "لا يشمل تنفيذ خدمات الفريلانسر نيابة عن العميل"
-      ],
-      "first_10_minutes": [
-        "تحط أول عميل محتمل وتفضل تتبعه لحد ما يبقى عميل.",
-        "تعمل عرض سعر من حاسبة التسعير وتحوّله مشروع بمهام ومواعيد.",
-        "تصدّر فاتورة وتسجّل الدفعة، وتشوف ربح المشروع بعد المصروف."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Freelancer Business OS",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/freelancer-business-os-1-dashboard.webp",
-        "assets/previews/freelancer-business-os-2-quotes.webp",
-        "assets/previews/freelancer-business-os-3-tasks.webp",
-        "assets/previews/freelancer-business-os-4-invoices.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العملاء أو المشاريع نيابة عن المستخدم."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "analytics": {
-      "product_slug": "freelancer-business-os",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "5.3.0"
-    },
-    "image": "assets/social/product-freelancer-business-os-20260925.png"
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات ReStock Desk الرسمية مدى الحياة."
   },
-  {
-    "schema_version": 3,
-    "slug": "social-seller-ecommerce-os",
-    "name": "باكدج إدارة البيع أونلاين الاحترافي",
-    "category": "إدارة البيع أونلاين والتجارة الإلكترونية",
-    "segment": "professional",
-    "short_description": "نظام عربي للاستفسارات والعملاء والمنتجات والمخزون والطلبات والتجهيز والشحن والتحصيل والمرتجعات والمصروفات والربحية.",
-    "price": 299,
-    "currency": "EGP",
-    "version": "4.3.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "product_url": "products/social-seller-ecommerce-os/",
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "identity": {
-      "product_type": "social_seller_ecommerce_operations_os",
-      "edition": "Social Seller / E-commerce Operations Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "البائعين على السوشيال ميديا",
-        "أصحاب المتاجر الصغيرة والمتوسطة"
-      ],
-      "problem": "دورة البيع مبعترة بين الشات والملفات، ومش عارف الطلب وصل فين ولا كسبك كام.",
-      "alternatives": [
-        "جداول منفصلة",
-        "أنظمة باشتراكات شهرية"
-      ],
-      "differentiation": [
-        "من الاستفسار لحد الربحية",
-        "مخزون وتكلفة بضاعة",
-        "شحن وتحصيل ومرتجعات",
-        "نسخ احتياطي واسترجاع"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير البيع أونلاين من أول استفسار لحد ما تعرف كسبت كام.",
-      "mechanism": "العميل والمنتج بيتوصلوا بالطلب، وبعدها التجهيز والشحن والتحصيل والمرتجعات والمصروفات.",
-      "contents": [
-        "لوحة التحكم",
-        "الاستفسارات والعملاء",
-        "المنتجات والمخزون",
-        "الطلبات",
-        "التجهيز والشحن والتحصيل",
-        "المرتجعات",
-        "المصروفات",
-        "تقارير الربحية",
-        "فحص الجودة",
-        "الأرشيف",
-        "Backup / Restore"
-      ],
-      "limitations": [
-        "نظام تشغيل محلي لإدارة البيع أونلاين",
-        "ليس نظام فوترة ضريبية معتمدًا",
-        "ليس شركة شحن أو بوابة دفع"
-      ],
-      "first_10_minutes": [
-        "تسجّل منتجاتك والمخزون وتكلفة البضاعة.",
-        "تحوّل الاستفسار لطلب وتتابع التجهيز والشحن.",
-        "تسجّل التحصيل والمرتجع وتعرف ربح الطلب."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Social Seller / E-commerce Operations OS",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/social-seller-ecommerce-os-1-dashboard.webp",
-        "assets/previews/social-seller-ecommerce-os-2-products.webp",
-        "assets/previews/social-seller-ecommerce-os-3-clients.webp",
-        "assets/previews/social-seller-ecommerce-os-4-fulfillment.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة المتجر نيابة عن المستخدم."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "analytics": {
-      "product_slug": "social-seller-ecommerce-os",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "4.3.0"
-    },
-    "image": "assets/social/product-social-seller-ecommerce-os-20260925.png"
+  "analytics": {
+   "product_slug": "restock-desk",
+   "trackable": true
   },
-  {
-    "schema_version": 3,
-    "slug": "clinic-medical-center-os",
-    "name": "باكدج إدارة العيادات والمراكز الاحترافي",
-    "category": "إدارة العيادات والمراكز",
-    "segment": "professional",
-    "short_description": "نظام عربي إداري للمرضى والمواعيد والزيارات والخدمات والتحصيل والمصروفات والمتابعة والتقارير.",
-    "price": 299,
-    "currency": "EGP",
-    "version": "6.3.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "product_url": "products/clinic-medical-center-os/",
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "identity": {
-      "product_type": "clinic_medical_center_operations_os",
-      "edition": "Clinic / Medical Center Operations Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "أصحاب العيادات",
-        "مديري المراكز الطبية الصغيرة",
-        "فرق الاستقبال والإدارة"
-      ],
-      "problem": "بيانات المرضى والمواعيد والزيارات والتحصيل متفرقة بين سجلات وأدوات، والاستقبال بيسأل نفس السؤال كل شوية.",
-      "alternatives": [
-        "جداول منفصلة",
-        "دفاتر ورقية",
-        "أنظمة باشتراكات شهرية"
-      ],
-      "differentiation": [
-        "شغل إداري مترابط",
-        "متابعة المواعيد والحضور",
-        "تحصيل والمستحق على كل مريض",
-        "نسخ احتياطي واسترجاع",
-        "بدون API أو سيرفر أو اشتراك"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير تشغيل العيادة من تسجيل المريض والموعد لحد الزيارة والتحصيل والتقارير.",
-      "mechanism": "المريض بيتوصل بالموعد والزيارة والخدمة والتحصيل، وبعدها المصروفات والمتابعات والتقارير.",
-      "contents": [
-        "لوحة التحكم",
-        "المرضى",
-        "المواعيد",
-        "الزيارات والخدمات",
-        "التحصيل",
-        "المصروفات",
-        "المتابعة الإدارية",
-        "التقارير",
-        "فحص الجودة",
-        "الأرشيف",
-        "Backup / Restore"
-      ],
-      "limitations": [
-        "نظام تشغيل إداري محلي",
-        "لا يخزن تشخيصات أو وصفات أو نتائج فحوصات",
-        "ليس نظام سجلات طبية إلكترونية",
-        "لا يقدم قرارًا طبيًا"
-      ],
-      "first_10_minutes": [
-        "تسجّل المريض والموعد.",
-        "تسجّل الزيارة والخدمة والتحصيل.",
-        "تشوف مواعيد اليوم والمستحق على كل مريض."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Clinic / Medical Center Operations OS",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/clinic-medical-center-os-1-dashboard.webp",
-        "assets/previews/clinic-medical-center-os-2-patients.webp",
-        "assets/previews/clinic-medical-center-os-3-visits.webp",
-        "assets/previews/clinic-medical-center-os-4-reports.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العيادة نيابة عن المستخدم."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "analytics": {
-      "product_slug": "clinic-medical-center-os",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "6.3.0"
-    },
-    "image": "assets/social/product-clinic-medical-center-os-20260926.png"
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "1.2.2"
   },
-  {
-    "schema_version": 3,
-    "slug": "graphic-designer-business-os",
-    "name": "باكدج إدارة أعمال مصمم الجرافيك الاحترافي",
-    "category": "إدارة أعمال المصممين",
-    "segment": "professional",
-    "short_description": "نظام عربي للعملاء وطلبات التصميم وعروض الأسعار والمشاريع والمهام والتسليمات والتعديلات والتحصيل والربحية.",
-    "price": 299,
-    "currency": "EGP",
-    "version": "7.3.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "product_url": "products/graphic-designer-business-os/",
-    "featured": true,
-    "last_updated": "2026-09-28",
-    "status": "published",
-    "identity": {
-      "product_type": "graphic_designer_business_os",
-      "edition": "Graphic Designer Business OS",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "مصممي الجرافيك المستقلين",
-        "المطورين والمصممين الفريلانسر"
-      ],
-      "problem": "طلبات التصميم والتعديلات والفلوس مبعترة، وبتضيع وقت في تتبع مين وافق على إيه ودفع إيه.",
-      "alternatives": [
-        "جداول منفصلة",
-        "ملاحظات ومحادثات",
-        "أدوات باشتراكات شهرية"
-      ],
-      "differentiation": [
-        "من الطلب لحد التحصيل",
-        "حاسبة تسعير",
-        "ربحية لكل مشروع",
-        "نسخ احتياطي واسترجاع",
-        "بدون API أو سيرفر أو اشتراك"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير شغل التصميم من الطلب والـBrief لحد التسليم والتعديلات والتحصيل.",
-      "mechanism": "العميل بيتوصل بطلب التصميم وعرض السعر والمشروع والمهام والتسليمات والتعديلات والفواتير والتحصيل.",
-      "contents": [
-        "لوحة التحكم",
-        "العملاء المحتملون",
-        "العملاء",
-        "طلبات التصميم والـBrief",
-        "عروض الأسعار",
-        "المشاريع",
-        "المهام",
-        "التسليمات والتعديلات",
-        "الفواتير",
-        "المدفوعات",
-        "المصروفات",
-        "حاسبة التسعير",
-        "التقارير والربحية",
-        "فحص الجودة",
-        "الأرشيف",
-        "Backup / Restore"
-      ],
-      "limitations": [
-        "نظام إدارة أعمال محلي",
-        "لا ينشئ التصميمات",
-        "لا يستبدل برامج التصميم",
-        "ليس نظام فوترة ضريبية معتمدًا"
-      ],
-      "first_10_minutes": [
-        "تسجّل طلب التصميم والبريف والميعاد النهائي.",
-        "تعمل عرض سعر وتتبعه لحد الموافقة.",
-        "تسجّل التعديلات والملفات المسلّمة والتحصيل."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Graphic Designer Business OS",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/graphic-designer-business-os-1-dashboard.webp",
-        "assets/previews/graphic-designer-business-os-2-clients.webp",
-        "assets/previews/graphic-designer-business-os-3-projects.webp",
-        "assets/previews/graphic-designer-business-os-4-invoices.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العملاء أو المشاريع نيابة عن المستخدم."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
-    },
-    "analytics": {
-      "product_slug": "graphic-designer-business-os",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "7.3.0"
-    },
-    "image": "assets/social/product-graphic-designer-business-os-20260926.png"
+  "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "career-kit",
+  "name": "Career Kit",
+  "category": "قوالب وأدوات مهنية",
+  "short_description": "باكدج عملي لتجهيز CV وLinkedIn والتقديم للوظائف للخريجين وأصحاب الخبرة.",
+  "price": 699,
+  "currency": "EGP",
+  "image": "assets/career-kit/career-kit-cover.svg",
+  "version": "1.0.0",
+  "source_type": "Original",
+  "license_type": "Personal Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": false,
+  "demo_url": null,
+  "product_url": "products/career-kit/",
+  "featured": true,
+  "last_updated": "2026-09-23",
+  "status": "paused",
+  "status_reason": "Pending further review",
+  "identity": {
+   "product_type": "career_toolkit",
+   "edition": "Fresh Graduate + Experienced",
+   "brand": "Digital Execution"
   },
-  {
-    "schema_version": 3,
-    "slug": "professional-services-office-os",
-    "name": "باكدج إدارة مكاتب الخدمات المهنية الاحترافي",
-    "category": "إدارة مكاتب الخدمات المهنية",
-    "segment": "professional",
-    "short_description": "نظام عربي للعملاء وطلبات الخدمة وعروض الأسعار وملفات الخدمة والمهام والمواعيد والمستندات والتسليمات والتحصيل والربحية.",
-    "price": 299,
-    "currency": "EGP",
-    "version": "1.0.0",
-    "source_type": "Original",
-    "license_type": "Professional Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "product_url": "products/professional-services-office-os/",
-    "featured": true,
-    "last_updated": "2026-09-26",
-    "status": "published",
-    "identity": {
-      "product_type": "professional_services_office_os",
-      "edition": "Professional Services Office OS",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "مكاتب الخدمات الإدارية",
-        "مكاتب الاستشارات الصغيرة",
-        "مكاتب الخدمات المستندية والمتابعة"
-      ],
-      "problem": "طلبات الخدمة والملفات والمواعيد والمستندات والتحصيل متفرقة، ومش واضح كل ملف واقف فين.",
-      "alternatives": [
-        "جداول منفصلة",
-        "ملاحظات ومحادثات",
-        "أدوات باشتراكات شهرية"
-      ],
-      "differentiation": [
-        "من طلب الخدمة لحد الإغلاق",
-        "ملف خدمة ومواعيد ومتابعات",
-        "مستندات وتسليمات",
-        "ربحية لكل ملف",
-        "نسخ احتياطي واسترجاع",
-        "بدون API أو سيرفر أو اشتراك"
-      ]
-    },
-    "offer": {
-      "outcome": "تدير المكتب من طلب الخدمة لحد المستندات والتسليم والتحصيل.",
-      "mechanism": "العميل بيتوصل بطلب الخدمة وعرض السعر وملف الخدمة والمهام والمواعيد والمتابعات والمستندات والفواتير والتحصيل.",
-      "contents": [
-        "لوحة التحكم",
-        "العملاء المحتملون",
-        "العملاء",
-        "طلبات الخدمة",
-        "عروض الأسعار",
-        "ملفات الخدمة",
-        "المهام",
-        "المواعيد والمتابعات",
-        "المستندات",
-        "التسليمات",
-        "الفواتير والتحصيل",
-        "المصروفات",
-        "التقارير والربحية",
-        "فحص الجودة",
-        "الأرشيف",
-        "Backup / Restore"
-      ],
-      "limitations": [
-        "نظام إداري وتشغيلي محلي",
-        "لا يقدم استشارات قانونية أو ضريبية أو طبية",
-        "لا يستبدل الأنظمة الحكومية أو المحاسبية المعتمدة"
-      ],
-      "first_10_minutes": [
-        "تفتح ملف خدمة للعميل وتحط المواعيد والمستندات.",
-        "تتابع المهام والتسليمات على الملف.",
-        "تسجّل الفاتورة والتحصيل وتعرف ربحية الملف."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": "Professional Services Office OS",
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/professional-services-office-os-1-dashboard.webp",
-        "assets/previews/professional-services-office-os-2-documents.webp",
-        "assets/previews/professional-services-office-os-3-deliveries.webp",
-        "assets/previews/professional-services-office-os-4-finance.webp"
-      ],
-      "license": {
-        "type": "Professional Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة المكتب أو تقديم الخدمات المهنية نيابة عن المستخدم."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين.",
-      "files": [
-        "assets/social/product-professional-services-office-os-20260926.png"
-      ],
-      "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة المكتب أو تقديم الخدمات المهنية نيابة عن المستخدم."
-    },
-    "analytics": {
-      "product_slug": "professional-services-office-os",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "1.0.0"
-    },
-    "image": "assets/social/product-professional-services-office-os-20260926.png"
+  "market": {
+   "audience": [
+    "الخريجون الجدد",
+    "الموظفون وأصحاب الخبرة الباحثون عن فرصة جديدة"
+   ],
+   "problem": "تشتت تجهيز ملف التقديم للوظائف بين الـCV وLinkedIn وCover Letter ومتابعة التقديم والاستعداد للمقابلة.",
+   "alternatives": [],
+   "differentiation": [
+    "مسار Fresh Graduate مستقل",
+    "مسار Experienced مستقل",
+    "Workflow متكامل من تجهيز الـCV حتى متابعة التقديم وتحضير المقابلة",
+    "Arabic + English"
+   ]
   },
-  {
-    "schema_version": 3,
-    "slug": "utility-billing-system",
-    "name": "نظام تحصيل المياه والكهرباء",
-    "category": "جداول وأنظمة إدارة",
-    "short_description": "ملف إكسل عربي لإدارة المشتركين وقراءات العدادات والفواتير والتحصيل وتقرير شهري.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/social/product-utility-billing-20261212.png",
-    "version": "1.0.0",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/utility-billing-system/",
-    "featured": false,
-    "last_updated": "2026-12-12",
-    "status": "published",
-    "identity": {
-      "product_type": "excel_workbook",
-      "edition": "Single File Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "ملاك العقارات",
-        "مديرو الوحدات والعمارات",
-        "المحصّلون في الشركات الصغيرة"
-      ],
-      "problem": "تجميع قراءات العدادات وحساب فواتير المياه والكهرباء ومتابعة المتأخرات في ملف واحد بدل شيتات متفرقة.",
-      "alternatives": [],
-      "differentiation": [
-        "ملف إكسل واحد",
-        "معادلات مفتوحة تقدر تعدّلها",
-        "بدون اشتراك شهري",
-        "يشتغل على Excel وGoogle Sheets"
-      ]
-    },
-    "offer": {
-      "outcome": "فاتورة كل مشترك كل شهر ومتبقي كل واحد واقفين لوحدهم، وتقرير تحصيل شهري جاهز.",
-      "mechanism": "قراءة العدادات مرة كل شهر، والملف بيحسب الاستهلاك والقيمة والفاتورة والمتبقي وتقرير التحصيل.",
-      "contents": [
-        "ملف الإكسل v1.0.0 (6 أوراق: الإعدادات، المشتركون، القراءات، الفواتير، التحصيل، تقرير التحصيل)",
-        "بيانات تجريبية لـ8 مشتركين و3 شهور",
-        "دليل استخدام عربي",
-        "ترخيص استخدام",
-        "تحديثات الإصدار"
-      ],
-      "first_10_minutes": [
-        "تفتح شيت «الإعدادات» وتحط سعر الوحدة ورسوم الخدمة، وبعدها «المشتركون» وتكتب المشتركين وعداداتهم.",
-        "تسجّل قراءة الشهر لكل مشترك، والفاتورة بتتحسب لوحدها في شيت «الفواتير».",
-        "تسجّل اللي اتحصّل، وتشوف المتأخرات وتقرير التحصيل الشهري."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/utility-billing-system-1-invoices.webp",
-        "assets/previews/utility-billing-system-2-subscribers.webp",
-        "assets/previews/utility-billing-system-3-collection.webp",
-        "assets/previews/utility-billing-system-4-guide.webp"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
-    },
-    "analytics": {
-      "product_slug": "utility-billing-system",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "1.0.0"
-    },
-    "segment": "business"
+  "offer": {
+   "outcome": "تجهيز وتنظيم ملف التقديم المهني ومتابعة التقديمات في Workflow واحد.",
+   "mechanism": "اختيار المسار المهني ثم تجهيز CV وLinkedIn وCover Letter ومتابعة الطلبات والاستعداد للمقابلات.",
+   "contents": [
+    "CV Templates",
+    "Cover Letter Kit",
+    "LinkedIn Kit",
+    "Content Builder",
+    "Job Application Tracker",
+    "Interview Starter Pack",
+    "PDF Previews",
+    "Guidebook",
+    "License"
+   ],
+   "limitations": [
+    "لا يضمن الحصول على وظيفة",
+    "لا يضمن اجتياز ATS بعينه",
+    "إعادة البيع أو التوزيع أو مشاركة ملفات المصدر غير مسموح"
+   ]
   },
-  {
-    "schema_version": 3,
-    "slug": "inventory-system",
-    "name": "نظام المخزون والأصناف",
-    "category": "جداول وأنظمة إدارة",
-    "short_description": "ملف إكسل عربي لمتابعة الأصناف والحركة والنواقص وقائمة إعادة الطلب.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/social/product-inventory-system-v2172.png",
-    "version": "2.17.1",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/inventory-system/",
-    "featured": false,
-    "last_updated": "2026-12-12",
-    "status": "published",
-    "identity": {
-      "product_type": "excel_workbook",
-      "edition": "Single File Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "أصحاب المخازن والمتاجر",
-        "مديرو المشتريات",
-        "الأنشطة اللي بتتابع أصناف كتير"
-      ],
-      "problem": "معرفة الناقص وتكلفة إعادة الطلب بسرعة من غير شيتات متفرقة.",
-      "alternatives": [],
-      "differentiation": [
-        "ملف إكسل واحد",
-        "معادلات مفتوحة",
-        "بدون اشتراك شهري",
-        "يشتغل على Excel وGoogle Sheets"
-      ]
-    },
-    "offer": {
-      "outcome": "رصيد كل صنف وقيمته وقائمة الشراء المقترحة في مكان واحد.",
-      "mechanism": "تسجيل كل حركة وارد وصادر وتسوية، والرصيد وقيمة المخزون بيتحسبوا لوحدهم، وتقرير إعادة الطلب بيقول تطلب إيه ومن مين.",
-      "contents": [
-        "ملف الإكسل v2.17.1 (6 أوراق: لوحة التحكم، الأصناف، حركة المخزون، تقرير إعادة الطلب، القوائم، دليل الاستخدام)",
-        "بيانات تجريبية: 18 صنفًا و28 حركة",
-        "دليل استخدام عربي داخل الملف",
-        "ترخيص استخدام",
-        "تحديثات الإصدار"
-      ],
-      "first_10_minutes": [
-        "تفتح شيت «القوائم» وتعدّل التصنيفات والوحدات والموردين على نشاطك.",
-        "تمسح الصفوف التجريبية من «الأصناف» وتكتب أصنافك ورصيدها الافتتاحي.",
-        "تسجّل أول حركة في «حركة المخزون»، والرصيد وتقرير إعادة الطلب بيتحدثوا لوحدهم."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/inventory-system-1-dashboard.webp",
-        "assets/previews/inventory-system-2-items.webp",
-        "assets/previews/inventory-system-3-reorder.webp",
-        "assets/previews/inventory-system-4-guide.webp"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
-    },
-    "analytics": {
-      "product_slug": "inventory-system",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "2.17.1"
-    },
-    "segment": "business"
+  "commerce": {
+   "price": 699,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash",
+   "list_price": 1000,
+   "savings": 301
   },
-  {
-    "schema_version": 3,
-    "slug": "sales-invoicing-system",
-    "name": "نظام المبيعات والفواتير",
-    "category": "جداول وأنظمة إدارة",
-    "short_description": "ملف إكسل عربي لإصدار الفواتير وتسجيل المبيعات والمدفوع والمتبقي.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/social/product-sales-invoicing-system-v2172.png",
-    "version": "2.17.1",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
+  "trust": {
+   "preview_type": "product_previews",
+   "previews": [
+    "assets/career-kit/career-kit-preview-fresh.svg",
+    "assets/career-kit/career-kit-preview-experienced.svg",
+    "assets/career-kit/career-kit-preview-tracker.svg"
+   ],
+   "license": {
+    "type": "Personal Use",
     "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/sales-invoicing-system/",
-    "featured": false,
-    "last_updated": "2026-12-12",
-    "status": "published",
-    "identity": {
-      "product_type": "excel_workbook",
-      "edition": "Single File Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "المتاجر الصغيرة",
-        "أصحاب الخدمات",
-        "المحاسبون في الأنشطة الصغيرة"
-      ],
-      "problem": "إصدار فاتورة محترمة ومتابعة المتبقي على العملاء بدون برنامج مدفوع.",
-      "alternatives": [],
-      "differentiation": [
-        "فاتورة قابلة للطباعة",
-        "ضريبة وخصم تلقائي",
-        "بدون اشتراك شهري",
-        "ملف واحد"
-      ]
-    },
-    "offer": {
-      "outcome": "فاتورة جاهزة للطباعة لكل عميل، وسجل مبيعات بيحسب المتبقي وحالة كل فاتورة.",
-      "mechanism": "بيانات الشركة والعملاء والأصناف مرة واحدة، وكل فاتورة ببنودها بتتجمع تلقائيًا مع الخصم والضريبة والمتبقي.",
-      "contents": [
-        "ملف الإكسل v2.17.1 (9 أوراق: لوحة المبيعات، الفاتورة، سجل الفواتير، بنود الفواتير، العملاء، الأصناف والأسعار، بيانات الشركة، القوائم، دليل الاستخدام)",
-        "فاتورة جاهزة للطباعة من قائمة منسدلة",
-        "بيانات تجريبية",
-        "دليل استخدام عربي داخل الملف",
-        "ترخيص استخدام"
-      ],
-      "first_10_minutes": [
-        "تكتب بيانات نشاطك في شيت «بيانات الشركة» — دي اللي بتظهر على الفاتورة.",
-        "تمسح البيانات التجريبية من «العملاء» و«الأصناف والأسعار» وتكتب بياناتك.",
-        "تسجّل بنود أول فاتورة في «بنود الفواتير» وتطبعها من شيت «الفاتورة»."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/sales-invoicing-system-1-dashboard.webp",
-        "assets/previews/sales-invoicing-system-2-invoice.webp",
-        "assets/previews/sales-invoicing-system-3-log.webp",
-        "assets/previews/sales-invoicing-system-4-guide.webp"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
-    },
-    "analytics": {
-      "product_slug": "sales-invoicing-system",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "2.17.1"
-    },
-    "segment": "business"
+    "transferable": false
+   },
+   "support_policy": "Self-Service. يشمل Guidebook وإرشادات الاستخدام، ولا يشمل كتابة CV أو LinkedIn نيابة عن العميل أو مراجعة فردية."
   },
-  {
-    "schema_version": 3,
-    "slug": "expenses-profit-system",
-    "name": "نظام المصروفات والأرباح",
-    "category": "جداول وأنظمة إدارة",
-    "short_description": "ملف إكسل عربي لتسجيل الإيرادات والمصروفات ومعرفة الربح الشهري.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/social/product-expenses-profit-system-v2172.png",
-    "version": "2.17.1",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/expenses-profit-system/",
-    "featured": false,
-    "last_updated": "2026-12-12",
-    "status": "published",
-    "identity": {
-      "product_type": "excel_workbook",
-      "edition": "Single File Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "أصحاب الأنشطة الصغيرة",
-        "الفريلانسرز",
-        "المحاسبون"
-      ],
-      "problem": "متابعة الربح الشهري بدقة من غير جداول يدوية.",
-      "alternatives": [],
-      "differentiation": [
-        "ملخص شهري تلقائي",
-        "فئات قابلة للتعديل",
-        "بدون اشتراك شهري"
-      ]
-    },
-    "offer": {
-      "outcome": "تعرف كل شهر كسبت إيه وصرفت إيه، والفرق بينهم بالسالب والموجب.",
-      "mechanism": "كل إيراد ومصروف بسطر، والملخص الشهري بيجمعهم ويحسب صافي الربح والهامش تلقائيًا.",
-      "contents": [
-        "ملف الإكسل v2.17.1 (6 أوراق: لوحة الربح، الإيرادات، المصروفات، الملخص الشهري، الفئات، دليل الاستخدام)",
-        "بيانات تجريبية: 11 إيرادًا و28 مصروفًا",
-        "دليل استخدام عربي داخل الملف",
-        "ترخيص استخدام"
-      ],
-      "first_10_minutes": [
-        "تعدّل فئات الإيرادات والمصروفات في شيت «الفئات».",
-        "تمسح الصفوف التجريبية وتبدأ تسجّل إيراداتك ومصروفاتك بسطر لكل حركة.",
-        "تفتح «الملخص الشهري» و«لوحة الربح» وتشوف صافي الربح والهامش."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/expenses-profit-system-1-dashboard.webp",
-        "assets/previews/expenses-profit-system-2-revenue.webp",
-        "assets/previews/expenses-profit-system-3-monthly.webp",
-        "assets/previews/expenses-profit-system-4-guide.webp"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
-    },
-    "analytics": {
-      "product_slug": "expenses-profit-system",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "2.17.1"
-    },
-    "segment": "business"
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": false,
+   "update_policy": "الإصدار v1.0.0 يُسلَّم كشراء مرة واحدة. أي تحديثات أو إصدارات لاحقة تُعلن شروطها بشكل مستقل."
   },
-  {
-    "schema_version": 3,
-    "slug": "wholesale-accounts-system",
-    "name": "حسابات عملاء الجملة",
-    "category": "جداول وأنظمة إدارة",
-    "short_description": "ملف إكسل عربي لحسابات العملاء الآجلة والدفعات وأعمار الديون وكشف الحساب.",
-    "price": 299,
-    "currency": "EGP",
-    "image": "assets/social/product-wholesale-accounts-system-v2172.png",
-    "version": "2.17.1",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
-    "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/wholesale-accounts-system/",
-    "featured": false,
-    "last_updated": "2026-12-12",
-    "status": "published",
-    "identity": {
-      "product_type": "excel_workbook",
-      "edition": "Single File Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "تجار الجملة",
-        "الموزعون",
-        "أصحاب الحسابات الآجلة"
-      ],
-      "problem": "متابعة المديونيات وأعمارها وحدود الائتمان من غير ما حد ينسى حد.",
-      "alternatives": [],
-      "differentiation": [
-        "أعمار ديون تلقائية",
-        "كشف حساب للعميل",
-        "حد ائتمان لكل عميل"
-      ]
-    },
-    "offer": {
-      "outcome": "تعرف كل عميل عليه كام، ومتأخر قد إيه، وتطلعه كشف حساب في ثانية.",
-      "mechanism": "فواتير الآجل والدفعات بتتسجل مرة واحدة، والرصيد وأعمار الديون وكشف الحساب بيتحسبوا تلقائيًا لكل عميل.",
-      "contents": [
-        "ملف الإكسل v2.17.1 (8 أوراق: لوحة الحسابات، العملاء، فواتير الآجل، الدفعات، أعمار الديون، كشف حساب، القوائم، دليل الاستخدام)",
-        "كشف حساب جاهز للطباعة لكل عميل",
-        "بيانات تجريبية: 8 عملاء و12 فاتورة و10 دفعات",
-        "دليل استخدام عربي داخل الملف",
-        "ترخيص استخدام"
-      ],
-      "first_10_minutes": [
-        "تمسح بيانات العملاء التجريبية وتكتب عملاءك وحد الائتمان لكل واحد.",
-        "تسجّل فواتير الآجل والدفعات اللي استلمتها.",
-        "تفتح «أعمار الديون» لمتابعة المتأخر، و«كشف حساب» لطباعة حساب عميل واحد."
-      ]
-    },
-    "commerce": {
-      "price": 299,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/wholesale-accounts-system-1-dashboard.webp",
-        "assets/previews/wholesale-accounts-system-2-clients.webp",
-        "assets/previews/wholesale-accounts-system-3-aging.webp",
-        "assets/previews/wholesale-accounts-system-4-guide.webp"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
-    },
-    "analytics": {
-      "product_slug": "wholesale-accounts-system",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "2.17.1"
-    },
-    "segment": "business"
+  "analytics": {
+   "product_slug": "career-kit",
+   "trackable": true
   },
-  {
-    "schema_version": 3,
-    "slug": "business-excel-bundle",
-    "name": "باقة الأنظمة الأربعة",
-    "category": "جداول وأنظمة إدارة",
-    "short_description": "أربع أنظمة إكسل: مخزون، مبيعات وفواتير، مصروفات وأرباح، حسابات عملاء الجملة.",
-    "price": 499,
-    "currency": "EGP",
-    "image": "assets/social/product-business-excel-bundle-v2172.png",
-    "version": "2.17.1",
-    "source_type": "Original",
-    "license_type": "Commercial Use",
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "1.0.0"
+  },
+  "segment": "career"
+ },
+ {
+  "schema_version": 3,
+  "slug": "lawyer-professional-toolkit",
+  "name": "باكدج المحامي الاحترافي",
+  "category": "أدوات مهنية قانونية",
+  "segment": "professional",
+  "short_description": "نظام عربي واحد للعملاء والقضايا والجلسات والمهام والمستندات والأتعاب، لحد الأرشفة والإغلاق.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/social/product-lawyer-professional-toolkit-20261212.png",
+  "version": "1.3.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/lawyer-professional-toolkit/",
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "paused",
+  "identity": {
+   "product_type": "professional_legal_management_bundle",
+   "edition": "Lawyer Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "المحامين",
+    "مكاتب المحاماة الصغيرة والمتوسطة",
+    "فرق المتابعة القانونية"
+   ],
+   "problem": "بيانات العميل والقضية والجلسة والمستند والأتعاب متفرقة، فبتضيع وقت في معرفة الملف واقف على إيه ومواعيده وحسابه.",
+   "alternatives": [
+    "ملفات Excel منفصلة",
+    "دفاتر المتابعة الورقية",
+    "تقويم ومجلدات منفصلة"
+   ],
+   "differentiation": [
+    "عربي RTL بالكامل",
+    "القضية محور كل حاجة",
+    "مركز تنبيهات للمواعيد",
+    "الأتعاب والمصروفات من غير ما يتحول لنظام محاسبة",
+    "فحص جودة قبل إغلاق القضية",
+    "بدون API أو سيرفر"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير شغل المكتب اليومي من تسجيل العميل والقضية لحد المتابعة والأرشفة والإغلاق في نظام واحد.",
+   "mechanism": "كود العميل بيتوصل بكود القضية، والجلسات والإجراءات والمستندات والحركات المالية بتتسجل عليها، مع حالات وتنبيهات وفحص جودة قبل الإغلاق.",
+   "contents": [
+    "مركز تحكم رئيسي",
+    "سجل العملاء والموكلين",
+    "إدارة القضايا",
+    "الجلسات والمواعيد",
+    "المهام القانونية",
+    "فهرس المستندات والمذكرات",
+    "سجل الإجراءات",
+    "الأتعاب والمصروفات",
+    "الأرشيف وإغلاق القضية",
+    "مركز التنبيهات",
+    "فحص الجودة",
+    "بيانات تجريبية",
+    "دليل تشغيل عربي",
+    "ترخيص استخدام مهني",
+    "CHANGELOG",
+    "تقرير QA"
+   ],
+   "limitations": [
+    "أداة تنظيم وإدارة عمل قانوني وليست مصدرًا للاستشارة القانونية",
+    "لا تتضمن مكتبة عقود أو قوانين أو أحكام قضائية",
+    "لا تولد مذكرات قانونية تلقائيًا",
+    "لا تستبدل المراجعة المهنية للمحامي"
+   ],
+   "first_10_minutes": [
+    "تسجّل أول عميل وكود قضية، والقضية تبقى هي محور كل حاجة بتتسجل عليها.",
+    "تحط الجلسة الجاية، فتظهر في مركز التنبيهات قبل ميعادها.",
+    "تسجّل الأتعاب والمصروف على القضية وتشوف موقفها المالي من غير ما تفتح أي ملف تاني."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Lawyer Professional Toolkit",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/lawyer-professional-toolkit-1-dashboard.webp",
+    "assets/previews/lawyer-professional-toolkit-2-clients.webp",
+    "assets/previews/lawyer-professional-toolkit-3-actions.webp",
+    "assets/previews/lawyer-professional-toolkit-4-quality.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
     "resell_allowed": false,
-    "editable": true,
-    "brandable": false,
-    "delivery_type": "Manual",
-    "lifetime_updates": true,
-    "demo_url": null,
-    "product_url": "products/business-excel-bundle/",
-    "featured": false,
-    "last_updated": "2026-12-12",
-    "status": "published",
-    "identity": {
-      "product_type": "bundle",
-      "edition": "Single File Edition",
-      "brand": "Digital Execution"
-    },
-    "market": {
-      "audience": [
-        "أصحاب الأنشطة الصغيرة",
-        "المتاجر",
-        "تجار الجملة"
-      ],
-      "problem": "أربع أدوات أساسية لإدارة النشاط بسعر واحد بدل شراء كل واحدة لوحدها.",
-      "alternatives": [],
-      "differentiation": [
-        "أربع ملفات كاملة",
-        "سعر أقل من شراء كل واحد",
-        "تحديثات الإصدار"
-      ]
-    },
-    "offer": {
-      "outcome": "الأنظمة الأربعة مع بعض بسعر أقل من شراء كل واحد لوحده.",
-      "mechanism": "كل نظام ملف إكسل مستقل بدليل عربي، وتقدر تستخدم اللي تحتاجه وتسيبه يشتغل مع التاني بنفس الأرقام.",
-      "contents": [
-        "نظام المخزون والأصناف v2.17.1",
-        "نظام المبيعات والفواتير v2.17.1",
-        "نظام المصروفات والأرباح v2.17.1",
-        "حسابات عملاء الجملة v2.17.1",
-        "دليل استخدام عربي لكل ملف",
-        "ترخيص استخدام"
-      ],
-      "first_10_minutes": [
-        "تبدأ بالملف اللي محتاجه دلوقتي: المخزون، أو المبيعات والفواتير، أو المصروفات، أو حسابات الجملة.",
-        "تمسح البيانات التجريبية في كل ملف وتكتب بيانات نشاطك.",
-        "تسجّل حركاتك، واللوحات والتقارير في الأربع ملفات بتتحدث لوحدها."
-      ]
-    },
-    "commerce": {
-      "price": 499,
-      "currency": "EGP",
-      "billing": "one_time",
-      "bundle": null,
-      "upgrade": null,
-      "payment_method": "Vodafone Cash"
-    },
-    "trust": {
-      "preview_type": "real_product_screenshots",
-      "previews": [
-        "assets/previews/business-excel-bundle-1-inventory.webp",
-        "assets/previews/business-excel-bundle-2-invoices.webp",
-        "assets/previews/business-excel-bundle-3-monthly.webp",
-        "assets/previews/business-excel-bundle-4-aging.webp"
-      ],
-      "license": {
-        "type": "Commercial Use",
-        "resell_allowed": false,
-        "transferable": false
-      },
-      "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
-    },
-    "delivery": {
-      "method": "manual_after_payment_verification",
-      "channel": "WhatsApp",
-      "includes_updates": true,
-      "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
-    },
-    "analytics": {
-      "product_slug": "business-excel-bundle",
-      "trackable": true
-    },
-    "lifecycle": {
-      "stage": "PUBLISHED",
-      "published_version": "2.17.1"
-    },
-    "segment": "business"
-  }
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل تقديم استشارة قانونية أو إعداد مستندات أو مذكرات نيابة عن العميل."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "lawyer-professional-toolkit",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "1.3.0"
+  },
+  "status_reason": "Pending further review"
+ },
+ {
+  "slug": "agricultural-engineer-toolkit",
+  "name": "باكدج المهندس الزراعي الاحترافي",
+  "category": "أدوات مهنية زراعية",
+  "segment": "professional",
+  "price": 299,
+  "currency": "EGP",
+  "version": "2.3.0",
+  "editable": true,
+  "brandable": false,
+  "lifetime_updates": true,
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "paused",
+  "schema_version": 3,
+  "short_description": "نظام عربي واحد للمزارع والحقول والمواسم والعمليات والري والتسميد والمكافحة والمدخلات والمصروفات والحصاد.",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "delivery_type": "Manual",
+  "product_url": "products/agricultural-engineer-toolkit/",
+  "identity": {
+   "product_type": "professional_agricultural_management_bundle",
+   "edition": "Agricultural Engineer Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "المهندسين الزراعيين",
+    "مديري المزارع",
+    "المشروعات الزراعية الصغيرة والمتوسطة"
+   ],
+   "problem": "بيانات الحقل والموسم والعمليات والمصروفات والحصاد متفرقة، وصعب تعرف الموسم واقف على إيه.",
+   "alternatives": [
+    "جداول منفصلة",
+    "دفاتر ورقية",
+    "ملفات متابعة غير مترابطة"
+   ],
+   "differentiation": [
+    "عربي RTL بالكامل",
+    "الموسم هو محور الربط",
+    "مخزون ومصروفات مع بعض",
+    "ضوابط لإغلاق الموسم",
+    "نسخة احتياطية على جهازك",
+    "بدون API أو سيرفر"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير الموسم من الحقل والخطة لحد الحصاد والإغلاق.",
+   "mechanism": "المزرعة بتتوصل بالحقل والموسم، وبعدها العمليات والري والتسميد والمكافحة والمدخلات والمصروفات والحصاد.",
+   "contents": [
+    "لوحة تحكم",
+    "المزارع والحقول",
+    "المواسم والمحاصيل",
+    "العمليات والمهام",
+    "الري",
+    "التسميد",
+    "المكافحة والمتابعة",
+    "العمالة",
+    "المخزون والمدخلات",
+    "المصروفات",
+    "الحصاد والإنتاجية",
+    "إغلاق الموسم",
+    "فحص الجودة",
+    "نسخ احتياطي واستعادة",
+    "دليل تشغيل",
+    "ترخيص",
+    "CHANGELOG",
+    "تقرير QA"
+   ],
+   "limitations": [
+    "أداة تنظيم وإدارة وليست بديلًا عن المهندس الزراعي",
+    "لا تقدم تشخيصًا آليًا للأمراض",
+    "لا تقدم جرعات مبيدات أو أسمدة كتوصية",
+    "لا تعتمد على أسعار سوق أو طقس حي"
+   ],
+   "first_10_minutes": [
+    "تعمل مزرعة وحقل وموسم، والموسم يبقى هو اللي كل العمليات بتتسجل عليه.",
+    "تسجّل الري والتسميد والمكافحة والمدخلات يوم بيوم.",
+    "تشوف مصروف الموسم والحصاد في تقرير واحد قبل ما تقفل الموسم."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Agricultural Engineer Toolkit",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/agricultural-engineer-toolkit-1-dashboard.webp",
+    "assets/previews/agricultural-engineer-toolkit-2-farms.webp",
+    "assets/previews/agricultural-engineer-toolkit-3-seasons.webp",
+    "assets/previews/agricultural-engineer-toolkit-4-inputs.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل تقديم استشارات أو توصيات زراعية مهنية نيابة عن العميل."
+  },
+  "analytics": {
+   "product_slug": "agricultural-engineer-toolkit",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "2.3.0"
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "image": "assets/social/product-agricultural-engineer-toolkit-20261212.png",
+  "status_reason": "Pending further review"
+ },
+ {
+  "schema_version": 3,
+  "slug": "teacher-professional-toolkit",
+  "name": "باكدج المدرس الاحترافي",
+  "category": "أدوات مهنية تعليمية",
+  "segment": "professional",
+  "short_description": "نظام عربي للطلاب والمجموعات والحصص والحضور والواجبات والتقييمات والتحصيل والمتابعة.",
+  "price": 299,
+  "currency": "EGP",
+  "version": "3.3.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/teacher-professional-toolkit/",
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "paused",
+  "identity": {
+   "product_type": "professional_teacher_management_bundle",
+   "edition": "Teacher Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "المعلمين",
+    "المدرسين الخصوصيين",
+    "اللي بيديروا مجموعات تعليمية"
+   ],
+   "problem": "الطلاب والحضور والتقييمات والفلوس والمتابعة كل واحد في ملف لوحده.",
+   "alternatives": [
+    "دفاتر ورقية",
+    "جداول منفصلة",
+    "تطبيقات عامة غير مترابطة"
+   ],
+   "differentiation": [
+    "عربي RTL بالكامل",
+    "الطالب مربوط بالمجموعة والحصة",
+    "حضور وواجبات وتقييم",
+    "مستحقات وتحصيل",
+    "فحص جودة وأرشفة",
+    "بدون API أو سيرفر"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير شغلك التعليمي اليومي من مكان واحد.",
+   "mechanism": "الطالب بيتوصل بالمجموعة، وبعدها الحصص والحضور والواجبات والتقييمات والرسوم والمدفوعات والمتابعة.",
+   "contents": [
+    "لوحة التحكم",
+    "الطلاب",
+    "المجموعات والتسجيل",
+    "الحصص",
+    "الحضور",
+    "الواجبات والتسليم",
+    "التقييمات",
+    "الرسوم والمدفوعات",
+    "المتابعة",
+    "التقارير",
+    "فحص الجودة",
+    "الأرشفة",
+    "نسخ احتياطي واستعادة",
+    "دليل تشغيل",
+    "ترخيص",
+    "CHANGELOG",
+    "تقرير QA"
+   ],
+   "limitations": [
+    "أداة تنظيم وإدارة وليست منصة تعليم إلكتروني",
+    "لا تولد محتوى دراسيًا أو إجابات تلقائيًا",
+    "لا تستبدل التقييم التربوي للمدرس"
+   ],
+   "first_10_minutes": [
+    "تضيف مجموعتك والطلاب اللي فيها.",
+    "تسجّل حضور الحصة والواجب في نفس الشاشة.",
+    "تشوف المستحق على كل طالب والمدفوع والمتبقي في قايمة واحدة."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Teacher Professional Toolkit",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/teacher-professional-toolkit-1-dashboard.webp",
+    "assets/previews/teacher-professional-toolkit-2-groups.webp",
+    "assets/previews/teacher-professional-toolkit-3-attendance.webp",
+    "assets/previews/teacher-professional-toolkit-4-reports.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إعداد المحتوى الدراسي أو التدريس نيابة عن العميل."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "teacher-professional-toolkit",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "3.3.0"
+  },
+  "image": "assets/social/product-teacher-professional-toolkit-20261212.png",
+  "status_reason": "Pending further review"
+ },
+ {
+  "schema_version": 3,
+  "slug": "freelancer-business-os",
+  "name": "باكدج الفريلانسر الاحترافي",
+  "category": "إدارة الأعمال والعمل الحر",
+  "segment": "professional",
+  "short_description": "نظام عربي للعملاء والفرص وعروض الأسعار والمشاريع والمهام والتسليمات والفواتير والمدفوعات والمصروفات والربحية.",
+  "price": 299,
+  "currency": "EGP",
+  "version": "5.3.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/freelancer-business-os/",
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "published",
+  "identity": {
+   "product_type": "freelancer_business_os",
+   "edition": "Freelancer Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "المصممين والمطورين المستقلين",
+    "المسوقين والكتّاب والمونتيرين والمترجمين",
+    "المستشارين المستقلين"
+   ],
+   "problem": "العملاء والعروض والفواتير والتحصيل والمصروفات متوزعين على أدوات وملفات، وبتنسى مين دفع ومين لسه.",
+   "alternatives": [
+    "جداول منفصلة",
+    "ملاحظات ومحادثات",
+    "أدوات باشتراكات شهرية"
+   ],
+   "differentiation": [
+    "من أول عميل محتمل لحد التحصيل",
+    "حاسبة تسعير جاهزة",
+    "ربحية لكل مشروع",
+    "نسخ احتياطي واسترجاع",
+    "بدون API أو سيرفر أو اشتراك"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير شغلك الحر من أول فرصة لحد التحصيل، وتعرف كل مشروع كسبك كام.",
+   "mechanism": "العميل المحتمل بيتحول لعميل، وبعدها بريف وعرض سعر ومشروع ومهام وتسليم وفاتورة ومدفوعات ومصروفات وربحية.",
+   "contents": [
+    "لوحة التحكم",
+    "Leads والعملاء",
+    "Briefs",
+    "عروض الأسعار",
+    "المشاريع والمهام",
+    "التسليمات والتعديلات",
+    "الفواتير والمدفوعات",
+    "المصروفات",
+    "حاسبة التسعير",
+    "تقارير الربحية",
+    "فحص الجودة",
+    "الأرشيف",
+    "Backup / Restore",
+    "دليل التشغيل",
+    "الترخيص",
+    "CHANGELOG",
+    "QA Report"
+   ],
+   "limitations": [
+    "أداة تنظيم وإدارة وليست نظام فوترة ضريبية معتمدًا",
+    "البيانات محفوظة محليًا ويُنصح بعمل Backup دوري",
+    "لا يشمل تنفيذ خدمات الفريلانسر نيابة عن العميل"
+   ],
+   "first_10_minutes": [
+    "تحط أول عميل محتمل وتفضل تتبعه لحد ما يبقى عميل.",
+    "تعمل عرض سعر من حاسبة التسعير وتحوّله مشروع بمهام ومواعيد.",
+    "تصدّر فاتورة وتسجّل الدفعة، وتشوف ربح المشروع بعد المصروف."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Freelancer Business OS",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/freelancer-business-os-1-dashboard.webp",
+    "assets/previews/freelancer-business-os-2-quotes.webp",
+    "assets/previews/freelancer-business-os-3-tasks.webp",
+    "assets/previews/freelancer-business-os-4-invoices.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العملاء أو المشاريع نيابة عن المستخدم."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "freelancer-business-os",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "5.3.0"
+  },
+  "image": "assets/social/product-freelancer-business-os-20260925.png"
+ },
+ {
+  "schema_version": 3,
+  "slug": "social-seller-ecommerce-os",
+  "name": "باكدج إدارة البيع أونلاين الاحترافي",
+  "category": "إدارة البيع أونلاين والتجارة الإلكترونية",
+  "segment": "professional",
+  "short_description": "نظام عربي للاستفسارات والعملاء والمنتجات والمخزون والطلبات والتجهيز والشحن والتحصيل والمرتجعات والمصروفات والربحية.",
+  "price": 299,
+  "currency": "EGP",
+  "version": "4.3.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/social-seller-ecommerce-os/",
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "published",
+  "identity": {
+   "product_type": "social_seller_ecommerce_operations_os",
+   "edition": "Social Seller / E-commerce Operations Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "البائعين على السوشيال ميديا",
+    "أصحاب المتاجر الصغيرة والمتوسطة"
+   ],
+   "problem": "دورة البيع مبعترة بين الشات والملفات، ومش عارف الطلب وصل فين ولا كسبك كام.",
+   "alternatives": [
+    "جداول منفصلة",
+    "أنظمة باشتراكات شهرية"
+   ],
+   "differentiation": [
+    "من الاستفسار لحد الربحية",
+    "مخزون وتكلفة بضاعة",
+    "شحن وتحصيل ومرتجعات",
+    "نسخ احتياطي واسترجاع"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير البيع أونلاين من أول استفسار لحد ما تعرف كسبت كام.",
+   "mechanism": "العميل والمنتج بيتوصلوا بالطلب، وبعدها التجهيز والشحن والتحصيل والمرتجعات والمصروفات.",
+   "contents": [
+    "لوحة التحكم",
+    "الاستفسارات والعملاء",
+    "المنتجات والمخزون",
+    "الطلبات",
+    "التجهيز والشحن والتحصيل",
+    "المرتجعات",
+    "المصروفات",
+    "تقارير الربحية",
+    "فحص الجودة",
+    "الأرشيف",
+    "Backup / Restore"
+   ],
+   "limitations": [
+    "نظام تشغيل محلي لإدارة البيع أونلاين",
+    "ليس نظام فوترة ضريبية معتمدًا",
+    "ليس شركة شحن أو بوابة دفع"
+   ],
+   "first_10_minutes": [
+    "تسجّل منتجاتك والمخزون وتكلفة البضاعة.",
+    "تحوّل الاستفسار لطلب وتتابع التجهيز والشحن.",
+    "تسجّل التحصيل والمرتجع وتعرف ربح الطلب."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Social Seller / E-commerce Operations OS",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/social-seller-ecommerce-os-1-dashboard.webp",
+    "assets/previews/social-seller-ecommerce-os-2-products.webp",
+    "assets/previews/social-seller-ecommerce-os-3-clients.webp",
+    "assets/previews/social-seller-ecommerce-os-4-fulfillment.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة المتجر نيابة عن المستخدم."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "social-seller-ecommerce-os",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "4.3.0"
+  },
+  "image": "assets/social/product-social-seller-ecommerce-os-20260925.png"
+ },
+ {
+  "schema_version": 3,
+  "slug": "clinic-medical-center-os",
+  "name": "باكدج إدارة العيادات والمراكز الاحترافي",
+  "category": "إدارة العيادات والمراكز",
+  "segment": "professional",
+  "short_description": "نظام عربي إداري للمرضى والمواعيد والزيارات والخدمات والتحصيل والمصروفات والمتابعة والتقارير.",
+  "price": 299,
+  "currency": "EGP",
+  "version": "6.3.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/clinic-medical-center-os/",
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "paused",
+  "identity": {
+   "product_type": "clinic_medical_center_operations_os",
+   "edition": "Clinic / Medical Center Operations Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "أصحاب العيادات",
+    "مديري المراكز الطبية الصغيرة",
+    "فرق الاستقبال والإدارة"
+   ],
+   "problem": "بيانات المرضى والمواعيد والزيارات والتحصيل متفرقة بين سجلات وأدوات، والاستقبال بيسأل نفس السؤال كل شوية.",
+   "alternatives": [
+    "جداول منفصلة",
+    "دفاتر ورقية",
+    "أنظمة باشتراكات شهرية"
+   ],
+   "differentiation": [
+    "شغل إداري مترابط",
+    "متابعة المواعيد والحضور",
+    "تحصيل والمستحق على كل مريض",
+    "نسخ احتياطي واسترجاع",
+    "بدون API أو سيرفر أو اشتراك"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير تشغيل العيادة من تسجيل المريض والموعد لحد الزيارة والتحصيل والتقارير.",
+   "mechanism": "المريض بيتوصل بالموعد والزيارة والخدمة والتحصيل، وبعدها المصروفات والمتابعات والتقارير.",
+   "contents": [
+    "لوحة التحكم",
+    "المرضى",
+    "المواعيد",
+    "الزيارات والخدمات",
+    "التحصيل",
+    "المصروفات",
+    "المتابعة الإدارية",
+    "التقارير",
+    "فحص الجودة",
+    "الأرشيف",
+    "Backup / Restore"
+   ],
+   "limitations": [
+    "نظام تشغيل إداري محلي",
+    "لا يخزن تشخيصات أو وصفات أو نتائج فحوصات",
+    "ليس نظام سجلات طبية إلكترونية",
+    "لا يقدم قرارًا طبيًا"
+   ],
+   "first_10_minutes": [
+    "تسجّل المريض والموعد.",
+    "تسجّل الزيارة والخدمة والتحصيل.",
+    "تشوف مواعيد اليوم والمستحق على كل مريض."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Clinic / Medical Center Operations OS",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/clinic-medical-center-os-1-dashboard.webp",
+    "assets/previews/clinic-medical-center-os-2-patients.webp",
+    "assets/previews/clinic-medical-center-os-3-visits.webp",
+    "assets/previews/clinic-medical-center-os-4-reports.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العيادة نيابة عن المستخدم."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "clinic-medical-center-os",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "6.3.0"
+  },
+  "image": "assets/social/product-clinic-medical-center-os-20260926.png",
+  "status_reason": "Pending further review"
+ },
+ {
+  "schema_version": 3,
+  "slug": "graphic-designer-business-os",
+  "name": "باكدج إدارة أعمال مصمم الجرافيك الاحترافي",
+  "category": "إدارة أعمال المصممين",
+  "segment": "professional",
+  "short_description": "نظام عربي للعملاء وطلبات التصميم وعروض الأسعار والمشاريع والمهام والتسليمات والتعديلات والتحصيل والربحية.",
+  "price": 299,
+  "currency": "EGP",
+  "version": "7.3.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/graphic-designer-business-os/",
+  "featured": true,
+  "last_updated": "2026-09-28",
+  "status": "paused",
+  "identity": {
+   "product_type": "graphic_designer_business_os",
+   "edition": "Graphic Designer Business OS",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "مصممي الجرافيك المستقلين",
+    "المطورين والمصممين الفريلانسر"
+   ],
+   "problem": "طلبات التصميم والتعديلات والفلوس مبعترة، وبتضيع وقت في تتبع مين وافق على إيه ودفع إيه.",
+   "alternatives": [
+    "جداول منفصلة",
+    "ملاحظات ومحادثات",
+    "أدوات باشتراكات شهرية"
+   ],
+   "differentiation": [
+    "من الطلب لحد التحصيل",
+    "حاسبة تسعير",
+    "ربحية لكل مشروع",
+    "نسخ احتياطي واسترجاع",
+    "بدون API أو سيرفر أو اشتراك"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير شغل التصميم من الطلب والـBrief لحد التسليم والتعديلات والتحصيل.",
+   "mechanism": "العميل بيتوصل بطلب التصميم وعرض السعر والمشروع والمهام والتسليمات والتعديلات والفواتير والتحصيل.",
+   "contents": [
+    "لوحة التحكم",
+    "العملاء المحتملون",
+    "العملاء",
+    "طلبات التصميم والـBrief",
+    "عروض الأسعار",
+    "المشاريع",
+    "المهام",
+    "التسليمات والتعديلات",
+    "الفواتير",
+    "المدفوعات",
+    "المصروفات",
+    "حاسبة التسعير",
+    "التقارير والربحية",
+    "فحص الجودة",
+    "الأرشيف",
+    "Backup / Restore"
+   ],
+   "limitations": [
+    "نظام إدارة أعمال محلي",
+    "لا ينشئ التصميمات",
+    "لا يستبدل برامج التصميم",
+    "ليس نظام فوترة ضريبية معتمدًا"
+   ],
+   "first_10_minutes": [
+    "تسجّل طلب التصميم والبريف والميعاد النهائي.",
+    "تعمل عرض سعر وتتبعه لحد الموافقة.",
+    "تسجّل التعديلات والملفات المسلّمة والتحصيل."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Graphic Designer Business OS",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/graphic-designer-business-os-1-dashboard.webp",
+    "assets/previews/graphic-designer-business-os-2-clients.webp",
+    "assets/previews/graphic-designer-business-os-3-projects.webp",
+    "assets/previews/graphic-designer-business-os-4-invoices.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العملاء أو المشاريع نيابة عن المستخدم."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "graphic-designer-business-os",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "7.3.0"
+  },
+  "image": "assets/social/product-graphic-designer-business-os-20260926.png",
+  "status_reason": "Pending further review"
+ },
+ {
+  "schema_version": 3,
+  "slug": "professional-services-office-os",
+  "name": "باكدج إدارة مكاتب الخدمات المهنية الاحترافي",
+  "category": "إدارة مكاتب الخدمات المهنية",
+  "segment": "professional",
+  "short_description": "نظام عربي للعملاء وطلبات الخدمة وعروض الأسعار وملفات الخدمة والمهام والمواعيد والمستندات والتسليمات والتحصيل والربحية.",
+  "price": 299,
+  "currency": "EGP",
+  "version": "1.0.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/professional-services-office-os/",
+  "featured": true,
+  "last_updated": "2026-09-26",
+  "status": "published",
+  "identity": {
+   "product_type": "professional_services_office_os",
+   "edition": "Professional Services Office OS",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "مكاتب الخدمات الإدارية",
+    "مكاتب الاستشارات الصغيرة",
+    "مكاتب الخدمات المستندية والمتابعة"
+   ],
+   "problem": "طلبات الخدمة والملفات والمواعيد والمستندات والتحصيل متفرقة، ومش واضح كل ملف واقف فين.",
+   "alternatives": [
+    "جداول منفصلة",
+    "ملاحظات ومحادثات",
+    "أدوات باشتراكات شهرية"
+   ],
+   "differentiation": [
+    "من طلب الخدمة لحد الإغلاق",
+    "ملف خدمة ومواعيد ومتابعات",
+    "مستندات وتسليمات",
+    "ربحية لكل ملف",
+    "نسخ احتياطي واسترجاع",
+    "بدون API أو سيرفر أو اشتراك"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير المكتب من طلب الخدمة لحد المستندات والتسليم والتحصيل.",
+   "mechanism": "العميل بيتوصل بطلب الخدمة وعرض السعر وملف الخدمة والمهام والمواعيد والمتابعات والمستندات والفواتير والتحصيل.",
+   "contents": [
+    "لوحة التحكم",
+    "العملاء المحتملون",
+    "العملاء",
+    "طلبات الخدمة",
+    "عروض الأسعار",
+    "ملفات الخدمة",
+    "المهام",
+    "المواعيد والمتابعات",
+    "المستندات",
+    "التسليمات",
+    "الفواتير والتحصيل",
+    "المصروفات",
+    "التقارير والربحية",
+    "فحص الجودة",
+    "الأرشيف",
+    "Backup / Restore"
+   ],
+   "limitations": [
+    "نظام إداري وتشغيلي محلي",
+    "لا يقدم استشارات قانونية أو ضريبية أو طبية",
+    "لا يستبدل الأنظمة الحكومية أو المحاسبية المعتمدة"
+   ],
+   "first_10_minutes": [
+    "تفتح ملف خدمة للعميل وتحط المواعيد والمستندات.",
+    "تتابع المهام والتسليمات على الملف.",
+    "تسجّل الفاتورة والتحصيل وتعرف ربحية الملف."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Professional Services Office OS",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/professional-services-office-os-1-dashboard.webp",
+    "assets/previews/professional-services-office-os-2-documents.webp",
+    "assets/previews/professional-services-office-os-3-deliveries.webp",
+    "assets/previews/professional-services-office-os-4-finance.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة المكتب أو تقديم الخدمات المهنية نيابة عن المستخدم."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين.",
+   "files": [
+    "assets/social/product-professional-services-office-os-20260926.png"
+   ],
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة المكتب أو تقديم الخدمات المهنية نيابة عن المستخدم."
+  },
+  "analytics": {
+   "product_slug": "professional-services-office-os",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "1.0.0"
+  },
+  "image": "assets/social/product-professional-services-office-os-20260926.png"
+ },
+ {
+  "schema_version": 3,
+  "slug": "utility-billing-system",
+  "name": "نظام تحصيل المياه والكهرباء",
+  "category": "جداول وأنظمة إدارة",
+  "short_description": "ملف إكسل عربي لإدارة المشتركين وقراءات العدادات والفواتير والتحصيل وتقرير شهري.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/social/product-utility-billing-20261212.png",
+  "version": "1.0.0",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/utility-billing-system/",
+  "featured": false,
+  "last_updated": "2026-12-12",
+  "status": "published",
+  "identity": {
+   "product_type": "excel_workbook",
+   "edition": "Single File Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "ملاك العقارات",
+    "مديرو الوحدات والعمارات",
+    "المحصّلون في الشركات الصغيرة"
+   ],
+   "problem": "تجميع قراءات العدادات وحساب فواتير المياه والكهرباء ومتابعة المتأخرات في ملف واحد بدل شيتات متفرقة.",
+   "alternatives": [],
+   "differentiation": [
+    "ملف إكسل واحد",
+    "معادلات مفتوحة تقدر تعدّلها",
+    "بدون اشتراك شهري",
+    "يشتغل على Excel وGoogle Sheets"
+   ]
+  },
+  "offer": {
+   "outcome": "فاتورة كل مشترك كل شهر ومتبقي كل واحد واقفين لوحدهم، وتقرير تحصيل شهري جاهز.",
+   "mechanism": "قراءة العدادات مرة كل شهر، والملف بيحسب الاستهلاك والقيمة والفاتورة والمتبقي وتقرير التحصيل.",
+   "contents": [
+    "ملف الإكسل v1.0.0 (6 أوراق: الإعدادات، المشتركون، القراءات، الفواتير، التحصيل، تقرير التحصيل)",
+    "بيانات تجريبية لـ8 مشتركين و3 شهور",
+    "دليل استخدام عربي",
+    "ترخيص استخدام",
+    "تحديثات الإصدار"
+   ],
+   "first_10_minutes": [
+    "تفتح شيت «الإعدادات» وتحط سعر الوحدة ورسوم الخدمة، وبعدها «المشتركون» وتكتب المشتركين وعداداتهم.",
+    "تسجّل قراءة الشهر لكل مشترك، والفاتورة بتتحسب لوحدها في شيت «الفواتير».",
+    "تسجّل اللي اتحصّل، وتشوف المتأخرات وتقرير التحصيل الشهري."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/utility-billing-system-1-invoices.webp",
+    "assets/previews/utility-billing-system-2-subscribers.webp",
+    "assets/previews/utility-billing-system-3-collection.webp",
+    "assets/previews/utility-billing-system-4-guide.webp"
+   ],
+   "license": {
+    "type": "Commercial Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+  },
+  "analytics": {
+   "product_slug": "utility-billing-system",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "1.0.0"
+  },
+  "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "inventory-system",
+  "name": "نظام المخزون والأصناف",
+  "category": "جداول وأنظمة إدارة",
+  "short_description": "ملف إكسل عربي لمتابعة الأصناف والحركة والنواقص وقائمة إعادة الطلب.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/social/product-inventory-system-v2172.png",
+  "version": "2.17.1",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/inventory-system/",
+  "featured": false,
+  "last_updated": "2026-12-12",
+  "status": "published",
+  "identity": {
+   "product_type": "excel_workbook",
+   "edition": "Single File Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "أصحاب المخازن والمتاجر",
+    "مديرو المشتريات",
+    "الأنشطة اللي بتتابع أصناف كتير"
+   ],
+   "problem": "معرفة الناقص وتكلفة إعادة الطلب بسرعة من غير شيتات متفرقة.",
+   "alternatives": [],
+   "differentiation": [
+    "ملف إكسل واحد",
+    "معادلات مفتوحة",
+    "بدون اشتراك شهري",
+    "يشتغل على Excel وGoogle Sheets"
+   ]
+  },
+  "offer": {
+   "outcome": "رصيد كل صنف وقيمته وقائمة الشراء المقترحة في مكان واحد.",
+   "mechanism": "تسجيل كل حركة وارد وصادر وتسوية، والرصيد وقيمة المخزون بيتحسبوا لوحدهم، وتقرير إعادة الطلب بيقول تطلب إيه ومن مين.",
+   "contents": [
+    "ملف الإكسل v2.17.1 (6 أوراق: لوحة التحكم، الأصناف، حركة المخزون، تقرير إعادة الطلب، القوائم، دليل الاستخدام)",
+    "بيانات تجريبية: 18 صنفًا و28 حركة",
+    "دليل استخدام عربي داخل الملف",
+    "ترخيص استخدام",
+    "تحديثات الإصدار"
+   ],
+   "first_10_minutes": [
+    "تفتح شيت «القوائم» وتعدّل التصنيفات والوحدات والموردين على نشاطك.",
+    "تمسح الصفوف التجريبية من «الأصناف» وتكتب أصنافك ورصيدها الافتتاحي.",
+    "تسجّل أول حركة في «حركة المخزون»، والرصيد وتقرير إعادة الطلب بيتحدثوا لوحدهم."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/inventory-system-1-dashboard.webp",
+    "assets/previews/inventory-system-2-items.webp",
+    "assets/previews/inventory-system-3-reorder.webp",
+    "assets/previews/inventory-system-4-guide.webp"
+   ],
+   "license": {
+    "type": "Commercial Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+  },
+  "analytics": {
+   "product_slug": "inventory-system",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "2.17.1"
+  },
+  "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "sales-invoicing-system",
+  "name": "نظام المبيعات والفواتير",
+  "category": "جداول وأنظمة إدارة",
+  "short_description": "ملف إكسل عربي لإصدار الفواتير وتسجيل المبيعات والمدفوع والمتبقي.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/social/product-sales-invoicing-system-v2172.png",
+  "version": "2.17.1",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/sales-invoicing-system/",
+  "featured": false,
+  "last_updated": "2026-12-12",
+  "status": "published",
+  "identity": {
+   "product_type": "excel_workbook",
+   "edition": "Single File Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "المتاجر الصغيرة",
+    "أصحاب الخدمات",
+    "المحاسبون في الأنشطة الصغيرة"
+   ],
+   "problem": "إصدار فاتورة محترمة ومتابعة المتبقي على العملاء بدون برنامج مدفوع.",
+   "alternatives": [],
+   "differentiation": [
+    "فاتورة قابلة للطباعة",
+    "ضريبة وخصم تلقائي",
+    "بدون اشتراك شهري",
+    "ملف واحد"
+   ]
+  },
+  "offer": {
+   "outcome": "فاتورة جاهزة للطباعة لكل عميل، وسجل مبيعات بيحسب المتبقي وحالة كل فاتورة.",
+   "mechanism": "بيانات الشركة والعملاء والأصناف مرة واحدة، وكل فاتورة ببنودها بتتجمع تلقائيًا مع الخصم والضريبة والمتبقي.",
+   "contents": [
+    "ملف الإكسل v2.17.1 (9 أوراق: لوحة المبيعات، الفاتورة، سجل الفواتير، بنود الفواتير، العملاء، الأصناف والأسعار، بيانات الشركة، القوائم، دليل الاستخدام)",
+    "فاتورة جاهزة للطباعة من قائمة منسدلة",
+    "بيانات تجريبية",
+    "دليل استخدام عربي داخل الملف",
+    "ترخيص استخدام"
+   ],
+   "first_10_minutes": [
+    "تكتب بيانات نشاطك في شيت «بيانات الشركة» — دي اللي بتظهر على الفاتورة.",
+    "تمسح البيانات التجريبية من «العملاء» و«الأصناف والأسعار» وتكتب بياناتك.",
+    "تسجّل بنود أول فاتورة في «بنود الفواتير» وتطبعها من شيت «الفاتورة»."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/sales-invoicing-system-1-dashboard.webp",
+    "assets/previews/sales-invoicing-system-2-invoice.webp",
+    "assets/previews/sales-invoicing-system-3-log.webp",
+    "assets/previews/sales-invoicing-system-4-guide.webp"
+   ],
+   "license": {
+    "type": "Commercial Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+  },
+  "analytics": {
+   "product_slug": "sales-invoicing-system",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "2.17.1"
+  },
+  "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "expenses-profit-system",
+  "name": "نظام المصروفات والأرباح",
+  "category": "جداول وأنظمة إدارة",
+  "short_description": "ملف إكسل عربي لتسجيل الإيرادات والمصروفات ومعرفة الربح الشهري.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/social/product-expenses-profit-system-v2172.png",
+  "version": "2.17.1",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/expenses-profit-system/",
+  "featured": false,
+  "last_updated": "2026-12-12",
+  "status": "published",
+  "identity": {
+   "product_type": "excel_workbook",
+   "edition": "Single File Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "أصحاب الأنشطة الصغيرة",
+    "الفريلانسرز",
+    "المحاسبون"
+   ],
+   "problem": "متابعة الربح الشهري بدقة من غير جداول يدوية.",
+   "alternatives": [],
+   "differentiation": [
+    "ملخص شهري تلقائي",
+    "فئات قابلة للتعديل",
+    "بدون اشتراك شهري"
+   ]
+  },
+  "offer": {
+   "outcome": "تعرف كل شهر كسبت إيه وصرفت إيه، والفرق بينهم بالسالب والموجب.",
+   "mechanism": "كل إيراد ومصروف بسطر، والملخص الشهري بيجمعهم ويحسب صافي الربح والهامش تلقائيًا.",
+   "contents": [
+    "ملف الإكسل v2.17.1 (6 أوراق: لوحة الربح، الإيرادات، المصروفات، الملخص الشهري، الفئات، دليل الاستخدام)",
+    "بيانات تجريبية: 11 إيرادًا و28 مصروفًا",
+    "دليل استخدام عربي داخل الملف",
+    "ترخيص استخدام"
+   ],
+   "first_10_minutes": [
+    "تعدّل فئات الإيرادات والمصروفات في شيت «الفئات».",
+    "تمسح الصفوف التجريبية وتبدأ تسجّل إيراداتك ومصروفاتك بسطر لكل حركة.",
+    "تفتح «الملخص الشهري» و«لوحة الربح» وتشوف صافي الربح والهامش."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/expenses-profit-system-1-dashboard.webp",
+    "assets/previews/expenses-profit-system-2-revenue.webp",
+    "assets/previews/expenses-profit-system-3-monthly.webp",
+    "assets/previews/expenses-profit-system-4-guide.webp"
+   ],
+   "license": {
+    "type": "Commercial Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+  },
+  "analytics": {
+   "product_slug": "expenses-profit-system",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "2.17.1"
+  },
+  "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "wholesale-accounts-system",
+  "name": "حسابات عملاء الجملة",
+  "category": "جداول وأنظمة إدارة",
+  "short_description": "ملف إكسل عربي لحسابات العملاء الآجلة والدفعات وأعمار الديون وكشف الحساب.",
+  "price": 299,
+  "currency": "EGP",
+  "image": "assets/social/product-wholesale-accounts-system-v2172.png",
+  "version": "2.17.1",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/wholesale-accounts-system/",
+  "featured": false,
+  "last_updated": "2026-12-12",
+  "status": "published",
+  "identity": {
+   "product_type": "excel_workbook",
+   "edition": "Single File Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "تجار الجملة",
+    "الموزعون",
+    "أصحاب الحسابات الآجلة"
+   ],
+   "problem": "متابعة المديونيات وأعمارها وحدود الائتمان من غير ما حد ينسى حد.",
+   "alternatives": [],
+   "differentiation": [
+    "أعمار ديون تلقائية",
+    "كشف حساب للعميل",
+    "حد ائتمان لكل عميل"
+   ]
+  },
+  "offer": {
+   "outcome": "تعرف كل عميل عليه كام، ومتأخر قد إيه، وتطلعه كشف حساب في ثانية.",
+   "mechanism": "فواتير الآجل والدفعات بتتسجل مرة واحدة، والرصيد وأعمار الديون وكشف الحساب بيتحسبوا تلقائيًا لكل عميل.",
+   "contents": [
+    "ملف الإكسل v2.17.1 (8 أوراق: لوحة الحسابات، العملاء، فواتير الآجل، الدفعات، أعمار الديون، كشف حساب، القوائم، دليل الاستخدام)",
+    "كشف حساب جاهز للطباعة لكل عميل",
+    "بيانات تجريبية: 8 عملاء و12 فاتورة و10 دفعات",
+    "دليل استخدام عربي داخل الملف",
+    "ترخيص استخدام"
+   ],
+   "first_10_minutes": [
+    "تمسح بيانات العملاء التجريبية وتكتب عملاءك وحد الائتمان لكل واحد.",
+    "تسجّل فواتير الآجل والدفعات اللي استلمتها.",
+    "تفتح «أعمار الديون» لمتابعة المتأخر، و«كشف حساب» لطباعة حساب عميل واحد."
+   ]
+  },
+  "commerce": {
+   "price": 299,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/wholesale-accounts-system-1-dashboard.webp",
+    "assets/previews/wholesale-accounts-system-2-clients.webp",
+    "assets/previews/wholesale-accounts-system-3-aging.webp",
+    "assets/previews/wholesale-accounts-system-4-guide.webp"
+   ],
+   "license": {
+    "type": "Commercial Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+  },
+  "analytics": {
+   "product_slug": "wholesale-accounts-system",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "2.17.1"
+  },
+  "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "business-excel-bundle",
+  "name": "باقة الأنظمة الأربعة",
+  "category": "جداول وأنظمة إدارة",
+  "short_description": "أربع أنظمة إكسل: مخزون، مبيعات وفواتير، مصروفات وأرباح، حسابات عملاء الجملة.",
+  "price": 499,
+  "currency": "EGP",
+  "image": "assets/social/product-business-excel-bundle-v2172.png",
+  "version": "2.17.1",
+  "source_type": "Original",
+  "license_type": "Commercial Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "demo_url": null,
+  "product_url": "products/business-excel-bundle/",
+  "featured": false,
+  "last_updated": "2026-12-12",
+  "status": "published",
+  "identity": {
+   "product_type": "bundle",
+   "edition": "Single File Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "أصحاب الأنشطة الصغيرة",
+    "المتاجر",
+    "تجار الجملة"
+   ],
+   "problem": "أربع أدوات أساسية لإدارة النشاط بسعر واحد بدل شراء كل واحدة لوحدها.",
+   "alternatives": [],
+   "differentiation": [
+    "أربع ملفات كاملة",
+    "سعر أقل من شراء كل واحد",
+    "تحديثات الإصدار"
+   ]
+  },
+  "offer": {
+   "outcome": "الأنظمة الأربعة مع بعض بسعر أقل من شراء كل واحد لوحده.",
+   "mechanism": "كل نظام ملف إكسل مستقل بدليل عربي، وتقدر تستخدم اللي تحتاجه وتسيبه يشتغل مع التاني بنفس الأرقام.",
+   "contents": [
+    "نظام المخزون والأصناف v2.17.1",
+    "نظام المبيعات والفواتير v2.17.1",
+    "نظام المصروفات والأرباح v2.17.1",
+    "حسابات عملاء الجملة v2.17.1",
+    "دليل استخدام عربي لكل ملف",
+    "ترخيص استخدام"
+   ],
+   "first_10_minutes": [
+    "تبدأ بالملف اللي محتاجه دلوقتي: المخزون، أو المبيعات والفواتير، أو المصروفات، أو حسابات الجملة.",
+    "تمسح البيانات التجريبية في كل ملف وتكتب بيانات نشاطك.",
+    "تسجّل حركاتك، واللوحات والتقارير في الأربع ملفات بتتحدث لوحدها."
+   ]
+  },
+  "commerce": {
+   "price": 499,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": null,
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/business-excel-bundle-1-inventory.webp",
+    "assets/previews/business-excel-bundle-2-invoices.webp",
+    "assets/previews/business-excel-bundle-3-monthly.webp",
+    "assets/previews/business-excel-bundle-4-aging.webp"
+   ],
+   "license": {
+    "type": "Commercial Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "تسليم الملف ودليل الاستخدام على واتساب بعد تأكيد الدفع."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات الإصدار الرسمية متاحة لعملاء المنتج."
+  },
+  "analytics": {
+   "product_slug": "business-excel-bundle",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "2.17.1"
+  },
+  "segment": "business"
+ }
 ]

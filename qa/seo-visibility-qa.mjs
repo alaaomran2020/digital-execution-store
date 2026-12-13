@@ -39,12 +39,20 @@ requireCheck(/Allow:\s*\/products\//i.test(robots), "robots.txt: paused products
 // The storefront flag decides the policy, and this file follows it: paused means
 // product routes stay out of the index; open means they are meant to be indexed.
 const paused = JSON.parse(read("data/storefront-mode.json")).productsVisible === false;
+// Which product pages must be open is derived from the registry, not from a
+// fixed slug list: a product that is paused is expected to be noindex and out
+// of the sitemap, so pinning names here would fail every time the owner stops
+// selling something.
+const publishedSlugs = JSON.parse(read("data/products.json"))
+  .filter((product) => product.status === "published" && product.product_url === `products/${product.slug}/`)
+  .slice(0, 3)
+  .map((product) => product.slug);
 requireCheck(exists("404.html") && isNoindex(read("404.html")), "404.html: intentional noindex removed");
 if (paused) {
   requireCheck(isNoindex(read("products/index.html")), "products/index.html: paused catalog must stay noindex");
 } else {
   requireCheck(!isNoindex(read("products/index.html")), "products/index.html: open catalog must be indexable");
-  for (const slug of ["restock-desk", "lawyer-professional-toolkit", "professional-services-office-os"]) {
+  for (const slug of publishedSlugs) {
     const file = `products/${slug}/index.html`;
     requireCheck(exists(file) && !isNoindex(read(file)), file + ": open product page must be indexable");
   }
@@ -57,7 +65,7 @@ requireCheck(new Set(locs).size === locs.length, "sitemap.xml: duplicate URLs");
 requireCheck(locs.includes(ORIGIN + "/guides/"), "Indexable /guides/ hub missing from sitemap");
 if (!paused) {
   requireCheck(locs.includes(ORIGIN + "/products/"), "Open catalog missing from sitemap");
-  for (const slug of ["restock-desk", "lawyer-professional-toolkit", "professional-services-office-os"]) {
+  for (const slug of publishedSlugs) {
     requireCheck(locs.includes(`${ORIGIN}/products/${slug}/`), `Open product missing from sitemap: ${slug}`);
   }
 }
