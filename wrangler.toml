@@ -1,0 +1,27 @@
+# Cloudflare Pages project for digital-execution.cc
+#
+# The site is static files at the repo root plus the Functions in functions/.
+# Nothing here runs until the project exists and is connected to the repo.
+#
+#   npx wrangler pages project create digital-execution-store --production-branch=main
+#   npx wrangler kv namespace create ORDERS          # paste the id below
+#   npx wrangler r2 bucket create digital-execution-files
+#   npx wrangler pages secret put SELLER_PASSPHRASE --project-name digital-execution-store
+#   npx wrangler pages secret put DOWNLOAD_SECRET   --project-name digital-execution-store
+
+name = "digital-execution-store"
+compatibility_date = "2026-12-14"
+pages_build_output_dir = "."
+
+# Orders, buyer sessions, accounts, download counters and rate-limit buckets.
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# The paid files: products/<slug>/package.zip and <reference>/package.zip
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "digital-execution-files"
+
+# ASSETS is provided by Pages itself; functions/api/_lib.js reads
+# /data/products.json through it, so prices always come from the registry.
