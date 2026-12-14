@@ -19,8 +19,8 @@
   },
   "after": {
     "statColumns": 2,
-    "firstCardHeight": 82,
-    "screensToFirstOrder": 0.6,
+    "firstCardHeight": 68,
+    "screensToFirstOrder": 0.5,
     "overflow": 0,
     "ledeHeight": 35,
     "sticky": 2,
@@ -30,11 +30,11 @@
   "logs": [
     {
       "log": "test-evidence/phase3-admin-mobile-20261215/measure-after.log",
-      "sha256": "ff2605223dfb70a357543b0ed9cea67f83542799d5a89dd70286395e2a2d2b85"
+      "sha256": "87d38f5eb75ecfb538f867c7286eaa97684720b8c4ef10c14fe20137a1b0047a"
     },
     {
       "log": "test-evidence/phase3-admin-mobile-20261215/admin-mobile-qa.log",
-      "sha256": "4ccbcdf704e7f4a72b71416260eeeb08b5cb8aec7a7f4609b5d17e0369c2dada"
+      "sha256": "75bc0171e199db60ad451bacc2b37220b5a5cc36e73b2ac8df346b47de22ef9c"
     }
   ],
   "files": [
@@ -43,8 +43,13 @@
   "screenshots": [
     "adm-mobile-390-first.png",
     "adm-mobile-390-full.png",
-    "adm-mobile-360-first.png",
-    "adm-mobile-414-first.png",
-    "adm-mobile-desktop.png"
+    "adm-390-ordercard.png",
+    "adm-mobile-desktop.png",
+    "adm-desktop-check.png"
+  ],
+  "fixes": [
+    "desktop: the stat grid now fits six cards in one row (minmax(118px)), so the summary card has no wrapped row and no empty space",
+    "mobile: stat card padding 6px and the number at 20px, card height 101 -> 68",
+    "mobile: the order card buttons were never clipped; the first-screen screenshot ended at the viewport edge. adm-mobile-390-full.png shows all five buttons and the file note inside the card"
   ]
 }

@@ -12,8 +12,8 @@ of the intro paragraph, and how many elements are sticky.
 | measured | before | after |
 | --- | --- | --- |
 | stat cards in a row | 2 at 390, **1 at 389** | **2 at 360, 390 and 414** |
-| first stat card height | 101 px | **82 px** |
-| screens before the first order | **4.9** | **0.6** |
+| first stat card height | 101 px | **68 px** |
+| screens before the first order | **4.9** | **0.5** |
 | sideways overflow | 0 at 390, **29 px at 389** | **0 at all three widths** |
 | intro paragraph height | 80 px | **35 px** (clamped to two lines) |
 | sticky elements | 0 | **2** (compact header, customer search) |
@@ -39,3 +39,16 @@ Screenshots: `adm-mobile-390-first.png` (first screen, 390), `adm-mobile-390-ful
 Desktop was re-checked after the change: `admin-ui-qa` (15), `admin-manage-qa` (39) and
 `admin-summary-qa` (17) all pass, and the desktop screenshot shows the same five-card
 row with the sixth wrapping, as before.
+
+## The two follow-ups
+
+**The empty space on the desktop.** The stat grid asked for 150px minimum columns, so a
+sixth card wrapped to a second row and left a hole under it once the per-product
+breakdown moved out of that card. The minimum is now 118px: six cards fit one row on a
+desktop (1356px wide in the check), the card takes its natural height, and nothing is
+left over. `adm-desktop-check.png` is the desktop after that.
+
+**The "cut" button on a phone.** It was not cut. The first-screen screenshot ends at the
+viewport edge, and the order card is taller than one screen, so «إلغاء الرابط» looked
+sliced. `adm-mobile-390-full.png` is the whole page: all five buttons and the file note
+sit inside the card, and `adm-390-ordercard.png` is that card cropped.

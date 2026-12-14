@@ -1,23 +1,23 @@
 ok     1 the panel was measured at 360, 390 and 414
 ok     2 360px: the stat cards sit two to a row
-ok     3 360px: the first stat card is 82px tall, inside the 90px limit (it was 101)
-ok     4 360px: the first order is 0.6 screens down, inside the first screen (it was 4.9)
+ok     3 360px: the first stat card is 68px tall, inside the 90px limit (it was 101)
+ok     4 360px: the first order is 0.5 screens down, inside the first screen (it was 4.9)
 ok     5 360px: nothing scrolls sideways
 ok     6 360px: the smallest control is 45px, at least 44 (a thumb)
 ok     7 360px: no control is under 44px
 ok     8 360px: the header and the customer search stay put while the panel scrolls (2 sticky)
 ok     9 360px: the intro paragraph takes 35px, down from 80
 ok    10 390px: the stat cards sit two to a row
-ok    11 390px: the first stat card is 82px tall, inside the 90px limit (it was 101)
-ok    12 390px: the first order is 0.6 screens down, inside the first screen (it was 4.9)
+ok    11 390px: the first stat card is 68px tall, inside the 90px limit (it was 101)
+ok    12 390px: the first order is 0.5 screens down, inside the first screen (it was 4.9)
 ok    13 390px: nothing scrolls sideways
 ok    14 390px: the smallest control is 45px, at least 44 (a thumb)
 ok    15 390px: no control is under 44px
 ok    16 390px: the header and the customer search stay put while the panel scrolls (2 sticky)
 ok    17 390px: the intro paragraph takes 35px, down from 80
 ok    18 414px: the stat cards sit two to a row
-ok    19 414px: the first stat card is 82px tall, inside the 90px limit (it was 101)
-ok    20 414px: the first order is 0.6 screens down, inside the first screen (it was 4.9)
+ok    19 414px: the first stat card is 68px tall, inside the 90px limit (it was 101)
+ok    20 414px: the first order is 0.5 screens down, inside the first screen (it was 4.9)
 ok    21 414px: nothing scrolls sideways
 ok    22 414px: the smallest control is 45px, at least 44 (a thumb)
 ok    23 414px: no control is under 44px
