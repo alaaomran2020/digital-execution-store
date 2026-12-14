@@ -1,0 +1,23 @@
+ok     1 the account page offers a login form
+ok     2 and a sign-up form
+ok     3 after sign-up the page shows my orders
+ok     4 the signed-in email is shown
+ok     5 a fresh account says it has no orders yet
+ok     6 a short password is refused with the reason
+ok     7 an order is created for the signed-in buyer
+ok     8 the order shows up in طلباتي
+ok     9 and it is honestly shown as unpaid
+ok    10 an unpaid order offers no download
+ok    11 after confirmation the account offers the download
+ok    12 the account download works
+ok    13 and it is the right file
+ok    14 logout returns to the signed-out view
+ok    15 the session does not come back after a reload
+ok    16 the reset link opens the reset form
+ok    17 the new password is accepted
+ok    18 the new password signs in
+ok    19 and the old order is still there
+ok    20 /account/ has no horizontal overflow at 390px (0px)
+ok    21 /reset/?t=D-4TFJJmqcOv4zSpe8yd5uk3Gln1djDO has no horizontal overflow at 390px (0px)
+ok    22 no console errors: 
+PASS 22 account browser checks: sign-up, weak password refused, order in طلباتي before and after payment, account download, logout, one-time reset link, sign in with the new password, 390px layout, no console errors

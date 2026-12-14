@@ -1,0 +1,59 @@
+ok     1 1 GET /api/orders is answered by the function (not 404, not 500)
+ok     2 2 POST /api/orders answers 201 with reference and buyerToken
+ok     3 the order carries a reference and a buyer token
+ok     4 3 a tampered price in the body is ignored
+ok     5 the total is the registry price, not the one in the body
+ok     6 4 admin without a passphrase is 401, and ten wrong ones are 429
+ok     7 the gate refuses an anonymous caller and throttles guessing
+ok     8 5 register answers 201 with a de_session cookie, and /api/auth/me answers 200 with it
+ok     9 sign-up returns a session that reads back
+ok    10 6 an upload is ready in the library with the right size
+ok    11 the library shows the uploaded package
+ok    12 7 a full order downloads the exact bytes that were uploaded
+ok    13 the download is byte-for-byte the package
+ok    14 8 a package over the storage limit is a 413 with an Arabic message, not a 500
+ok    15 the KV store refuses a package over its limit with a 413
+ok    16 9 two downloads in the same second are both 200
+ok    17 neither download is blocked by the counter
+ok    18 10 expired 410, revoked 410, another order 403
+ok    19 the three bad-link answers are the documented ones
+ok    20 11 with no FILES binding the whole path still works
+ok    21 the KV-only deployment delivers the same bytes
+ok    22 12 every /api route answers with no-store and the four security headers
+ok    23 no API answer goes out without the headers
+ok    24 13 /admin/, /account/ and /delivery/ are noindex
+ok    25 the private pages stay out of the index
+ok    26 15 opening a product page calls no function at all
+ok    27 a static page load stays on the static host
+ok    28 16 download-counter 12, admin-gate 24, api-headers 28
+ok    29 17 commerce-api 74, accounts-api 50, admin-summary 17, commerce-e2e 72
+ok    30 18 static-mode 14, commerce-entry 89
+ok    31 every suite the checklist names ran and matched its count
+ok    32 19 sign-in CPU is recorded, and the plan follows from it
+ok    33 the measurement that decides the plan is reproducible
+item  status        what it asked
+  1   PASS          GET /api/orders is answered by the function (not 404, not 500)
+  2   PASS          POST /api/orders answers 201 with reference and buyerToken
+  3   PASS          a tampered price in the body is ignored
+  4   PASS          admin without a passphrase is 401, and ten wrong ones are 429
+  5   PASS          register answers 201 with a de_session cookie, and /api/auth/me answers 200 with it
+  6   PASS          an upload is ready in the library with the right size
+  7   PASS          a full order downloads the exact bytes that were uploaded
+  8   PASS          a package over the storage limit is a 413 with an Arabic message, not a 500
+  9   PASS          two downloads in the same second are both 200
+ 10   PASS          expired 410, revoked 410, another order 403
+ 11   PASS          with no FILES binding the whole path still works
+ 12   PASS          every /api route answers with no-store and the four security headers
+ 13   PASS          /admin/, /account/ and /delivery/ are noindex
+ 14   NEEDS PREVIEW the preview URL is behind Access or closed
+ 15   PASS          opening a product page calls no function at all
+ 16   PASS          download-counter 12, admin-gate 24, api-headers 28
+ 17   PASS          commerce-api 74, accounts-api 50, admin-summary 17, commerce-e2e 72
+ 18   PASS          static-mode 14, commerce-entry 89
+ 19   PASS          sign-in CPU is recorded, and the plan follows from it
+ 20   NEEDS PREVIEW the first cold read of a package is acceptable
+
+  14 NEEDS PREVIEW: Cloudflare Access is configured in the dashboard, not in the repo. Nothing local can prove it.
+  20 NEEDS PREVIEW: Cold KV and R2 latency is a property of the deployment. Locally everything is in memory.
+20 acceptance items: 18 proved locally, 0 failing, 2 that only a deploy can answer (14, 20)
+PASS 33 launch checks: 18 of the 20 acceptance items proved on the handler files a deploy runs, 2 marked as needing a real deployment

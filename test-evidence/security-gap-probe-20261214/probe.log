@@ -1,0 +1,47 @@
+== 1. security headers per /api route ==
+   404  GET /api/orders                    cache-control
+   400  POST /api/orders                   cache-control
+   200  GET /api/admin/orders              cache-control
+   404  POST /api/admin/confirm            cache-control
+   404  POST /api/admin/delivery           cache-control
+   400  DELETE /api/admin/delivery         cache-control
+   404  PUT /api/admin/upload              cache-control
+   200  GET /api/admin/upload              cache-control
+   200  GET /api/admin/library             cache-control
+   400  GET /api/stats                     cache-control
+   400  POST /api/auth/register            cache-control
+   400  POST /api/auth/login               cache-control
+   200  POST /api/auth/logout              cache-control
+   401  GET /api/auth/me                   cache-control
+   400  POST /api/auth/reset-request       cache-control
+   400  POST /api/auth/reset-complete      cache-control
+   400  POST /api/admin/resets             cache-control
+   200  GET /api/admin/resets              cache-control
+   200  GET /api/admin/summary             cache-control
+   200  GET /api/admin/products            cache-control
+   400  PUT /api/admin/products            cache-control
+   200  GET /api/admin/customers           cache-control
+   200  GET /api/admin/export              cache-control
+   400  GET /api/download                  cache-control
+   ROUTES=24 nosniff=0 referrer-policy=0 x-frame-options=0 csp=0 cache-control=24
+== 2. rate limiting on admin routes (12 unauthenticated requests each) ==
+   /api/admin/orders            codes=401 429=false
+   /api/admin/confirm           codes=405 429=false
+   /api/admin/delivery          codes=405 429=false
+   /api/admin/upload            codes=401 429=false
+   /api/admin/library           codes=401 429=false
+   /api/admin/resets            codes=401 429=false
+   /api/admin/summary           codes=401 429=false
+   /api/admin/products          codes=401 429=false
+   /api/admin/customers         codes=401 429=false
+   /api/admin/export            codes=401 429=false
+   /api/auth/login              codes=401,429 429=true
+   /api/auth/register           codes=201,409 429=false
+   /api/auth/reset-request      codes=200,429 429=true
+   ADMIN_ROUTES=10 throttled=0 auth_routes_throttled=2/3
+== 3. download when the counter write throws ==
+   upload=200 {"slug":"restock-desk","key":"products/restock-desk/package.zip","ready":true,"s
+   confirm keys=reference,state,payment,download,warning download={"expiresAt":"2026-12-17T18:52:55.114Z","ready":true,"source":"product","reason":null,"size":14,"page":"http://127.0.0.1
+   order=201 confirm=200 download=500 bytes=36 body={"error":"KV write refused (probe)"}
+   stat keys written=0
+PROBE done — this prints the measured state, it asserts nothing

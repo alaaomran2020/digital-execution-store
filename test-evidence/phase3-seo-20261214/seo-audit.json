@@ -1,0 +1,213 @@
+{
+  "pages": [
+    {
+      "page": "/",
+      "title": 45,
+      "description": 110,
+      "h1": 1,
+      "schema": "Organization+WebSite+Organization+WebSite",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/",
+      "title": 28,
+      "description": 97,
+      "h1": 1,
+      "schema": "ItemList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/restock-desk/",
+      "title": 32,
+      "description": 78,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/career-kit/",
+      "title": 48,
+      "description": 102,
+      "h1": 1,
+      "schema": "-",
+      "robots": "noindex",
+      "alts": 0
+    },
+    {
+      "page": "/products/lawyer-professional-toolkit/",
+      "title": 61,
+      "description": 115,
+      "h1": 1,
+      "schema": "-",
+      "robots": "noindex",
+      "alts": 0
+    },
+    {
+      "page": "/products/agricultural-engineer-toolkit/",
+      "title": 69,
+      "description": 123,
+      "h1": 1,
+      "schema": "-",
+      "robots": "noindex",
+      "alts": 0
+    },
+    {
+      "page": "/products/teacher-professional-toolkit/",
+      "title": 60,
+      "description": 114,
+      "h1": 1,
+      "schema": "-",
+      "robots": "noindex",
+      "alts": 0
+    },
+    {
+      "page": "/products/freelancer-business-os/",
+      "title": 46,
+      "description": 109,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/social-seller-ecommerce-os/",
+      "title": 55,
+      "description": 115,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/clinic-medical-center-os/",
+      "title": 77,
+      "description": 131,
+      "h1": 1,
+      "schema": "-",
+      "robots": "noindex",
+      "alts": 0
+    },
+    {
+      "page": "/products/graphic-designer-business-os/",
+      "title": 79,
+      "description": 133,
+      "h1": 1,
+      "schema": "-",
+      "robots": "noindex",
+      "alts": 0
+    },
+    {
+      "page": "/products/professional-services-office-os/",
+      "title": 63,
+      "description": 118,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/utility-billing-system/",
+      "title": 47,
+      "description": 79,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/inventory-system/",
+      "title": 41,
+      "description": 66,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/sales-invoicing-system/",
+      "title": 43,
+      "description": 64,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/expenses-profit-system/",
+      "title": 43,
+      "description": 62,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/wholesale-accounts-system/",
+      "title": 39,
+      "description": 72,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    },
+    {
+      "page": "/products/business-excel-bundle/",
+      "title": 40,
+      "description": 76,
+      "h1": 1,
+      "schema": "SoftwareApplication+BreadcrumbList",
+      "robots": "index",
+      "alts": 10
+    }
+  ],
+  "hard": [],
+  "notes": [
+    "restock-desk: 1 image(s) are marked decorative with an empty alt",
+    "career-kit: canonical is absolute on https://digital-execution.cc",
+    "career-kit: carries structured data",
+    "career-kit: has og:title and og:description",
+    "career-kit: has a twitter card",
+    "career-kit: links back to its own canonical URL",
+    "lawyer-professional-toolkit: canonical is absolute on https://digital-execution.cc",
+    "lawyer-professional-toolkit: carries structured data",
+    "lawyer-professional-toolkit: has og:title and og:description",
+    "lawyer-professional-toolkit: has a twitter card",
+    "lawyer-professional-toolkit: links back to its own canonical URL",
+    "agricultural-engineer-toolkit: canonical is absolute on https://digital-execution.cc",
+    "agricultural-engineer-toolkit: carries structured data",
+    "agricultural-engineer-toolkit: has og:title and og:description",
+    "agricultural-engineer-toolkit: has a twitter card",
+    "agricultural-engineer-toolkit: title is 69 characters (15-65 reads well)",
+    "agricultural-engineer-toolkit: links back to its own canonical URL",
+    "teacher-professional-toolkit: canonical is absolute on https://digital-execution.cc",
+    "teacher-professional-toolkit: carries structured data",
+    "teacher-professional-toolkit: has og:title and og:description",
+    "teacher-professional-toolkit: has a twitter card",
+    "teacher-professional-toolkit: links back to its own canonical URL",
+    "freelancer-business-os: 1 image(s) are marked decorative with an empty alt",
+    "social-seller-ecommerce-os: 1 image(s) are marked decorative with an empty alt",
+    "clinic-medical-center-os: canonical is absolute on https://digital-execution.cc",
+    "clinic-medical-center-os: carries structured data",
+    "clinic-medical-center-os: has og:title and og:description",
+    "clinic-medical-center-os: has a twitter card",
+    "clinic-medical-center-os: title is 77 characters (15-65 reads well)",
+    "clinic-medical-center-os: links back to its own canonical URL",
+    "graphic-designer-business-os: canonical is absolute on https://digital-execution.cc",
+    "graphic-designer-business-os: carries structured data",
+    "graphic-designer-business-os: has og:title and og:description",
+    "graphic-designer-business-os: has a twitter card",
+    "graphic-designer-business-os: title is 79 characters (15-65 reads well)",
+    "graphic-designer-business-os: links back to its own canonical URL",
+    "professional-services-office-os: 1 image(s) are marked decorative with an empty alt",
+    "utility-billing-system: 1 image(s) are marked decorative with an empty alt",
+    "inventory-system: 1 image(s) are marked decorative with an empty alt",
+    "sales-invoicing-system: 1 image(s) are marked decorative with an empty alt",
+    "expenses-profit-system: 1 image(s) are marked decorative with an empty alt",
+    "wholesale-accounts-system: 1 image(s) are marked decorative with an empty alt",
+    "business-excel-bundle: 1 image(s) are marked decorative with an empty alt"
+  ]
+}
+PASS 219 crawl checks: 18 pages carry a title, a description, an absolute canonical, one h1, rtl Arabic, parseable structured data and social tags; the sitemap lists exactly the public pages

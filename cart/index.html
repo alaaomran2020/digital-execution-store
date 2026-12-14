@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<title>سلة الشراء | Digital Execution</title>
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/assets/commerce/commerce.css">
+</head><body class="ds-page">
+<main id="main"><div class="commerce-page">
+<h1>سلة الشراء</h1>
+<p class="commerce-lede">المنتجات رقمية، والتسليم على واتساب بعد تأكيد الدفع. السلة محفوظة على جهازك، والطلب بيتسجل على السيرفر برقم ترجعله في أي وقت.</p>
+<div id="cartBody"></div>
+<div class="cx-card" id="checkoutCard" hidden>
+  <h2>بيانات الطلب</h2>
+  <form class="cx-form" id="checkoutForm" novalidate>
+    <div><label for="cxName">الاسم</label><input id="cxName" name="name" autocomplete="name" required></div>
+    <div><label for="cxPhone">رقم الموبايل (واتساب)</label><input id="cxPhone" name="phone" inputmode="tel" autocomplete="tel" required placeholder="01xxxxxxxxx"></div>
+    <div><label for="cxEmail">البريد الإلكتروني (اختياري)</label><input id="cxEmail" name="email" type="email" autocomplete="email"></div>
+    <p class="cx-note">مش بنطلب PIN أو OTP، ومفيش دفع داخل الصفحة: الطلب بيتأكد بعد تحويل فودافون كاش وتأكيد الاستلام.</p>
+    <button class="ds-btn ds-btn--primary" type="submit">أنشئ الطلب واعرض طريقة الدفع</button>
+    <p class="cx-warn" id="cartError" role="alert" hidden></p>
+  </form>
+</div>
+</div></main>
+<script type="module">
+import {loadCart,setQty,removeFromCart,computeTotals,apiCreateOrder,saveTicket,clearCart,addToCart,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
+// A product page links here as /cart/?add=<slug>, so the buyer never has to
+// retype what they picked. The product and its price come from the registry on
+// the server; a price in the URL is ignored.
+const addSlug=new URL(location.href).searchParams.get('add');
+const addQty=Number(new URL(location.href).searchParams.get('qty')||1);
+if(addSlug){
+  try{
+    const list=await (await fetch('/data/products.json',{cache:'no-store'})).json();
+    const product=list.find((row)=>row.slug===addSlug&&row.status==='published');
+    if(product){addToCart({slug:product.slug,name:product.name,price:product.price},Number.isFinite(addQty)?addQty:1);}
+    history.replaceState(null,'','/cart/');
+  }catch{}
+}
+const body=document.getElementById('cartBody');
+const checkout=document.getElementById('checkoutCard');
+const money=(n)=>`${n} جنيه`;
+function render(){
+  const items=loadCart();
+  if(!items.length){
+    body.innerHTML='<div class="cx-empty">السلة فاضية. اختار منتج من <a href="/products/">المنتجات</a>.</div>';
+    checkout.hidden=true;
+    return;
+  }
+  const totals=computeTotals(items);
+  body.innerHTML=`<div class="cx-card">${items.map((i)=>`<div class="cx-row" data-slug="${i.slug}">
+    <div><strong>${i.name}</strong><br><small>${money(i.price)} للنسخة</small></div>
+    <div class="cx-qty"><button type="button" data-act="minus" aria-label="تقليل الكمية">−</button><span>${i.qty}</span><button type="button" data-act="plus" aria-label="زيادة الكمية">+</button></div>
+    <div><strong>${money(i.price*i.qty)}</strong></div>
+    <button type="button" class="ds-btn" data-act="remove">إزالة</button>
+  </div>`).join('')}<div class="cx-total"><span>الإجمالي (${totals.count} نسخة)</span><strong>${money(totals.total)}</strong></div></div>`;
+  checkout.hidden=false;
+  body.querySelectorAll('.cx-row').forEach((row)=>{
+    const slug=row.dataset.slug;
+    row.querySelector('[data-act="plus"]').onclick=()=>{const cur=loadCart().find((i)=>i.slug===slug);setQty(slug,cur.qty+1);render()};
+    row.querySelector('[data-act="minus"]').onclick=()=>{const cur=loadCart().find((i)=>i.slug===slug);setQty(slug,cur.qty-1);render()};
+    row.querySelector('[data-act="remove"]').onclick=()=>{removeFromCart(slug);render()};
+  });
+}
+document.getElementById('checkoutForm').addEventListener('submit',async(event)=>{
+  event.preventDefault();
+  const error=document.getElementById('cartError');
+  const button=event.target.querySelector('button[type="submit"]');
+  const name=document.getElementById('cxName').value.trim();
+  const phone=document.getElementById('cxPhone').value.replace(/\s/g,'');
+  const email=document.getElementById('cxEmail').value.trim();
+  const fail=(message)=>{error.textContent=message;error.hidden=false};
+  error.hidden=true;
+  if(name.length<3) return fail('اكتب الاسم.');
+  if(!/^0?1[0-9]{8,10}$/.test(phone)) return fail('اكتب رقم موبايل صحيح.');
+  const items=loadCart().map((i)=>({slug:i.slug,qty:i.qty}));
+  if(!items.length) return fail('السلة فاضية.');
+  button.disabled=true;
+  button.textContent='جاري تسجيل الطلب…';
+  try{
+    const created=await apiCreateOrder(items,{name,phone,email});
+    saveTicket(created.reference,created.buyerToken);
+    clearCart();
+    location.href=`/order/?ref=${encodeURIComponent(created.reference)}`;
+  }catch(err){
+    button.disabled=false;
+    button.textContent='أنشئ الطلب واعرض طريقة الدفع';
+    fail(err.status===400?'الطلب مرفوض: '+err.message:'تعذر تسجيل الطلب دلوقتي. جرّب تاني بعد شوية.');
+  }
+});
+// A static host has no /api: say so instead of showing a checkout that cannot submit.
+if (!(await backendAvailable())) {
+  const checkout = document.getElementById('checkoutCard');
+  if (checkout) {
+    checkout.innerHTML = `<p class="cx-warn" role="status">${STATIC_NOTICE}</p><div class="cx-actions"><a class="ds-btn ds-btn--primary" href="/products/">ارجع للمنتجات</a></div>`;
+    checkout.hidden = false;
+  }
+}
+render();
+</script>
+</body></html>

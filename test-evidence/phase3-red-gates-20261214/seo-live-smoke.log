@@ -1,0 +1,11 @@
+PASS /robots.txt HTTP 200; text/plain; charset=utf-8
+FAIL /sitemap.xml: HTTP 200; cloudflareChallenge=false; responseType=application/xml; finalURL=https://digital-execution.cc/sitemap.xml; cfRay=a69f88315ee4159c-SEA; contentCheck=false
+PASS / HTTP 200; text/html; charset=utf-8
+PASS /tools/pricing-calculator/ HTTP 200; text/html; charset=utf-8
+PASS /tools/break-even-calculator/ HTTP 200; text/html; charset=utf-8
+PASS /guides/ HTTP 200; text/html; charset=utf-8
+PASS /services/graphic-design/ HTTP 200; text/html; charset=utf-8
+PASS /updates/ HTTP 200; text/html; charset=utf-8
+FAIL /products/: HTTP 200; cloudflareChallenge=false; responseType=text/html; charset=utf-8; finalURL=https://digital-execution.cc/products/; cfRay=a69f8838297c159c-SEA; contentCheck=false
+LIVE SEO SUMMARY: 9 checked; 2 failures
+This is public HTTP evidence, not a Google Search Console indexing result.

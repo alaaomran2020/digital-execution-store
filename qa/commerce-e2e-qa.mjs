@@ -3,11 +3,14 @@
 // refusal the backend promises (no passphrase, wrong buyer token, wrong order,
 // tampered link, revoked link, expired link, missing file, missing bindings).
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {createServer} from './commerce-dev-server.mjs';
 
 let checks = 0;
-const ok = (value, message) => { assert.ok(value, message); checks += 1; };
-const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; };
+const VERBOSE = process.env.TEST_VERBOSE === '1';
+const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
+const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 
 const PASS = 'e2e-seller-pass';
 const {server, env} = createServer({SELLER_PASSPHRASE: PASS});
@@ -24,9 +27,24 @@ const post = (path, body, headers = {}) => call(path, {method: 'POST', headers: 
 const del = (path, body, headers = {}) => call(path, {method: 'DELETE', headers: {'content-type': 'application/json', ...headers}, body: JSON.stringify(body)});
 const seller = {'x-seller-passphrase': PASS};
 
-/* ---------- the parked backend is not wired to any page ---------- */
-for (const page of ['/cart/', '/order/', '/delivery/', '/admin/']) {
-  eq((await call(page)).status, 404, `${page} is not part of the live site`);
+/* ---------- the phase-2 pages exist but are not part of the live flow ----------
+   They ship on a delivery branch, so the invariant is not "the files are gone":
+   it is that nothing on the published site links to them, they stay out of the
+   index, and the catalogue never points a buyer at a cart that is not switched
+   on yet. */
+for (const page of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '/reset/']) {
+  const res = await call(page);
+  eq(res.status, 200, `${page} is served from the repo`);
+  ok(/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(res.body), `${page} carries noindex`);
+}
+const livePages = ['/', '/products/', '/products/restock-desk/', '/products/social-seller-ecommerce-os/'];
+for (const page of livePages) {
+  const html = await (await call(page)).body;
+  ok(!/href=["'][^"']*\/(cart|order|delivery|admin|account|reset)\//i.test(html), `${page} does not link to a parked commerce page`);
+}
+const sitemap = await (await call('/sitemap.xml')).body;
+for (const route of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '/reset/']) {
+  ok(!sitemap.includes(route), `sitemap does not advertise ${route}`);
 }
 eq((await call('/products/')).status, 200, 'the product route still serves');
 
@@ -101,7 +119,8 @@ eq((await call(`/api/download?ref=${ref}&t=${encodeURIComponent(token2)}`)).stat
 /* ---------- the product library: one upload serves every order of the product ---------- */
 const lib = await call('/api/admin/library', {headers: seller});
 eq(lib.status, 200, 'the library answers the seller');
-eq(lib.body.count, 9, 'the library lists the published products');
+const publishedCount = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/products.json'), 'utf8')).filter((product) => product.status === 'published').length;
+eq(lib.body.count, publishedCount, 'the library lists the published products');
 eq((await call('/api/admin/library')).status, 401, 'the library is refused without the passphrase');
 const putLib = (slug, body) => fetch(`${base}/api/admin/upload?slug=${slug}`, {method: 'PUT', headers: {...seller, 'content-type': 'application/zip'}, body: Buffer.from(body)});
 eq((await putLib('restock-desk', 'PRODUCT-ZIP')).status, 200, 'one product upload');
@@ -130,13 +149,17 @@ const bare = await (async () => {
   const port = s.address().port;
   const made = await (await fetch(`http://127.0.0.1:${port}/api/orders`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل تجربة', phone: '01000000000'}})})).json();
   const conf = await (await fetch(`http://127.0.0.1:${port}/api/admin/confirm`, {method: 'POST', headers: {'content-type': 'application/json', 'x-seller-passphrase': PASS}, body: JSON.stringify({reference: made.reference})})).json();
+  // A deployment with no file store at all (no R2 and no KV) must say so instead of
+  // pretending. With KV present the package lives there, which kv-files-qa covers.
+  empty.env.FILES = null;
+  empty.env.ORDERS = null;
   const out = await fetch(`http://127.0.0.1:${port}${new URL(conf.download.link).pathname}${new URL(conf.download.link).search}`);
   const up = await fetch(`http://127.0.0.1:${port}/api/admin/upload?ref=${made.reference}`, {method: 'PUT', headers: {'x-seller-passphrase': PASS, 'content-type': 'application/zip'}, body: 'x'});
   s.close();
   return {download: out.status, upload: up.status};
 })();
-eq(bare.download, 503, 'a missing file binding is reported on download, not faked');
-eq(bare.upload, 503, 'a missing file binding is reported on upload');
+eq(bare.download, 503, 'with no file store at all the download is refused, not faked');
+eq(bare.upload, 503, 'with no file store at all the upload is refused');
 
 server.close();
 console.log(`PASS ${checks} end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product library reuse`);

@@ -1,0 +1,25 @@
+ok     1 the seller gets in with the passphrase
+ok     2 wrong passphrase 1 is refused
+ok     3 wrong passphrase 2 is refused
+ok     4 wrong passphrase 3 is refused
+ok     5 wrong passphrase 4 is refused
+ok     6 wrong passphrase 5 is refused
+ok     7 wrong passphrase 6 is refused
+ok     8 wrong passphrase 7 is refused
+ok     9 wrong passphrase 8 is refused
+ok    10 wrong passphrase 9 is refused
+ok    11 wrong passphrase 10 is refused
+ok    12 after ten wrong guesses the right passphrase is refused too
+ok    13 and the refusal is explained in Arabic
+ok    14 a 429 is not cached
+ok    15 a different client is not punished for the attacker guesses
+ok    16 library is gated
+ok    17 summary is gated
+ok    18 upload is gated
+ok    19 resets are gated
+ok    20 each refusal wrote the per-client bucket and the account bucket, nothing else
+ok    21 a wrong passphrase is still a plain 401 when KV refuses the write
+ok    22 and the seller still gets in when the counter cannot be read
+ok    23 a missing passphrase binding is reported as unconfigured
+ok    24 and it is not counted as an attempt
+PASS 24 admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted

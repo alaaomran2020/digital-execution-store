@@ -1,0 +1,11 @@
+ok     1 a fresh address registers
+ok     2 four repeats on the same address are refused as duplicates
+ok     3 the attempt counter exists for that address
+ok     4 every attempt was counted, duplicates included
+ok     5 the sixth attempt inside the window is refused with 429
+ok     6 and it says to try later, nothing about the account
+ok     7 a different address is not locked out by that counter
+ok     8 a password that breaks the rule is refused
+ok     9 and a request refused before the counter is not counted
+ok    10 the throttled address can still sign in with its real password
+PASS 10 sign-up limit checks: duplicates are counted, the sixth attempt is refused, another address is unaffected, a weak password is not counted, and the account still signs in

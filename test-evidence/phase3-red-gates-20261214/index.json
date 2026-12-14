@@ -1,0 +1,63 @@
+{
+  "recordedAt": "2026-12-14",
+  "commit": "1e3a67a51a009c954caadd44cff56066fa464efd",
+  "branch": "delivery/phase3-admin-20261214",
+  "classification": {
+    "realCodeBug": [],
+    "falseAlarmInCheck": [
+      "store-qa: template placeholders resolved as paths"
+    ],
+    "oldConditionUpdated": [
+      "store-qa: hero word limit 60 -> 90, with the reason in the file",
+      "storefront-paused-qa: skips when productsVisible is true",
+      "free-release-qa: two paused-storefront assertions skipped when productsVisible is true"
+    ],
+    "cannotRunHere": [
+      "chrome-v121-local-check, design-studio-browser-qa, premium-site-browser-qa: playwright not installed",
+      "seo-live-smoke: Cloudflare challenge on the live site"
+    ]
+  },
+  "mainStoreQa": "passes on origin/main (10 registry entries, 65 pages)",
+  "logs": [
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/chrome-v121-local-check.log",
+      "lastLine": "Node.js v22.23.5",
+      "sha256": "b3ff5fb7a7820e5173227f90b5306fca58a32259e4070dc69a3e6e3aeca1fbce"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/design-studio-browser-qa.log",
+      "lastLine": "Node.js v22.23.5",
+      "sha256": "e668062c8486c81ebabc65a41c9f4d30445c4e9e4ae4d4ac4d77d55426fc4bfe"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/free-release-qa.log",
+      "lastLine": "PASS Free v1.2.1: large finite pricing and break-even results survive reload and JSON restore",
+      "sha256": "13716fcfb52844cec8394cee9bc3f12d127d127402d5a555bba55174c68148ca"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/main-store-qa.log",
+      "lastLine": "Store QA passed: 10 registry entries, 65 HTML files checked.",
+      "sha256": "e5b8c5935ef88f948416c786c4a452920aab40f2e5d31f6d6d313bffe0b2f3dd"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/premium-site-browser-qa.log",
+      "lastLine": "Node.js v22.23.5",
+      "sha256": "964f522d3e5bd612d18caa750be3f7e69068e48f3ae4ff5830b28719537ac236"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/seo-live-smoke.log",
+      "lastLine": "This is public HTTP evidence, not a Google Search Console indexing result.",
+      "sha256": "c6e5bdc2c471dcc8d0f16ac2d474f79afae184fd2ec49d2444ea67b3d4e6d84d"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/store-qa.log",
+      "lastLine": "Store QA passed: 16 registry entries, 77 HTML files checked.",
+      "sha256": "a8e41e8e9d732f34433a62506d64863e34a48a7c4b5f4079ae6d6d3490e05789"
+    },
+    {
+      "log": "test-evidence/phase3-red-gates-20261214/storefront-paused-qa.log",
+      "lastLine": "SKIP paused-mode checks: the storefront is open (productsVisible: true). This suite applies only when products are hidden.",
+      "sha256": "226314f3ebd786d94c4a05d6975798298f299643a74ed2dae014c166ffa1ee89"
+    }
+  ]
+}

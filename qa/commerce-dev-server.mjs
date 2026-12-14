@@ -27,6 +27,7 @@ export function memoryKV() {
     store,
     async get(key) { return store.has(key) ? store.get(key) : null; },
     async put(key, value) { store.set(key, value); },
+    async delete(key) { store.delete(key); },
     async list({prefix = ''} = {}) {
       return {keys: [...store.keys()].filter((key) => key.startsWith(prefix)).sort().map((name) => ({name}))};
     },
@@ -95,6 +96,17 @@ export function createServer(env = {}) {
       '/api/admin/upload': ['admin/upload.js', {PUT: 'onRequestPut', GET: 'onRequestGet'}],
       '/api/admin/library': ['admin/library.js', {GET: 'onRequestGet'}],
       '/api/stats': ['stats.js', {GET: 'onRequestGet'}],
+      '/api/auth/register': ['auth/register.js', {POST: 'onRequestPost'}],
+      '/api/auth/login': ['auth/login.js', {POST: 'onRequestPost'}],
+      '/api/auth/logout': ['auth/logout.js', {POST: 'onRequestPost'}],
+      '/api/auth/me': ['auth/me.js', {GET: 'onRequestGet'}],
+      '/api/auth/reset-request': ['auth/reset-request.js', {POST: 'onRequestPost'}],
+      '/api/auth/reset-complete': ['auth/reset-complete.js', {POST: 'onRequestPost'}],
+      '/api/admin/resets': ['admin/resets.js', {POST: 'onRequestPost', GET: 'onRequestGet'}],
+      '/api/admin/summary': ['admin/summary.js', {GET: 'onRequestGet'}],
+      '/api/admin/products': ['admin/products.js', {GET: 'onRequestGet', PUT: 'onRequestPut'}],
+      '/api/admin/customers': ['admin/customers.js', {GET: 'onRequestGet'}],
+      '/api/admin/export': ['admin/export.js', {GET: 'onRequestGet'}],
       '/api/download': ['download.js', {GET: 'onRequestGet'}],
     }[url.pathname];
     if (!route) return json(res, {error: 'not found'}, 404);
@@ -102,7 +114,12 @@ export function createServer(env = {}) {
     const handlerName = methods[req.method];
     if (!handlerName) return json(res, {error: 'method not allowed'}, 405);
     const module = await load(file);
-    const response = await module[handlerName]({request, env: fullEnv, params: {}});
+    const middleware = await load('_middleware.js');
+    const deferred = [];
+    const context = {request, env: fullEnv, params: {}, waitUntil: (promise) => deferred.push(promise)};
+    context.next = () => module[handlerName](context);
+    const response = await middleware.onRequest(context);
+    if (deferred.length) await Promise.all(deferred.map((promise) => Promise.resolve(promise).catch(() => {})));
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   }
