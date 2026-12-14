@@ -2,7 +2,7 @@
 // The file never has a stable public URL: only this endpoint can reach it.
 import {fail, verifyDelivery, readOrder, resolveFile, bumpStats, orderSlugs} from './_lib.js';
 
-export async function onRequestGet({request, env}) {
+export async function onRequestGet({request, env, waitUntil}) {
   const url = new URL(request.url);
   const reference = url.searchParams.get('ref') || '';
   const token = url.searchParams.get('t') || '';
@@ -23,7 +23,12 @@ export async function onRequestGet({request, env}) {
   const object = await env.FILES.get(key);
   if (!object) return fail('file not found', 404);
   // A real download happened: count it against the product(s) in this order.
-  await bumpStats(env, orderSlugs(order));
+  // The count never stands between a paying buyer and the file they paid for. It
+  // runs after the response when the runtime gives us waitUntil, and any failure
+  // (KV write quota, two writes on the same key inside one second) is swallowed.
+  const counted = bumpStats(env, orderSlugs(order)).catch(() => {});
+  if (typeof waitUntil === 'function') waitUntil(counted);
+  else await counted;
   return new Response(object.body, {
     headers: {
       'content-type': object.httpMetadata?.contentType || 'application/octet-stream',

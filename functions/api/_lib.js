@@ -187,13 +187,20 @@ export async function readStat(env, slug) {
 }
 
 // Called once per completed download, per product in the order. Nothing seeds it.
+// Counting is bookkeeping, never a gate: the buyer already paid for this file, so
+// a counter that cannot be written reports the failure and stops there. One
+// product's failed write must not lose the others either.
 export async function bumpStats(env, slugs) {
-  if (!env.ORDERS) return;
+  if (!env.ORDERS) return {ok: false, reason: 'kv not configured', failed: []};
+  const failed = [];
   for (const slug of new Set(slugs)) {
     if (!slug) continue;
-    const next = (await readStat(env, slug)) + 1;
-    await env.ORDERS.put(statKey(slug), String(next));
+    try {
+      const next = (await readStat(env, slug)) + 1;
+      await env.ORDERS.put(statKey(slug), String(next));
+    } catch { failed.push(slug); }
   }
+  return {ok: failed.length === 0, failed};
 }
 
 /* ---------- delivery tokens ---------- */
