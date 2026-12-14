@@ -1,4 +1,4 @@
-(node:9268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/orders.js is not specified and it doesn't parse as CommonJS.
+(node:13219) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/orders.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /tmp/des/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -49,7 +49,7 @@ To eliminate this warning, add "type": "module" to /tmp/des/package.json.
    ADMIN_ROUTE_PAIRS=14 throttled=14 auth_routes_throttled=3/3
 == 3. download when the counter write throws ==
    upload=200 {"slug":"restock-desk","key":"products/restock-desk/package.zip","ready":true,"s
-   confirm keys=reference,state,payment,download,warning download={"expiresAt":"2026-12-17T20:10:40.434Z","ready":true,"source":"product","reason":null,"size":14,"page":"http://127.0.0.1
+   confirm keys=reference,state,payment,download,warning download={"expiresAt":"2026-12-17T20:15:24.650Z","ready":true,"source":"product","reason":null,"size":14,"page":"http://127.0.0.1
    order=201 confirm=200 download=200 bytes=14 body=PK-probe-bytes
    stat keys written=0
 PROBE done — this prints the measured state, it asserts nothing

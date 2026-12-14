@@ -1,6 +1,6 @@
 
 === 1) تسجيل حساب جديد
-(node:8900) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/auth/register.js is not specified and it doesn't parse as CommonJS.
+(node:12855) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/auth/register.js is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /tmp/des/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -20,13 +20,13 @@ ok     9 المنتج دخل السلة (منتج واحد)
 ok    10 نفس المنتج المطلوب
 ok    11 السلة تعرض الإجمالي
 ok    12 الطلب اتسجل ووصلنا لصفحة الطلب
-ok    13 مرجع الطلب صالح: DE-261214-AMPQ
+ok    13 مرجع الطلب صالح: DE-261214-XCQG
 ok    14 صفحة الطلب تعرض المبلغ: 499 جنيه
 
 === 4) قبل تأكيد الدفع: لا تنزيل
 ok    15 زر التنزيل مخفي في صفحة الطلب
 ok    16 الطلب موجود في قائمة البائع
-   row: {"schema":1,"reference":"DE-261214-AMPQ","state":"awaiting_payment","createdAt":"2026-12-14T20:10:20.665Z","items":[{"slug":"business-os-unified","name":"باكدج إدارة الأعمال الموحّد","price":499,"qty":1}],"totals":{"count":1,"subtotal":499,"total":499,"currency":"EGP"},"payment":{"method":"Vodafone Cash","number":"01011673107","note":"DE-261214-AMPQ","confirmedBy":null,"confirmedAt":null},"delivery":{"tokenId":null,"token":null,"issuedAt":null,"expiresAt":null,"revokedAt":null},"history":[{"state":"draft","at":"2026-12-14T20:10:20.665Z","actor":"buyer"},{"state":"awaiting_payment","at":"2026-12-14T20:10:20.665Z","actor":"buyer"}]}
+   row: {"schema":1,"reference":"DE-261214-XCQG","state":"awaiting_payment","createdAt":"2026-12-14T20:15:05.716Z","items":[{"slug":"business-os-unified","name":"باكدج إدارة الأعمال الموحّد","price":499,"qty":1}],"totals":{"count":1,"subtotal":499,"total":499,"currency":"EGP"},"payment":{"method":"Vodafone Cash","number":"01011673107","note":"DE-261214-XCQG","confirmedBy":null,"confirmedAt":null},"delivery":{"tokenId":null,"token":null,"issuedAt":null,"expiresAt":null,"revokedAt":null},"history":[{"state":"draft","at":"2026-12-14T20:15:05.716Z","actor":"buyer"},{"state":"awaiting_payment","at":"2026-12-14T20:15:05.716Z","actor":"buyer"}]}
 ok    17 الطلب غير مؤكد قبل الدفع (لا confirmedAt ولا paid ولا downloadToken)
 ok    18 رابط مُلفَّق مرفوض (400)
 ok    19 حتى فحص الرابط يرفض المُلفَّق
@@ -65,11 +65,15 @@ ok    41 إعادة إصدار رابط: 200
 ok    42 الرابط المنتهي مرفوض 410
 ok    43 استرجاع الرابط: 200
 ok    44 الرابط الحالي بعد الاسترجاع مرفوض 410
-   ملاحظة مُقاسة: الرابط الأقدم لنفس الطلب بعد الاسترجاع = 200
-ok    45 صفحة الطلب بتوكن غلط مرفوضة 404
-ok    46 البائع وقف المنتج: 200
-ok    47 الطلب على منتج موقوف مرفوض (409)
-ok    48 البائع رجّع المنتج: 200
-ok    49 بعد الرجوع المنتج بيتباع تاني: 201
+ok    45 الرابط الأقدم لنفس الطلب مرفوض كمان 410: الاسترجاع بيبطل كل روابط الطلب
+ok    46 إعادة الإصدار بعد الاسترجاع: 200
+ok    47 المشتري اللي دفع رجع ينزّل بعد إعادة الإصدار
+   إعادة تأكيد الدفع بعد الاسترجاع = 409 (المسار المتاح للبائع هو إعادة إصدار الرابط)
+ok    48 صفحة الطلب بتوكن غلط مرفوضة 404
+ok    49 البائع وقف المنتج: 200
+ok    50 الطلب على منتج موقوف مرفوض (409)
+ok    51 البائع رجّع المنتج: 200
+ok    52 بعد الرجوع المنتج بيتباع تاني: 201
+ok    53 إيقاف المنتج ما بيمنعش مشتري دفع من التنزيل
 
-PASS 49 فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي → تأكيد مكرر → رابط منتهي → استرجاع → منتج موقوف ورجوعه
+PASS 53 فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي → تأكيد مكرر → رابط منتهي → استرجاع → منتج موقوف ورجوعه
