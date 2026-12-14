@@ -1,0 +1,47 @@
+ok     1 two buyer accounts sign up and get cookies
+ok     2 each buyer has his own order
+ok     3 buyer A's token on buyer B's order is refused (404)
+ok     4 and the refusal does not hand back the order it refused
+ok     5 buyer B's order with no token is refused
+ok     6 a made-up token is refused
+ok     7 an unknown reference is refused
+ok     8 a buyer cookie on /api/admin/summary is refused
+ok     9 a buyer cookie on /api/admin/orders is refused
+ok    10 a buyer cookie on /api/admin/customers is refused
+ok    11 a buyer cookie on /api/admin/export is refused
+ok    12 a buyer cookie on /api/admin/products is refused
+ok    13 a buyer cookie on /api/admin/library is refused
+ok    14 a buyer cookie on /api/admin/resets is refused
+ok    15 a buyer cookie cannot confirm a payment
+ok    16 the order is still awaiting payment after that attempt
+ok    17 and the order state did not move
+ok    18 the seller reads the customer list
+ok    19 the customer list carries no "hash" field
+ok    20 the customer list carries no "salt" field
+ok    21 the customer list carries no "algo" field
+ok    22 the customer list carries no "password" field
+ok    23 the customer list carries no "iterations" field
+ok    24 the customer list carries no "pbkdf2" field
+ok    25 the stored user records exist
+ok    26 and they do hold a hash and a salt, which is why their absence above means something
+ok    27 the session cookie is HttpOnly
+ok    28 the session cookie is Secure
+ok    29 the session cookie is SameSite=Lax
+ok    30 the session id is long enough to guess-proof (43 characters)
+ok    31 a tampered session id is refused
+ok    32 an empty session is refused
+ok    33 logout answers
+ok    34 and the old cookie is dead immediately after it
+ok    35 a session past its expiry is refused
+ok    36 a buyer with a session creates an order
+ok    37 the seller issues a reset link
+ok    38 the reset completes
+ok    39 and the session that was open before the reset is dead
+ok    40 eight wrong passwords are answered as wrong
+ok    41 the ninth attempt inside the window is refused
+ok    42 and even the right password waits while the window stands
+ok    43 fifteen minutes later the same user signs in with the right password
+ok    44 and gets a fresh session
+ok    45 the fourth reset request inside the hour is refused
+ok    46 the sixth sign-up for one address inside the window is refused
+PASS 46 role and session checks: a buyer cookie opens no admin route, one buyer cannot read another's order, no password material leaves the customer list, sessions die on logout, on expiry and on a password reset, and each limit refuses then releases

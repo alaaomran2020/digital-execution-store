@@ -1,5 +1,15 @@
 # Security findings
 
+| # | finding | status |
+| --- | --- | --- |
+| 1 | the seller gate reads a client address header for its per-client counter | **open, accepted**, documented below with its remediation |
+| 2 | order creation accepted any content type from any origin | **closed** (1e3a67a, `qa/abuse-guards-qa.mjs`) |
+| 3 | every failed admin attempt wrote two KV keys: ~11,520 writes a day against a 1,000 allowance | **closed** (measured at 360/day, `qa/gate-writes-qa.mjs`) |
+| 4 | a customer cookie could reach an admin route | **never existed**; now proved refused on seven routes (`qa/roles-and-sessions-qa.mjs`) |
+| 5 | a session could outlive logout, expiry or a password reset | **never existed**; now proved dead in all three cases (`qa/roles-and-sessions-qa.mjs`) |
+| 6 | a backup had never been restored | **closed** (`qa/backup-restore-qa.mjs`: 12 records, damaged store, every value back) |
+
+
 ## Finding 1 (open, accepted): the seller gate reads a client address header
 
 **Where:** `functions/api/_lib.js`, `adminClient()`:
@@ -69,3 +79,59 @@ seller's panel with junk.
 **Fix:** `sameOrigin(request)` → 403, and `requireJson(request)` → 415, before the body
 is read. The site's own cart posts JSON and is unaffected (`commerce-browser-qa`, 35
 checks). Proved by `qa/abuse-guards-qa.mjs` (8 checks).
+
+## Finding 3 (closed): the failed-attempt counter cost more writes than the store could afford
+
+**Where:** `functions/api/_lib.js`, the seller gate.
+
+**What it was:** every wrong passphrase wrote two keys — one per client, one
+account-wide. With the documented limits (ten wrong guesses per client per fifteen
+minutes, sixty account-wide) that is 11,520 writes a day in the worst case, against a
+free-plan allowance of 1,000 writes a day. Worse, the account-wide counter could never
+reach sixty: the per-client block throttled a guesser to ten tries per quarter hour, so
+the fifteen-minute window reset before the account total ever climbed. The growing lock
+never fired, and the attacker got a steady ten writes per quarter hour all day — 950
+measured.
+
+**What changed:**
+
+- One record, one key (`rladm`), at most **one write per failed attempt**. A correct
+  passphrase writes nothing.
+- The account counter runs over **a day**, not fifteen minutes, so sixty guesses are
+  reachable and the lock fires.
+- The write that locks the gate also carries the block. While the block stands, an
+  attempt costs a read and no write.
+- Each re-earned lock is longer: 15 min, 30, an hour, two, four, a day.
+- The per-client counts live inside the same record (bounded to 20 clients), so a
+  client limit costs no second key.
+
+**Measured after the change** (`qa/gate-writes-qa.mjs`, fake clock, 43,200 attempts
+across 24 hours, one every two seconds):
+
+| | before | after |
+| --- | --- | --- |
+| KV writes for a day of guessing | 11,520 (worst case), 950 measured | **360 measured** |
+| writes while the gate is locked | one per attempt | **zero** |
+| writes for a correct passphrase | two (the old code noted on success paths too) | **zero** |
+| seller back in after a block | n/a | yes, when the block expires, with no manual reset |
+
+360 is 36% of the free allowance and leaves room for real traffic. It is a measured
+number, and the suite fails if a change pushes the day past 500.
+
+## Finding 1 (open): remediation plan
+
+The finding stands and the trade-off is the owner's, so it is not being closed
+silently. The plan, in the order it would be done:
+
+1. **On Cloudflare (the intended host) it does not apply.** `cf-connecting-ip` is set
+   by the platform and cannot be forged, and the code reads it first. Nothing to do.
+2. **If the store is ever hosted elsewhere**, delete the `x-forwarded-for` fallback so
+   the per-client bucket keys on `'unknown'`, and lower `ADMIN_LIMIT_ALL` to compensate
+   (the account-wide counter is what actually holds). That trade-off — a shared bucket
+   lets ten wrong guesses lock the seller out — must be decided by the owner, not by a
+   silent code change, which is why it is not done here.
+3. **Either way**, the counter is not the protection. The passphrase comparison is, and
+   it runs on every request in constant time regardless of any header.
+
+Status: open, accepted, plan above. `qa/abuse-guards-qa.mjs` checks 6-8 hold the
+account-wide counter to its promise with a rotating address header.

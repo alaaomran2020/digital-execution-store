@@ -1,0 +1,18 @@
+ok     1 the test store has state to lose (13 keys)
+ok     2 the backup holds 12 records
+ok     3 and says plainly which keys it did not copy (products/restock-desk/package.zip)
+ok     4 three orders exist before the backup
+ok     5 two orders are gone, one account record is corrupted and every session is deleted
+ok     6 and the store agrees: the deleted order is not found
+ok     7 the buyer is signed out because the session record is gone
+ok     8 the restore wrote 12 records
+ok     9 every record the backup copied is byte-identical to what it was
+ok    10 all three orders are back
+ok    11 the deleted order answers again
+ok    12 the buyer is signed in again with the same cookie
+ok    13 the panel counts three orders again
+ok    14 the paid download link still works after the restore
+ok    15 and the package bytes are unchanged
+ok    16 the download counter came back (2)
+ok    17 a file that is not a backup of this store is refused instead of half-restoring it
+PASS 17 backup checks: 12 records taken, the store damaged (two orders deleted, one account corrupted, every session gone), the backup restored, and every value, the panel counts, the session and the package bytes came back identical

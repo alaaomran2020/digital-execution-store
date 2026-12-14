@@ -1,0 +1,92 @@
+{
+  "recordedAt": "2026-12-14",
+  "commit": "51ea195538c729bbf32ac614f1a43795f21aa83b",
+  "branch": "delivery/phase3-admin-20261214",
+  "gateWrites": {
+    "beforeWorstCase": 11520,
+    "beforeMeasured": 950,
+    "afterMeasured": 360,
+    "attemptsSimulated": 43200,
+    "writesWhileLocked": 0,
+    "writesOnSuccess": 0
+  },
+  "findings": {
+    "closed": [
+      2,
+      3,
+      6
+    ],
+    "neverExisted": [
+      4,
+      5
+    ],
+    "open": [
+      1
+    ]
+  },
+  "suites": [
+    {
+      "suite": "gate-writes-qa",
+      "command": "TEST_VERBOSE=1 node qa/gate-writes-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/gate-writes-qa.log",
+      "checks": 12,
+      "summary": "PASS 12 gate-write checks: a day of guessing costs 360 KV writes against an allowance of 1,000, a correct passphrase costs none, the block is carried by the write that set it, and the seller is back in when it expires",
+      "sha256": "84611c2500a382d7351be6cfae80eaa683e0392a47cc4649d7510fb01a5610ea",
+      "purpose": "a simulated day of guessing costs 360 KV writes (was 11,520 worst case); a correct passphrase writes nothing; no writes while locked; the seller returns when the block expires"
+    },
+    {
+      "suite": "roles-and-sessions-qa",
+      "command": "TEST_VERBOSE=1 node qa/roles-and-sessions-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/roles-and-sessions-qa.log",
+      "checks": 46,
+      "summary": "PASS 46 role and session checks: a buyer cookie opens no admin route, one buyer cannot read another's order, no password material leaves the customer list, sessions die on logout, on expiry and on a password reset, and each limit refuses then releases",
+      "sha256": "c7c442af1922f95071d63af62751c49af64a540707680e26f83e0c2868b008c4",
+      "purpose": "negative tests per role: buyer cookie refused on seven admin routes, no cross-buyer reads, no password material in the customer list; sessions die on logout, expiry and password reset; each limit refuses then releases"
+    },
+    {
+      "suite": "backup-restore-qa",
+      "command": "TEST_VERBOSE=1 node qa/backup-restore-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/backup-restore-qa.log",
+      "checks": 17,
+      "summary": "PASS 17 backup checks: 12 records taken, the store damaged (two orders deleted, one account corrupted, every session gone), the backup restored, and every value, the panel counts, the session and the package bytes came back identical",
+      "sha256": "d22cf5c9cf5453eb8d165d318daea1861b3f3b6f36fac47b8664af293c55376b",
+      "purpose": "12 records backed up, the store damaged, restored, every value and the package bytes identical"
+    },
+    {
+      "suite": "admin-gate-qa",
+      "command": "TEST_VERBOSE=1 node qa/admin-gate-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/admin-gate-qa.log",
+      "checks": 24,
+      "summary": "PASS 24 admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted",
+      "sha256": "963944b2d511710a9f3a93f5b47ece08021d4127839d661ff5fc770a392314e9",
+      "purpose": "ten wrong passphrases block that client; another client unaffected; a KV that refuses writes never locks the seller out"
+    },
+    {
+      "suite": "abuse-guards-qa",
+      "command": "TEST_VERBOSE=1 node qa/abuse-guards-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/abuse-guards-qa.log",
+      "checks": 8,
+      "summary": "PASS 8 abuse-guard checks: orders are JSON-only and same-origin, and the seller gate's account-wide counter holds even when a caller sets its own address header",
+      "sha256": "8dc757e1a1821dba52a5c4c8032130703cef1cb8f519049a4389e8b55a959574",
+      "purpose": "orders are JSON-only and same-origin; the account-wide counter holds against a rotating address header"
+    },
+    {
+      "suite": "security-regression-qa",
+      "command": "TEST_VERBOSE=1 node qa/security-regression-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/security-regression-qa.log",
+      "checks": 64,
+      "summary": "PASS 64 security regression checks: headers on all 24 API route pairs, a 429 on all 14 admin route pairs after ten guesses, and a paid download that survives a refused counter while a healthy one still counts",
+      "sha256": "0d50bcfbec6cc730f1af690f89c1947486fb6e63b5677ca569b37a89fa216c0d",
+      "purpose": "the three merged fixes together, including the headers and a paid download surviving a refused counter"
+    },
+    {
+      "suite": "launch-readiness-qa",
+      "command": "TEST_VERBOSE=1 node qa/launch-readiness-qa.mjs",
+      "log": "test-evidence/phase3-security-close-20261214/launch-readiness-qa.log",
+      "checks": 33,
+      "summary": "PASS 33 launch checks: 18 of the 20 acceptance items proved on the handler files a deploy runs, 2 marked as needing a real deployment",
+      "sha256": "167429b0da25504089c50591d3e8ce414d8484c04be8672910263ef0a2968d33",
+      "purpose": "the twenty acceptance items, re-run after the gate change"
+    }
+  ]
+}

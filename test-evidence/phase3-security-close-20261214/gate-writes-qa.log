@@ -1,0 +1,14 @@
+ok     1 the right passphrase opens the panel
+ok     2 and writes nothing at all
+   a day of guessing: 43200 attempts, 42840 refused while blocked, 360 KV writes
+ok     3 the day's writes stay under the free allowance of 1,000 (360)
+ok     4 and under half of it, with room for real traffic (360)
+ok     5 most of the day is spent behind a closed door (42840 of 43200 attempts)
+ok     6 the whole day touches one gate key
+ok     7 the write count is the whole record
+ok     8 ten wrong guesses from one client shut that client out, even with the right passphrase
+ok     9 fifteen minutes later the right passphrase opens the panel again, with no manual reset
+ok    10 and the lockout cost ten writes, one per guess (10)
+ok    11 the record remembers how many times the door was shut (6 strikes after a day of guessing)
+ok    12 and carries a block that outlasts the attempt that set it, so the next attempt needs no write
+PASS 12 gate-write checks: a day of guessing costs 360 KV writes against an allowance of 1,000, a correct passphrase costs none, the block is carried by the write that set it, and the seller is back in when it expires

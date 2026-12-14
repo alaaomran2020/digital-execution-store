@@ -126,57 +126,109 @@ export function sellerGate(request, env) {
 
 /* ---------- the seller gate with a brute-force counter ----------
    The passphrase is still the only thing that lets a caller in. The counter is a
-   second wall: a wrong passphrase is counted per client and account-wide, and a
-   caller over the limit is refused before the comparison runs, so guessing costs
-   nothing but is also pointless.
-   Two deliberate choices:
-     - A counter that cannot be read or written never locks the seller out. KV is
-       the same store the panel needs anyway, and a bucket that failed to read is
-       not evidence of an attack. The passphrase alone still decides.
-     - A 503 (no passphrase configured) is not counted as a wrong guess: that is
-       a deployment mistake, not an attempt. */
-const ADMIN_WINDOW_SECONDS = 900;
+   second wall: a wrong passphrase is counted, and a caller over the limit is refused
+   before the comparison runs.
+
+   What this costs, and why it is shaped this way. Every failed attempt used to write
+   two KV keys (one per client, one account-wide): sixty attempts to reach the lock,
+   two writes each, ninety-six lock windows a day, about 11,520 writes a day against a
+   free-plan allowance of 1,000. So:
+
+     - One record, one key, at most one write per failed attempt. A correct passphrase
+       writes nothing at all.
+     - A locked gate is refused from memory of the read, and the write that locked it
+       also carried the block: while the block stands, attempts cost a read and no
+       write. Nothing accumulates while the door is shut.
+     - The block grows each time it is re-earned: 15 minutes, 30, an hour, two, four,
+       a day. A caller that keeps hammering spends its writes on the first lock and
+       then gets one lock a day, so the day's total stays in the hundreds.
+     - A counter that cannot be read or written never locks the seller out: KV is the
+       same store the panel needs anyway, and a bucket that failed to read is not
+       evidence of an attack. The passphrase alone still decides.
+     - A 503 (no passphrase configured) is not counted as a guess: that is a
+       deployment mistake, not an attempt.
+   qa/gate-writes-qa.mjs simulates a day of hammering against a fake clock and counts
+   the writes, so the number in this comment is checked rather than claimed. */
+const ADMIN_WINDOW_SECONDS = 900;            // one client: ten wrong guesses per fifteen minutes
+const ADMIN_ACCOUNT_WINDOW_SECONDS = 86400;  // the whole store: sixty wrong guesses per day
 const ADMIN_LIMIT_CLIENT = 10;
 const ADMIN_LIMIT_ALL = 60;
+const ADMIN_GATE_KEY = 'rladm';
+const ADMIN_BLOCK_STEPS = [900, 1800, 3600, 7200, 14400, 86400];
+const ADMIN_CLIENTS_TRACKED = 20;
 const adminClient = (request) => String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim() || 'unknown';
-const attemptsKey = (bucket) => `rladmin:${bucket}`;
 
-async function readAttempts(env, bucket) {
-  const raw = await env.ORDERS.get(attemptsKey(bucket));
-  if (!raw) return 0;
+const emptyGate = (now) => ({count: 0, resetAt: now + ADMIN_ACCOUNT_WINDOW_SECONDS * 1000, strikes: 0, blockedUntil: 0, clients: {}});
+
+async function readGate(env) {
+  if (!env.ORDERS) return null;
+  const raw = await env.ORDERS.get(ADMIN_GATE_KEY);
+  if (!raw) return emptyGate(Date.now());
   try {
     const record = JSON.parse(raw);
-    return Date.now() > Number(record.resetAt || 0) ? 0 : Number(record.count || 0);
-  } catch { return 0; }
-}
-
-async function noteAttempt(env, bucket) {
-  let record = {count: 0, resetAt: Date.now() + ADMIN_WINDOW_SECONDS * 1000};
-  const raw = await env.ORDERS.get(attemptsKey(bucket));
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (Date.now() <= Number(parsed.resetAt || 0)) record = {count: Number(parsed.count || 0), resetAt: Number(parsed.resetAt)};
-    } catch { /* a corrupt bucket starts again */ }
-  }
-  record.count += 1;
-  await env.ORDERS.put(attemptsKey(bucket), JSON.stringify(record), {expirationTtl: ADMIN_WINDOW_SECONDS});
+    return {count: Number(record.count || 0), resetAt: Number(record.resetAt || 0), strikes: Number(record.strikes || 0), blockedUntil: Number(record.blockedUntil || 0), clients: record.clients && typeof record.clients === 'object' ? record.clients : {}};
+  } catch { return emptyGate(Date.now()); }
 }
 
 export async function adminGate(env, request) {
-  const buckets = [`client:${adminClient(request)}`, 'all'];
-  if (env.ORDERS) {
-    try {
-      const [perClient, account] = await Promise.all(buckets.map((bucket) => readAttempts(env, bucket)));
-      if (perClient >= ADMIN_LIMIT_CLIENT || account >= ADMIN_LIMIT_ALL) {
-        return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد ربع ساعة'};
-      }
-    } catch { /* the counter is a second wall; the passphrase still decides */ }
+  const now = Date.now();
+  const client = adminClient(request);
+  let record = null;
+  try { record = await readGate(env); } catch { record = null; }
+
+  // A standing block costs a read and nothing else.
+  if (record && record.blockedUntil > now) {
+    return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد شوية'};
   }
+  if (record && record.clients?.[client]?.blockedUntil > now) {
+    return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد شوية'};
+  }
+
   const gate = sellerGate(request, env);
-  if (!gate.ok && gate.status === 401 && env.ORDERS) {
-    await Promise.all(buckets.map((bucket) => noteAttempt(env, bucket))).catch(() => {});
+  if (gate.ok || gate.status !== 401 || !record) return gate;
+
+  // One failed attempt: one record, one write. The account counter runs over a day,
+  // not fifteen minutes: with a short window the per-client block throttled a guesser
+  // to ten tries per quarter hour, which meant the account counter could never reach
+  // sixty and the growing block never fired. Measured at 950 writes a day that way.
+  if (now > record.resetAt) { record.count = 0; record.resetAt = now + ADMIN_ACCOUNT_WINDOW_SECONDS * 1000; }
+  record.count += 1;
+  const clients = {};
+  for (const [key, value] of Object.entries(record.clients || {})) {
+    const count = Number(value?.count || 0);
+    const resetAt = Number(value?.resetAt || 0);
+    const blockedUntil = Number(value?.blockedUntil || 0);
+    if (blockedUntil > now || resetAt > now) clients[key] = {count, resetAt, blockedUntil};
   }
+  const own = clients[client] && clients[client].resetAt > now ? clients[client] : {count: 0, resetAt: now + ADMIN_WINDOW_SECONDS * 1000, blockedUntil: 0};
+  own.count += 1;
+  let lockedNow = false;
+  if (own.count >= ADMIN_LIMIT_CLIENT) {
+    own.blockedUntil = now + ADMIN_WINDOW_SECONDS * 1000;
+    own.count = 0;
+    lockedNow = true;
+  }
+  clients[client] = own;
+  const trimmed = Object.entries(clients).sort((a, b) => Number(b[1].blockedUntil || 0) - Number(a[1].blockedUntil || 0)).slice(0, ADMIN_CLIENTS_TRACKED);
+  record.clients = Object.fromEntries(trimmed);
+
+  if (record.count >= ADMIN_LIMIT_ALL) {
+    record.strikes = Math.min(record.strikes + 1, ADMIN_BLOCK_STEPS.length);
+    record.blockedUntil = now + ADMIN_BLOCK_STEPS[record.strikes - 1] * 1000;
+    record.count = 0;
+    record.resetAt = now + ADMIN_ACCOUNT_WINDOW_SECONDS * 1000;
+    lockedNow = true;
+  }
+
+  try {
+    const ttl = Math.max(60, Math.ceil((Math.max(record.blockedUntil, record.resetAt) - now) / 1000));
+    await env.ORDERS.put(ADMIN_GATE_KEY, JSON.stringify(record), {expirationTtl: ttl});
+  } catch { /* a counter that cannot be written never locks the seller out */ }
+
+  // The attempt that reaches a limit is still answered as a wrong passphrase; the
+  // next one is the one that meets the closed door. That keeps the documented
+  // contract ("ten wrong passphrases, then refused") true of this code.
+  void lockedNow;
   return gate;
 }
 
