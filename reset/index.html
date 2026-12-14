@@ -13,12 +13,15 @@
 <div id="body"><div class="cx-card"><p class="cx-muted">بنتحقق من الرابط…</p></div></div>
 </div></main>
 <script type="module">
+import {backendAvailable, STATIC_NOTICE} from '/assets/commerce/commerce.js';
 const token = new URL(location.href).searchParams.get('t') || '';
 const body = document.getElementById('body');
 function message(title, detail, link) {
   body.innerHTML = `<div class="cx-card"><p class="cx-warn">${title}</p><p class="cx-muted">${detail}</p>${link ? `<div class="cx-actions"><a class="ds-btn ds-btn--primary" href="${link}">${link === '/account/' ? 'افتح حسابي' : 'رجوع'}</a></div>` : ''}</div>`;
 }
-if (!token) {
+if (!(await backendAvailable())) {
+  message('الخدمة مش مفعّلة على الاستضافة دي', STATIC_NOTICE, '/products/');
+} else if (!token) {
   message('الرابط ناقص', 'افتح الرابط كامل من الرسالة اللي وصلك من المتجر.', '/account/');
 } else {
   body.innerHTML = `<div class="cx-card">

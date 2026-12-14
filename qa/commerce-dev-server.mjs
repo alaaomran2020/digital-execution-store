@@ -103,6 +103,7 @@ export function createServer(env = {}) {
       '/api/auth/reset-request': ['auth/reset-request.js', {POST: 'onRequestPost'}],
       '/api/auth/reset-complete': ['auth/reset-complete.js', {POST: 'onRequestPost'}],
       '/api/admin/resets': ['admin/resets.js', {POST: 'onRequestPost', GET: 'onRequestGet'}],
+      '/api/admin/summary': ['admin/summary.js', {GET: 'onRequestGet'}],
       '/api/download': ['download.js', {GET: 'onRequestGet'}],
     }[url.pathname];
     if (!route) return json(res, {error: 'not found'}, 404);

@@ -25,7 +25,7 @@
 </div>
 </div></main>
 <script type="module">
-import {loadCart,setQty,removeFromCart,computeTotals,apiCreateOrder,saveTicket,clearCart,addToCart} from '/assets/commerce/commerce.js';
+import {loadCart,setQty,removeFromCart,computeTotals,apiCreateOrder,saveTicket,clearCart,addToCart,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
 // A product page links here as /cart/?add=<slug>, so the buyer never has to
 // retype what they picked. The product and its price come from the registry on
 // the server; a price in the URL is ignored.
@@ -90,6 +90,14 @@ document.getElementById('checkoutForm').addEventListener('submit',async(event)=>
     fail(err.status===400?'الطلب مرفوض: '+err.message:'تعذر تسجيل الطلب دلوقتي. جرّب تاني بعد شوية.');
   }
 });
+// A static host has no /api: say so instead of showing a checkout that cannot submit.
+if (!(await backendAvailable())) {
+  const checkout = document.getElementById('checkoutCard');
+  if (checkout) {
+    checkout.innerHTML = `<p class="cx-warn" role="status">${STATIC_NOTICE}</p><div class="cx-actions"><a class="ds-btn ds-btn--primary" href="/products/">ارجع للمنتجات</a></div>`;
+    checkout.hidden = false;
+  }
+}
 render();
 </script>
 </body></html>

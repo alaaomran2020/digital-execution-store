@@ -56,6 +56,7 @@
 </div>
 </div></main>
 <script type="module">
+import {backendAvailable, STATIC_NOTICE} from '/assets/commerce/commerce.js';
 const $ = (id) => document.getElementById(id);
 const show = (el, on) => { el.hidden = !on; };
 const fail = (el, message) => { el.textContent = message; el.hidden = false; };
@@ -131,6 +132,10 @@ $('resetForm').addEventListener('submit', async (event) => {
   } catch (err) { fail(error, err.message); }
 });
 
-refresh();
+if (!(await backendAvailable())) {
+  document.getElementById('signedOut').innerHTML = `<div class="cx-card"><p class="cx-warn" role="status">${STATIC_NOTICE}</p><div class="cx-actions"><a class="ds-btn ds-btn--primary" href="/products/">ارجع للمنتجات</a></div></div>`;
+} else {
+  refresh();
+}
 </script>
 </body></html>

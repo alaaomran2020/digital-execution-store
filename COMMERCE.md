@@ -117,3 +117,22 @@ sitemap, and linked from no published page.
 Known limit, stated plainly: there is no email verification, because that needs a
 provider the owner has ruled out. An account is therefore only as good as the
 address the buyer typed, and the reset path depends on the seller being reachable.
+
+## Two hosts, one set of pages
+
+The same files are served by GitHub Pages (static only) and, when it exists, by
+Cloudflare Pages (static + `functions/`). Every commerce page asks
+`backendAvailable()` once — it calls `/api/auth/me`, which answers 401 when the
+function exists and 404 when the host only serves files — and then either works
+or explains itself. `qa/static-mode-qa.mjs` serves the repo with no `/api` at all
+and asserts that each page shows the notice, has no raw error text, no overflow
+and no console errors.
+
+## Seller numbers
+
+`GET /api/admin/summary` (seller-gated) counts, from the orders on the server:
+totals by state, confirmed revenue, pending revenue, buyers, accounts, pending
+reset requests, per-product orders/copies/confirmed money/downloads, and the last
+30 days of order counts. Confirmed money is only what the seller confirmed;
+nothing is seeded and nothing is estimated. The admin panel renders it as cards
+plus a stacked per-product list that reads at 390px.

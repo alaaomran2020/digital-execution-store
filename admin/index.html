@@ -24,6 +24,8 @@
 
 <div id="panel" hidden>
   <div class="cx-card">
+    <div id="summaryCards" class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px"></div>
+    <div id="productReport"></div>
     <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button></div>
     <div class="cx-card" style="margin-top:12px">
       <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
@@ -42,7 +44,7 @@
 </div>
 </div></main>
 <script type="module">
-import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerUpload,apiSellerFile,buyerWhatsAppLink} from '/assets/commerce/commerce.js';
+import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerUpload,apiSellerFile,buyerWhatsAppLink,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
 const KEY='de:seller-pass';
 const gateCard=document.getElementById('gateCard');
 const panel=document.getElementById('panel');
@@ -62,9 +64,33 @@ function say(message){
   box.hidden=!message;
 }
 
+async function loadSummary(){
+  const cards=document.getElementById('summaryCards');
+  const report=document.getElementById('productReport');
+  try{
+    const response=await fetch('/api/admin/summary',{headers:{'x-seller-passphrase':secret},cache:'no-store'});
+    const s=await response.json();
+    if(!response.ok) throw new Error(s.error||'summary failed');
+    const stateRows=Object.entries(s.orders.byState).map(([k,v])=>`${LABELS[k]||k}: ${v}`).join(' · ')||'مفيش طلبات';
+    cards.innerHTML=[
+      ['إجمالي الطلبات',s.orders.total],
+      ['مؤكد الدفع',`${s.orders.confirmedRevenue} جنيه`],
+      ['بانتظار الدفع',`${s.orders.pendingRevenue} جنيه`],
+      ['حسابات العملاء',s.accounts],
+      ['مشترين مختلفين',s.buyers],
+      ['طلبات استرجاع معلقة',s.pendingResets],
+    ].map(([label,value])=>`<div class="cx-card" style="margin:0"><small>${label}</small><h3 style="margin:6px 0 0">${value}</h3></div>`).join('');
+    report.innerHTML=s.products.length?`<div class="cx-card"><h3 style="margin:0 0 8px">حسب المنتج</h3>${s.products.map(p=>`<div style="border-top:1px solid #e5e7eb;padding:8px 0"><strong>${p.name}</strong><br><small>طلبات: ${p.orders} · نسخ: ${p.qty} · مبيعات مؤكدة: ${p.confirmed} جنيه · تحميلات: ${p.downloads}</small></div>`).join('')}<p class="cx-muted" style="margin:8px 0 0">${stateRows}</p></div>`:'';
+  }catch(error){
+    cards.innerHTML='';
+    report.innerHTML=`<p class="cx-warn">مش قادر أجيب الأرقام: ${error.message}</p>`;
+  }
+}
+
 async function load(){
   try{
     const data=await apiSellerOrders(secret);
+    loadSummary();
     gateCard.hidden=true;
     panel.hidden=false;
     summary.textContent=`${data.count} طلب على السيرفر.`;
@@ -174,6 +200,12 @@ document.getElementById('gateForm').addEventListener('submit',(event)=>{
   load();
 });
 document.getElementById('reload').onclick=load;
+
+// No backend on this host: the panel cannot do anything, so say it plainly.
+if (!(await backendAvailable())) {
+  const card = document.getElementById('gateCard');
+  if (card) card.innerHTML = `<p class="cx-warn" role="status">${STATIC_NOTICE}</p>`;
+}
 
 document.getElementById('resetForm').addEventListener('submit', async (event) => {
   event.preventDefault();
