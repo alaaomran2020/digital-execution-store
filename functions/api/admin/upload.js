@@ -1,12 +1,12 @@
 // PUT /api/admin/upload?ref=DE-…  body = the package bytes
 // The smallest honest way to get a product package into the bucket: the seller
 // picks the file in the panel, it goes straight to <reference>/package.zip.
-import {fail, sellerGate, putFile, putProductFile, fileState, json} from '../_lib.js';
+import {fail, adminGate, putFile, putProductFile, fileState, json} from '../_lib.js';
 
 const MAX_BYTES = 80 * 1024 * 1024;
 
 export async function onRequestPut({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   const url = new URL(request.url);
   const reference = url.searchParams.get('ref') || '';
@@ -27,7 +27,7 @@ export async function onRequestPut({request, env}) {
 }
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   const url = new URL(request.url);
   const reference = url.searchParams.get('ref') || '';

@@ -1,9 +1,9 @@
 // POST   /api/admin/delivery {reference, hours} — issue a short-lived link
 // DELETE /api/admin/delivery {reference}        — revoke it
-import {json, fail, sellerGate, issueDelivery, revokeDelivery, deliveryView} from '../_lib.js';
+import {json, fail, adminGate, issueDelivery, revokeDelivery, deliveryView} from '../_lib.js';
 
 export async function onRequestPost({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   let body;
   try { body = await request.json(); } catch { return fail('invalid json'); }
@@ -15,7 +15,7 @@ export async function onRequestPost({request, env}) {
 }
 
 export async function onRequestDelete({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   let body;
   try { body = await request.json(); } catch { return fail('invalid json'); }

@@ -112,6 +112,62 @@ export function sellerGate(request, env) {
   return {ok: true};
 }
 
+/* ---------- the seller gate with a brute-force counter ----------
+   The passphrase is still the only thing that lets a caller in. The counter is a
+   second wall: a wrong passphrase is counted per client and account-wide, and a
+   caller over the limit is refused before the comparison runs, so guessing costs
+   nothing but is also pointless.
+   Two deliberate choices:
+     - A counter that cannot be read or written never locks the seller out. KV is
+       the same store the panel needs anyway, and a bucket that failed to read is
+       not evidence of an attack. The passphrase alone still decides.
+     - A 503 (no passphrase configured) is not counted as a wrong guess: that is
+       a deployment mistake, not an attempt. */
+const ADMIN_WINDOW_SECONDS = 900;
+const ADMIN_LIMIT_CLIENT = 10;
+const ADMIN_LIMIT_ALL = 60;
+const adminClient = (request) => String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim() || 'unknown';
+const attemptsKey = (bucket) => `rladmin:${bucket}`;
+
+async function readAttempts(env, bucket) {
+  const raw = await env.ORDERS.get(attemptsKey(bucket));
+  if (!raw) return 0;
+  try {
+    const record = JSON.parse(raw);
+    return Date.now() > Number(record.resetAt || 0) ? 0 : Number(record.count || 0);
+  } catch { return 0; }
+}
+
+async function noteAttempt(env, bucket) {
+  let record = {count: 0, resetAt: Date.now() + ADMIN_WINDOW_SECONDS * 1000};
+  const raw = await env.ORDERS.get(attemptsKey(bucket));
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Date.now() <= Number(parsed.resetAt || 0)) record = {count: Number(parsed.count || 0), resetAt: Number(parsed.resetAt)};
+    } catch { /* a corrupt bucket starts again */ }
+  }
+  record.count += 1;
+  await env.ORDERS.put(attemptsKey(bucket), JSON.stringify(record), {expirationTtl: ADMIN_WINDOW_SECONDS});
+}
+
+export async function adminGate(env, request) {
+  const buckets = [`client:${adminClient(request)}`, 'all'];
+  if (env.ORDERS) {
+    try {
+      const [perClient, account] = await Promise.all(buckets.map((bucket) => readAttempts(env, bucket)));
+      if (perClient >= ADMIN_LIMIT_CLIENT || account >= ADMIN_LIMIT_ALL) {
+        return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد ربع ساعة'};
+      }
+    } catch { /* the counter is a second wall; the passphrase still decides */ }
+  }
+  const gate = sellerGate(request, env);
+  if (!gate.ok && gate.status === 401 && env.ORDERS) {
+    await Promise.all(buckets.map((bucket) => noteAttempt(env, bucket))).catch(() => {});
+  }
+  return gate;
+}
+
 /* ---------- the file that belongs to an order ----------
    Two places, checked in this order:
      1. <reference>/package.zip   a copy made for this one order (custom work)
