@@ -31,7 +31,7 @@ const seller = {'x-seller-passphrase': PASS};
    it is that nothing on the published site links to them, they stay out of the
    index, and the catalogue never points a buyer at a cart that is not switched
    on yet. */
-for (const page of ['/cart/', '/order/', '/delivery/', '/admin/']) {
+for (const page of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '/reset/']) {
   const res = await call(page);
   eq(res.status, 200, `${page} is served from the repo`);
   ok(/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(res.body), `${page} carries noindex`);
@@ -39,10 +39,10 @@ for (const page of ['/cart/', '/order/', '/delivery/', '/admin/']) {
 const livePages = ['/', '/products/', '/products/restock-desk/', '/products/social-seller-ecommerce-os/'];
 for (const page of livePages) {
   const html = await (await call(page)).body;
-  ok(!/href=["'][^"']*\/(cart|order|delivery|admin)\//i.test(html), `${page} does not link to a parked commerce page`);
+  ok(!/href=["'][^"']*\/(cart|order|delivery|admin|account|reset)\//i.test(html), `${page} does not link to a parked commerce page`);
 }
 const sitemap = await (await call('/sitemap.xml')).body;
-for (const route of ['/cart/', '/order/', '/delivery/', '/admin/']) {
+for (const route of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '/reset/']) {
   ok(!sitemap.includes(route), `sitemap does not advertise ${route}`);
 }
 eq((await call('/products/')).status, 200, 'the product route still serves');

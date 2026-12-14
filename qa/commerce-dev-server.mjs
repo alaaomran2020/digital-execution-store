@@ -27,6 +27,7 @@ export function memoryKV() {
     store,
     async get(key) { return store.has(key) ? store.get(key) : null; },
     async put(key, value) { store.set(key, value); },
+    async delete(key) { store.delete(key); },
     async list({prefix = ''} = {}) {
       return {keys: [...store.keys()].filter((key) => key.startsWith(prefix)).sort().map((name) => ({name}))};
     },
@@ -95,6 +96,13 @@ export function createServer(env = {}) {
       '/api/admin/upload': ['admin/upload.js', {PUT: 'onRequestPut', GET: 'onRequestGet'}],
       '/api/admin/library': ['admin/library.js', {GET: 'onRequestGet'}],
       '/api/stats': ['stats.js', {GET: 'onRequestGet'}],
+      '/api/auth/register': ['auth/register.js', {POST: 'onRequestPost'}],
+      '/api/auth/login': ['auth/login.js', {POST: 'onRequestPost'}],
+      '/api/auth/logout': ['auth/logout.js', {POST: 'onRequestPost'}],
+      '/api/auth/me': ['auth/me.js', {GET: 'onRequestGet'}],
+      '/api/auth/reset-request': ['auth/reset-request.js', {POST: 'onRequestPost'}],
+      '/api/auth/reset-complete': ['auth/reset-complete.js', {POST: 'onRequestPost'}],
+      '/api/admin/resets': ['admin/resets.js', {POST: 'onRequestPost', GET: 'onRequestGet'}],
       '/api/download': ['download.js', {GET: 'onRequestGet'}],
     }[url.pathname];
     if (!route) return json(res, {error: 'not found'}, 404);

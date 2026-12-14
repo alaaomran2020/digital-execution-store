@@ -91,3 +91,29 @@ offered, no page requests `/api`, no console errors, no horizontal overflow.
 `qa/store-qa.mjs` (302 checks in paused mode, full pass in open mode),
 `qa/site-sections-qa.mjs`, `qa/design-system-qa.mjs` and `qa/seo-visibility-qa.mjs`
 cover the rest of the site.
+
+## Customer accounts (phase 2, on the same delivery branch)
+
+`/account/` and `/reset/` are parked exactly like the cart: `noindex`, out of the
+sitemap, and linked from no published page.
+
+- **Passwords** are stored as PBKDF2-SHA256, 210k iterations, per-user salt. The
+  plain password is never stored, logged or echoed; `qa/accounts-api-qa.mjs` reads
+  the KV record and asserts both facts.
+- **Sessions** are random ids in KV, delivered as an `HttpOnly; Secure;
+  SameSite=Lax` cookie for 30 days. Logout deletes the record, and a password
+  reset deletes every session of that account.
+- **«طلباتي»** lists the orders whose checkout email matches the account. An order
+  placed before the account existed is attached at login.
+- **Reset without an email provider:** the buyer asks from `/account/`, the seller
+  issues the link from the admin panel and sends it on WhatsApp. The link is
+  single-use, expires in 30 minutes, and only its hash is stored — so it cannot be
+  read back, only reissued.
+- **Brute force:** 8 failed logins per address per 15 minutes, 3 reset requests per
+  hour, 5 sign-ups per address per 15 minutes.
+- Sign-up and login answer the same way for an unknown address as for a wrong
+  password, so the form cannot be used to discover which accounts exist.
+
+Known limit, stated plainly: there is no email verification, because that needs a
+provider the owner has ruled out. An account is therefore only as good as the
+address the buyer typed, and the reset path depends on the seller being reachable.

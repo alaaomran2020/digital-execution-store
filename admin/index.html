@@ -25,6 +25,15 @@
 <div id="panel" hidden>
   <div class="cx-card">
     <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button></div>
+    <div class="cx-card" style="margin-top:12px">
+      <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
+      <p class="cx-muted" style="margin:0 0 10px">اكتب بريد العميل، هيطلعلك رابط صالح ٣٠ دقيقة وبيشتغل مرة واحدة. ابعتهوله على واتساب — الرابط مش بيتخزن عندنا، فلو ضاع اطلب واحد جديد.</p>
+      <form id="resetForm" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="resetEmail" type="email" placeholder="بريد العميل" style="flex:1 1 220px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+        <button class="ds-btn ds-btn--primary" type="submit">اطلب رابط</button>
+      </form>
+      <p id="resetOut" role="status" style="margin:10px 0 0" hidden></p>
+    </div>
     <p class="cx-muted" id="summary"></p>
     <p class="cx-muted">تأكيد الدفع بيعمل حاجتين مرة واحدة: الطلب يتحول "مدفوع"، ورابط التحميل يظهر عند العميل في صفحته لوحده. اللي باقي عليك إنك ترفع ملف الطلب وتضغط زر واتساب.</p>
     <div id="orders"></div>
@@ -165,6 +174,24 @@ document.getElementById('gateForm').addEventListener('submit',(event)=>{
   load();
 });
 document.getElementById('reload').onclick=load;
+
+document.getElementById('resetForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const out = document.getElementById('resetOut');
+  out.hidden = true;
+  const email = document.getElementById('resetEmail').value.trim();
+  try {
+    const response = await fetch('/api/admin/resets', {method: 'POST', headers: {'content-type': 'application/json', 'x-seller-passphrase': secret}, body: JSON.stringify({email})});
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'مش قادر أطلع الرابط');
+    const full = location.origin + body.link;
+    out.innerHTML = `رابط صالح لحد ${new Date(body.expiresAt).toLocaleString('ar-EG')}:<br><code dir="ltr" style="word-break:break-all">${full}</code><br><a class="ds-btn" href="${full}" target="_blank" rel="noopener">افتح الرابط</a>`;
+    out.hidden = false;
+  } catch (error) {
+    out.textContent = error.message;
+    out.hidden = false;
+  }
+});
 if(secret) load(); else gateCard.hidden=false;
 </script>
 </body></html>

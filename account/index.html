@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<title>حسابي | Digital Execution</title>
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/assets/commerce/commerce.css">
+</head><body class="ds-page">
+<main id="main"><div class="commerce-page">
+<h1>حسابي</h1>
+<p class="commerce-lede">الحساب بيخليك تلاقي طلباتك وتحمّل ملفاتك تاني من غير ما تدوّر على الرسالة. الدفع لسه على فودافون كاش والتأكيد من المتجر.</p>
+
+<div id="signedOut">
+  <div class="cx-card">
+    <h2>تسجيل الدخول</h2>
+    <form class="cx-form" id="loginForm" novalidate>
+      <div><label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+      <div><label for="loginPassword">كلمة السر</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <button class="ds-btn ds-btn--primary" type="submit">دخول</button>
+      <p class="cx-warn" id="loginError" role="alert" hidden></p>
+    </form>
+    <p class="cx-muted"><a href="#" id="showReset">نسيت كلمة السر؟</a></p>
+  </div>
+
+  <div class="cx-card">
+    <h2>حساب جديد</h2>
+    <form class="cx-form" id="registerForm" novalidate>
+      <div><label for="regName">الاسم (اختياري)</label><input id="regName" autocomplete="name"></div>
+      <div><label for="regEmail">البريد الإلكتروني</label><input id="regEmail" type="email" autocomplete="email" required></div>
+      <div><label for="regPassword">كلمة السر (٨ حروف على الأقل، حروف وأرقام)</label><input id="regPassword" type="password" autocomplete="new-password" required></div>
+      <button class="ds-btn ds-btn--primary" type="submit">أنشئ الحساب</button>
+      <p class="cx-warn" id="registerError" role="alert" hidden></p>
+    </form>
+  </div>
+
+  <div class="cx-card" id="resetCard" hidden>
+    <h2>استرجاع كلمة السر</h2>
+    <p class="cx-note">اكتب بريدك، والمتجر هو اللي هيبعتلك رابط الاسترجاع على واتساب. الرابط بيشتغل مرة واحدة وصلاحيته ٣٠ دقيقة.</p>
+    <form class="cx-form" id="resetForm" novalidate>
+      <div><label for="resetEmail">البريد الإلكتروني</label><input id="resetEmail" type="email" autocomplete="email" required></div>
+      <button class="ds-btn ds-btn--primary" type="submit">اطلب رابط الاسترجاع</button>
+      <p class="cx-note" id="resetNote" role="status" hidden></p>
+      <p class="cx-warn" id="resetError" role="alert" hidden></p>
+    </form>
+  </div>
+</div>
+
+<div id="signedIn" hidden>
+  <div class="cx-card">
+    <div class="cx-row"><div><small>مسجل باسم</small><br><strong id="whoEmail"></strong></div><button class="ds-btn" type="button" id="logoutBtn">خروج</button></div>
+  </div>
+  <h2 class="cx-h2">طلباتي</h2>
+  <div id="ordersBody"><p class="cx-muted">بنجيب طلباتك…</p></div>
+</div>
+</div></main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const show = (el, on) => { el.hidden = !on; };
+const fail = (el, message) => { el.textContent = message; el.hidden = false; };
+const money = (n) => `${Number(n || 0)} جنيه`;
+const stateText = {awaiting_payment: 'بانتظار تأكيد الدفع', paid: 'مدفوع', delivered: 'تم التسليم', cancelled: 'ملغي', refunded: 'مسترد'};
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {credentials: 'same-origin', headers: {'content-type': 'application/json', ...(options.headers || {})}, ...options});
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(body.error || 'request failed'), {status: response.status, body});
+  return body;
+}
+
+function renderOrders(orders) {
+  const body = $('ordersBody');
+  if (!orders.length) {
+    body.innerHTML = '<div class="cx-empty">مفيش طلبات على الحساب ده لسه. <a href="/products/">اختار منتج</a> وهيتسجل هنا أول ما تشتري.</div>';
+    return;
+  }
+  body.innerHTML = orders.map((order) => `<div class="cx-card" data-ref="${order.reference}">
+    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${stateText[order.state] || order.state}</span></div>
+    <div class="cx-row"><div>${order.items.map((i) => `${i.name} × ${i.qty}`).join('<br>')}</div><strong>${money(order.total)}</strong></div>
+    ${order.downloadLink ? `<div class="cx-actions"><a class="ds-btn ds-btn--primary" href="${order.downloadLink}">حمّل الملفات</a></div>` : `<p class="cx-muted">${order.paid ? 'الملفات بتتجهز، جرّب تحديث الصفحة بعد شوية.' : 'التحميل بيظهر أول ما المتجر يأكد استلام التحويل.'}</p>`}
+  </div>`).join('');
+}
+
+async function refresh() {
+  try {
+    const me = await api('/api/auth/me');
+    show($('signedOut'), false);
+    show($('signedIn'), true);
+    $('whoEmail').textContent = me.user.email;
+    renderOrders(me.orders || []);
+  } catch {
+    show($('signedOut'), true);
+    show($('signedIn'), false);
+  }
+}
+
+$('loginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const error = $('loginError'); error.hidden = true;
+  try {
+    await api('/api/auth/login', {method: 'POST', body: JSON.stringify({email: $('loginEmail').value.trim(), password: $('loginPassword').value})});
+    await refresh();
+  } catch (err) { fail(error, err.message); }
+});
+
+$('registerForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const error = $('registerError'); error.hidden = true;
+  try {
+    await api('/api/auth/register', {method: 'POST', body: JSON.stringify({email: $('regEmail').value.trim(), password: $('regPassword').value, name: $('regName').value.trim()})});
+    await refresh();
+  } catch (err) { fail(error, err.message); }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await api('/api/auth/logout', {method: 'POST'}).catch(() => {});
+  await refresh();
+});
+
+$('showReset').addEventListener('click', (event) => { event.preventDefault(); show($('resetCard'), true); $('resetEmail').value = $('loginEmail').value.trim(); });
+
+$('resetForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const error = $('resetError'); const note = $('resetNote');
+  error.hidden = true; note.hidden = true;
+  try {
+    const result = await api('/api/auth/reset-request', {method: 'POST', body: JSON.stringify({email: $('resetEmail').value.trim()})});
+    note.textContent = result.message;
+    note.hidden = false;
+  } catch (err) { fail(error, err.message); }
+});
+
+refresh();
+</script>
+</body></html>
