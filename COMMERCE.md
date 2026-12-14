@@ -163,3 +163,38 @@ file state and a stop/resume switch. `qa/admin-manage-qa.mjs` covers the endpoin
 switch, confirms the server then refuses an order for that product, flips it back,
 searches for a buyer, starts the download, and checks the 390px layout and the
 console (15 checks).
+
+## The hardening merge (phase 2 branch, now on the phase-3 branch)
+
+`delivery/phase2-hardening-20261214` carried three fixes that were written on a
+parallel branch after the phase-3 branch had already forked, so the phase-3 branch
+was running without them. They are merged in here:
+
+- **A paid download never dies of its own counter.** `bumpStats` catches a failed
+  write per product and returns what failed; `download.js` hands the count to
+  `waitUntil` when the runtime offers it. A buyer whose file is ready gets the
+  file even when the KV counter cannot be written.
+- **A brute-force counter on the seller gate.** `adminGate` keeps the constant-time
+  passphrase compare and adds a per-client limit (ten wrong passphrases in fifteen
+  minutes) and an account-wide one (sixty). Over the limit the caller is refused
+  with 429 before the comparison runs. A counter that cannot be read or written
+  never locks the seller out, and an unconfigured passphrase stays a 503.
+- **Security headers on every `/api/*` response**, from `json()`/`fail()` and from
+  `functions/api/_middleware.js` for the responses a handler builds by hand (the
+  file stream, the OPTIONS preflight). Pages does not apply a `_headers` file to
+  Functions, which is why this is code and not a config file.
+
+The three admin routes added in phase 3 (`products`, `customers`, `export`) were
+written before `adminGate` existed and still called the old synchronous gate; they
+now use `adminGate` like every other admin route. The dev server also runs the real
+`_middleware.js` and passes a `waitUntil`, so the local suites exercise the same
+path a deploy does.
+
+One more fix, found by the probe rather than by a test: `register` incremented its
+attempt counter *after* the duplicate-email check, so a repeated sign-up for an
+existing address answered 409 and was never counted, and the fifth-attempt limit
+could never be reached. The counter is now incremented before that check.
+
+`qa/security-regression-qa.mjs` holds all three together (64 checks), and
+`qa/security-gap-probe.mjs` measures the same three without asserting, so a
+regression shows up as a changed number as well as a failing suite.

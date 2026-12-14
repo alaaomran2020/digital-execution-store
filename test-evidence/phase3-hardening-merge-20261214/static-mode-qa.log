@@ -1,0 +1,15 @@
+ok     1 /cart/?add=restock-desk explains that the service needs a server
+ok     2 /cart/?add=restock-desk shows no raw error text
+ok     3 /cart/?add=restock-desk has no horizontal overflow at 390px
+ok     4 /account/ explains that the service needs a server
+ok     5 /account/ shows no raw error text
+ok     6 /account/ has no horizontal overflow at 390px
+ok     7 /reset/?t=whatever explains that the service needs a server
+ok     8 /reset/?t=whatever shows no raw error text
+ok     9 /reset/?t=whatever has no horizontal overflow at 390px
+ok    10 /admin/ explains that the service needs a server
+ok    11 /admin/ shows no raw error text
+ok    12 /admin/ has no horizontal overflow at 390px
+ok    13 the order page renders something on a static host
+ok    14 no console errors on a static host: 
+PASS 14 static-host checks: every commerce page explains itself without a backend, no raw errors, no overflow, no console errors

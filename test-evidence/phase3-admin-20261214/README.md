@@ -20,3 +20,7 @@ dev server.
 What is not covered here: a real Cloudflare run. These suites exercise the functions
 through `qa/commerce-dev-server.mjs`, which loads the same handler files. The
 difference on a real deploy is the KV and R2 bindings, and that has not been run yet.
+
+**Superseded:** this folder was recorded before `delivery/phase2-hardening-20261214`
+was merged into the phase-3 branch. The numbers in `index.json` here are the state
+at `9237080`. The current state is in `test-evidence/phase3-hardening-merge-20261214/`.

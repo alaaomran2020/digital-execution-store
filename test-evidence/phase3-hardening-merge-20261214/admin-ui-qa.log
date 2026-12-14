@@ -1,0 +1,16 @@
+ok     1 the products section is there
+ok     2 the customers section is there
+ok     3 the export section is there
+ok     4 a product with no file says so
+ok     5 a buyer from the orders appears in the customers list
+ok     6 the switch changes the button state
+ok     7 the row says the product is stopped
+ok     8 and the server refuses a new order for it
+ok     9 switching it back on lets orders through again
+ok    10 the search finds the buyer
+ok    11 and the list is not empty
+ok    12 the export button starts a download
+ok    13 and says the file is down
+ok    14 the panel has no horizontal overflow at 390px (0px)
+ok    15 no console errors: 
+PASS 15 admin UI checks: products with a working switch that blocks orders, customers with search, CSV download, 390px layout, no console errors

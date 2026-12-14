@@ -1,0 +1,235 @@
+{
+  "recordedAt": "2026-12-14T20:57:23+02:00",
+  "node": "v22.23.5",
+  "runCommit": "036a75c987734281be800a2095cfcda7930f6e9a",
+  "runBranch": "delivery/phase3-admin-20261214",
+  "mergedBranch": "delivery/phase2-hardening-20261214",
+  "mergeBase": "236c8d0",
+  "hardeningCommits": {
+    "b6117ed": "a paid download is never blocked by its own counter",
+    "e6642f7": "a brute-force counter on the seller gate",
+    "218f892": "security headers on every /api response"
+  },
+  "totalChecks": 603,
+  "allPassed": true,
+  "probe": {
+    "log": "test-evidence/phase3-hardening-merge-20261214/probe.log",
+    "sha256": "65437f22dfdf5f916f217151dd7481c449f481944076d48dd73e4ac3cd60b6a3",
+    "headers": {
+      "routeMethodPairs": 24,
+      "nosniff": 24,
+      "referrerPolicy": 24,
+      "xFrameOptions": 24,
+      "contentSecurityPolicy": 24,
+      "cacheControl": 24
+    },
+    "adminRateLimit": {
+      "routeMethodPairs": 14,
+      "throttled": 14
+    },
+    "authRateLimit": {
+      "login": true,
+      "register": true,
+      "resetRequest": true
+    },
+    "counterWriteFailure": {
+      "downloadStatus": 200,
+      "bytesServed": 14,
+      "statKeysWritten": 0
+    }
+  },
+  "suites": [
+    {
+      "suite": "security-regression-qa",
+      "command": "TEST_VERBOSE=1 node qa/security-regression-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/security-regression-qa.log",
+      "checks": 64,
+      "passed": 64,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "0d50bcfbec6cc730f1af690f89c1947486fb6e63b5677ca569b37a89fa216c0d",
+      "purpose": "one suite holding the three fixes together: headers on every route, a 429 on every admin route, a paid download surviving a refused counter",
+      "summary": "PASS 64 security regression checks: headers on all 24 API route pairs, a 429 on all 14 admin route pairs after ten guesses, and a paid download that survives a refused counter while a healthy one still counts"
+    },
+    {
+      "suite": "download-counter-qa",
+      "command": "TEST_VERBOSE=1 node qa/download-counter-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/download-counter-qa.log",
+      "checks": 12,
+      "passed": 12,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "e15ef32b488f16b4d08521964eb83962be3c2a373c44c2350f6f91451f882fc8",
+      "purpose": "a paid download is never blocked by its own counter; one product failing does not lose the others",
+      "summary": "PASS 12 download-counter checks: a paid download survives a failed counter (awaited and via waitUntil), a two-product order keeps the counter that worked, and a healthy counter still counts every real download"
+    },
+    {
+      "suite": "admin-gate-qa",
+      "command": "TEST_VERBOSE=1 node qa/admin-gate-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/admin-gate-qa.log",
+      "checks": 24,
+      "passed": 24,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "4e81f1e1cbaa9a192ff8d872845c2aa3ab273d4c0cef874fd375f90b17bb36b9",
+      "purpose": "ten wrong passphrases block that client, the right one waits out the window, a second client is unaffected, a KV that refuses writes never locks the seller out",
+      "summary": "PASS 24 admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted"
+    },
+    {
+      "suite": "api-headers-qa",
+      "command": "TEST_VERBOSE=1 node qa/api-headers-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/api-headers-qa.log",
+      "checks": 28,
+      "passed": 28,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "821605f533cfeba1f761bf7b14c9f9d56b6ce5704af4b094cf41089e6f8d6c72",
+      "purpose": "four security headers and no-store on JSON answers, errors, the streamed file and the OPTIONS preflight",
+      "summary": "PASS 28 api-header checks: JSON, errors, streamed files and the preflight all carry the security headers and no-store, and a header a handler set itself is never overwritten"
+    },
+    {
+      "suite": "register-limit-qa",
+      "command": "TEST_VERBOSE=1 node qa/register-limit-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/register-limit-qa.log",
+      "checks": 10,
+      "passed": 10,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "d859b5e0f2b4cac2f77d06c0ac0fcfa143c4405291d199c8880ca53276a3f442",
+      "purpose": "a sign-up attempt is counted before the duplicate check, so the fifth-attempt limit is reachable",
+      "summary": "PASS 10 sign-up limit checks: duplicates are counted, the sixth attempt is refused, another address is unaffected, a weak password is not counted, and the account still signs in"
+    },
+    {
+      "suite": "admin-manage-qa",
+      "command": "TEST_VERBOSE=1 node qa/admin-manage-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/admin-manage-qa.log",
+      "checks": 39,
+      "passed": 39,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "8a47a0a8871ba98c0b138e35dd6c8f6a2c9ac56404620fe5760b2aae88ba42be",
+      "purpose": "product list with file state, stop/resume blocking orders, customer list with no password data, CSV escaping and formula protection",
+      "summary": "PASS 39 admin management checks: seller gates, product list with file state, switching a product off blocks orders, customer list without any password data, CSV with BOM, escaping and formula protection"
+    },
+    {
+      "suite": "admin-ui-qa",
+      "command": "TEST_VERBOSE=1 node qa/admin-ui-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/admin-ui-qa.log",
+      "checks": 15,
+      "passed": 15,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "7dc5569e5dfc26f81b3201091c77169ba04c1f2de77854784bdff65505f2f4eb",
+      "purpose": "the panel in Chrome at 390px: the switch blocks orders, customers search, CSV download, no overflow, no console errors",
+      "summary": "PASS 15 admin UI checks: products with a working switch that blocks orders, customers with search, CSV download, 390px layout, no console errors"
+    },
+    {
+      "suite": "admin-summary-qa",
+      "command": "TEST_VERBOSE=1 node qa/admin-summary-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/admin-summary-qa.log",
+      "checks": 17,
+      "passed": 17,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "e158b206a96f15abbbcd9662e098c7a305f3a39a3b3dcc5e20d4d8a32a5d4db5",
+      "purpose": "seller gate, zero state on a fresh store, real counts only",
+      "summary": "PASS 17 admin summary checks: seller gate, zero on a fresh store, states, confirmed vs pending money, per-product rows, real download counts"
+    },
+    {
+      "suite": "static-mode-qa",
+      "command": "TEST_VERBOSE=1 node qa/static-mode-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/static-mode-qa.log",
+      "checks": 14,
+      "passed": 14,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "ced0ca184adddd905ba4450e23ed11440b594ac20257643697236c7aada623bb",
+      "purpose": "every commerce page explains itself on a static host",
+      "summary": "PASS 14 static-host checks: every commerce page explains itself without a backend, no raw errors, no overflow, no console errors"
+    },
+    {
+      "suite": "commerce-api-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-api-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/commerce-api-qa.log",
+      "checks": 74,
+      "passed": 74,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "a06ed0983cb5b6e3927cab82f98ab9aa29c935c9d99aa82bba671fc4de6899df",
+      "purpose": "create, unpaid has no link, confirm-and-mint, download gating, counter",
+      "summary": "PASS 74 commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-order override, multi-product order, real download counter"
+    },
+    {
+      "suite": "commerce-e2e-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-e2e-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/commerce-e2e-qa.log",
+      "checks": 72,
+      "passed": 72,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "fb05c7e7dbad0004edf6b54ebe3e371867696def86da3b13887139790e234006",
+      "purpose": "no page depends on the backend; cart to order over HTTP",
+      "summary": "PASS 72 end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product library reuse"
+    },
+    {
+      "suite": "commerce-entry-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-entry-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/commerce-entry-qa.log",
+      "checks": 89,
+      "passed": 89,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "fc407df041bfa766026752f65bf3b3090ce9d401736592a7dfef5383431c6d81",
+      "purpose": "no cart while the backend is off, one cart entry per paid product, free products routed away",
+      "summary": "PASS 89 commerce entry checks: no cart while the backend is off, one cart entry per paid product beside the WhatsApp action when it is on, free products routed away from the cart"
+    },
+    {
+      "suite": "accounts-api-qa",
+      "command": "TEST_VERBOSE=1 node qa/accounts-api-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/accounts-api-qa.log",
+      "checks": 50,
+      "passed": 50,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "f32c21f2a079068ce26af1ea964228a798b70bf095e90482fd5a1517c058a2c8",
+      "purpose": "hashed passwords, cookie flags, no enumeration, logout revokes, one-time reset, login rate limit",
+      "summary": "PASS 50 account checks: hashed passwords, session cookie flags, no account enumeration, orders in the account before and after sign-up, logout revokes, one-time reset that ends sessions, rate limiting"
+    },
+    {
+      "suite": "accounts-browser-qa",
+      "command": "TEST_VERBOSE=1 node qa/accounts-browser-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/accounts-browser-qa.log",
+      "checks": 22,
+      "passed": 22,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "aab9ccabdbca92bd2cfb2babbe3dc05ee667df8be123f83bce9f211a80d8c989",
+      "purpose": "sign-up, weak password, orders in طلباتي, download after confirmation, session after reload",
+      "summary": "PASS 22 account browser checks: sign-up, weak password refused, order in طلباتي before and after payment, account download, logout, one-time reset link, sign in with the new password, 390px layout, no console errors"
+    },
+    {
+      "suite": "commerce-browser-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-browser-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/commerce-browser-qa.log",
+      "checks": 35,
+      "passed": 35,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "281c571d44d21f941837c4b17a7b15d8ef113a2266ea8e2507716dd8fed66236",
+      "purpose": "cart add/qty, refused form, order reference in a real browser",
+      "summary": "PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before payment, confirm and upload, download link and bytes, admin gate and order list, 390px layout, no console errors"
+    },
+    {
+      "suite": "commerce-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-qa.mjs",
+      "log": "test-evidence/phase3-hardening-merge-20261214/commerce-qa.log",
+      "checks": 38,
+      "passed": 38,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "67c29b45ab943b6af4b5d944c65914eeb0150defaffa9a2939f53498f42698a2",
+      "purpose": "totals, references, state machine, payment instruction, no browser-side signing",
+      "summary": "PASS 38 commerce checks: totals, references, state machine, payment instruction, no browser-side signing"
+    }
+  ]
+}

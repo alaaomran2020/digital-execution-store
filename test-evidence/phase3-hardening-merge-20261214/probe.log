@@ -1,0 +1,51 @@
+== 1. security headers per /api route ==
+   404  GET /api/orders                    x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  POST /api/orders                   x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/orders              x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   404  POST /api/admin/confirm            x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   404  POST /api/admin/delivery           x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  DELETE /api/admin/delivery         x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   404  PUT /api/admin/upload              x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/upload              x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/library             x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  GET /api/stats                     x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  POST /api/auth/register            x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  POST /api/auth/login               x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  POST /api/auth/logout              x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   401  GET /api/auth/me                   x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  POST /api/auth/reset-request       x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  POST /api/auth/reset-complete      x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  POST /api/admin/resets             x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/resets              x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/summary             x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/products            x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  PUT /api/admin/products            x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/customers           x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   200  GET /api/admin/export              x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   400  GET /api/download                  x-content-type-options, referrer-policy, x-frame-options, content-security-policy, cache-control
+   ROUTES=24 nosniff=24 referrer-policy=24 x-frame-options=24 csp=24 cache-control=24
+== 2. rate limiting on admin routes (12 unauthenticated requests each) ==
+   GET /api/admin/orders          codes=401,429 429=true
+   POST /api/admin/confirm        codes=401,429 429=true
+   POST /api/admin/delivery       codes=401,429 429=true
+   DELETE /api/admin/delivery     codes=401,429 429=true
+   PUT /api/admin/upload          codes=401,429 429=true
+   GET /api/admin/upload          codes=401,429 429=true
+   GET /api/admin/library         codes=401,429 429=true
+   POST /api/admin/resets         codes=401,429 429=true
+   GET /api/admin/resets          codes=401,429 429=true
+   GET /api/admin/summary         codes=401,429 429=true
+   GET /api/admin/products        codes=401,429 429=true
+   PUT /api/admin/products        codes=401,429 429=true
+   GET /api/admin/customers       codes=401,429 429=true
+   GET /api/admin/export          codes=401,429 429=true
+   /api/auth/login              codes=401,429 429=true
+   /api/auth/register           codes=201,409,429 429=true
+   /api/auth/reset-request      codes=200,429 429=true
+   ADMIN_ROUTE_PAIRS=14 throttled=14 auth_routes_throttled=3/3
+== 3. download when the counter write throws ==
+   upload=200 {"slug":"restock-desk","key":"products/restock-desk/package.zip","ready":true,"s
+   confirm keys=reference,state,payment,download,warning download={"expiresAt":"2026-12-17T18:57:18.504Z","ready":true,"source":"product","reason":null,"size":14,"page":"http://127.0.0.1
+   order=201 confirm=200 download=200 bytes=14 body=PK-probe-bytes
+   stat keys written=0
+PROBE done — this prints the measured state, it asserts nothing

@@ -22,14 +22,35 @@ const ROUTES = [
   ['GET', '/api/admin/summary'], ['GET', '/api/admin/products'], ['PUT', '/api/admin/products'],
   ['GET', '/api/admin/customers'], ['GET', '/api/admin/export'], ['GET', '/api/download'],
 ];
-const ADMIN = [...new Set(ROUTES.filter(([, path]) => path.startsWith('/api/admin/')).map(([, path]) => path))];
+const ADMIN = [
+  ['GET', '/api/admin/orders'], ['POST', '/api/admin/confirm'], ['POST', '/api/admin/delivery'],
+  ['DELETE', '/api/admin/delivery'], ['PUT', '/api/admin/upload'], ['GET', '/api/admin/upload'],
+  ['GET', '/api/admin/library'], ['POST', '/api/admin/resets'], ['GET', '/api/admin/resets'],
+  ['GET', '/api/admin/summary'], ['GET', '/api/admin/products'], ['PUT', '/api/admin/products'],
+  ['GET', '/api/admin/customers'], ['GET', '/api/admin/export'],
+];
 const HEADERS = ['x-content-type-options', 'referrer-policy', 'x-frame-options', 'content-security-policy', 'cache-control'];
 
+// Ports are handed out in increasing order and never reused inside one run: a
+// closed server's port can be picked again by the OS, and a pooled keep-alive
+// connection to that origin then dies with "other side closed".
+let nextPort = 7000 + Math.floor(Math.random() * 300);
 const listen = async (env) => {
-  const {server} = createServer(env);
-  const port = 6300 + Math.floor(Math.random() * 200);
-  await new Promise((r) => server.listen(port, '127.0.0.1', r));
-  return {server, base: `http://127.0.0.1:${port}`};
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const port = nextPort;
+    nextPort += 1;
+    const {server} = createServer(env);
+    try {
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(port, '127.0.0.1', resolve);
+      });
+      return {server, base: `http://127.0.0.1:${port}`};
+    } catch {
+      try { server.close(); } catch { /* already down */ }
+    }
+  }
+  throw new Error('no free port for the test server');
 };
 const call = (base, method, path, {body, headers = {}} = {}) => fetch(`${base}${path}`, {
   method, headers: {'content-type': 'application/json', ...headers}, body: body === undefined ? undefined : JSON.stringify(body),
@@ -55,15 +76,17 @@ console.log(`   ROUTES=${ROUTES.length} nosniff=${withNoSniff} referrer-policy=$
 /* ---------- 2. rate limiting on admin routes ---------- */
 console.log('== 2. rate limiting on admin routes (12 unauthenticated requests each) ==');
 const rateRows = [];
-for (const path of ADMIN) {
+for (const [method, path] of ADMIN) {
+  // a fresh store per route, so one route's counter cannot answer for another
+  const fresh = await listen({SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: SECRET});
   const codes = [];
   for (let i = 0; i < 12; i += 1) {
-    const response = await call(base, 'GET', path);
-    codes.push(response.status);
+    codes.push((await call(fresh.base, method, path, {body: method === 'GET' || method === 'DELETE' ? undefined : {}, headers: {'cf-connecting-ip': '10.5.5.5'}})).status);
   }
+  fresh.server.close();
   const unique = [...new Set(codes)].sort();
-  rateRows.push({path, unique, throttled: unique.includes(429)});
-  console.log(`   ${path.padEnd(28)} codes=${unique.join(',')} 429=${unique.includes(429)}`);
+  rateRows.push({route: `${method} ${path}`, unique, throttled: unique.includes(429)});
+  console.log(`   ${`${method} ${path}`.padEnd(30)} codes=${unique.join(',')} 429=${unique.includes(429)}`);
 }
 // the same probe on the three auth routes that are meant to throttle
 const authThrottle = [];
@@ -74,7 +97,7 @@ for (const [path, body] of [['/api/auth/login', {email: 'probe@example.com', pas
   authThrottle.push({path, unique});
   console.log(`   ${path.padEnd(28)} codes=${unique.join(',')} 429=${unique.includes(429)}`);
 }
-console.log(`   ADMIN_ROUTES=${ADMIN.length} throttled=${rateRows.filter((r) => r.throttled).length} auth_routes_throttled=${authThrottle.filter((r) => r.unique.includes(429)).length}/3`);
+console.log(`   ADMIN_ROUTE_PAIRS=${ADMIN.length} throttled=${rateRows.filter((r) => r.throttled).length} auth_routes_throttled=${authThrottle.filter((r) => r.unique.includes(429)).length}/3`);
 
 /* ---------- 3. what a buyer gets when the counter write fails ---------- */
 console.log('== 3. download when the counter write throws ==');
