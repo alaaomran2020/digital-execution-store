@@ -7,12 +7,12 @@
 // for a product the seller has switched off, and says why. The page catches up
 // on the next build.
 import {json, fail, loadCatalogue, libraryState} from '../_lib.js';
-import {sellerGate} from '../_lib.js';
+import {adminGate} from '../_lib.js';
 
 const overrideKey = (slug) => `productoff:${slug}`;
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   let catalogue;
   try { catalogue = await loadCatalogue(env, request); } catch { return fail('catalogue unavailable', 503); }
@@ -53,7 +53,7 @@ export async function onRequestGet({request, env}) {
 }
 
 export async function onRequestPut({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   const body = await request.json().catch(() => null);
   const slug = String(body?.slug || '');

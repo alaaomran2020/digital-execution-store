@@ -2,10 +2,10 @@
 // A buyer who ordered without an account still shows up, marked as such, because
 // the seller needs the whole picture to answer a WhatsApp message.
 import {json, fail} from '../_lib.js';
-import {sellerGate} from '../_lib.js';
+import {adminGate} from '../_lib.js';
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   if (!env.ORDERS) return fail('orders are not configured', 503);
   const q = String(new URL(request.url).searchParams.get('q') || '').trim().toLowerCase();

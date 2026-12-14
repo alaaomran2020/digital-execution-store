@@ -15,8 +15,13 @@ export async function onRequestPost({request, env}) {
   if (problem) return fail(problem, 400);
   if (name.length > 80) return fail('الاسم طويل أوي', 400);
   if (await tooManyAttempts(env, 'register', email, 5, 900)) return fail('محاولات كتير، جرّب بعد شوية', 429);
-  if (await findUser(env, email)) return fail('البريد ده مسجل بالفعل. جرّب تسجيل الدخول', 409);
+  // Count the attempt before the duplicate check. It used to be noted only after
+  // it, so a repeated sign-up for an existing address answered 409 and was never
+  // counted: the fifth-attempt limit could not be reached and the form could be
+  // used to hammer the server (and the KDF) forever. Every attempt on an address
+  // now counts, whether it ends in a new account or in a duplicate refusal.
   await noteAttempt(env, 'register', email);
+  if (await findUser(env, email)) return fail('البريد ده مسجل بالفعل. جرّب تسجيل الدخول', 409);
   const user = {
     id: randomId(12),
     email,

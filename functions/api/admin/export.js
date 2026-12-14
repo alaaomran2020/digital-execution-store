@@ -2,7 +2,7 @@
 // Excel on Windows needs the BOM to read Arabic, and a field with a comma, a
 // quote or a newline has to be quoted or the file is silently wrong.
 import {fail} from '../_lib.js';
-import {sellerGate} from '../_lib.js';
+import {adminGate} from '../_lib.js';
 
 const cell = (value) => {
   const text = String(value ?? '');
@@ -13,7 +13,7 @@ const cell = (value) => {
 };
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   if (!env.ORDERS) return fail('orders are not configured', 503);
 

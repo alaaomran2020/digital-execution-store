@@ -114,7 +114,12 @@ export function createServer(env = {}) {
     const handlerName = methods[req.method];
     if (!handlerName) return json(res, {error: 'method not allowed'}, 405);
     const module = await load(file);
-    const response = await module[handlerName]({request, env: fullEnv, params: {}});
+    const middleware = await load('_middleware.js');
+    const deferred = [];
+    const context = {request, env: fullEnv, params: {}, waitUntil: (promise) => deferred.push(promise)};
+    context.next = () => module[handlerName](context);
+    const response = await middleware.onRequest(context);
+    if (deferred.length) await Promise.all(deferred.map((promise) => Promise.resolve(promise).catch(() => {})));
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   }
