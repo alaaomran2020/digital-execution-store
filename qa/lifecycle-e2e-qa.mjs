@@ -152,7 +152,44 @@ eq(mine.fileReady, true, 'الملف جاهز من ناحية الحساب');
 ok(String(mine.downloadLink || '').includes('/api/download'), 'الحساب يشوف رابط التنزيل بعد الدفع');
 eq((await fetch(BASE + mine.downloadLink)).status, 200, 'الرابط الموجود في الحساب ينزّل فعلاً');
 
-console.log(`\nPASS ${checks} فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي`);
+
+/* ---------- 9) حالات الفشل وإعادة المحاولة ---------- */
+stage('9) فشل وإعادة محاولة: تأكيد مكرر، رابط منتهي، استرجاع، منتج موقوف');
+const dup = await post('/api/admin/confirm', {reference: ref}, seller);
+eq(dup.status, 409, 'تأكيد تاني لنفس الطلب مرفوض 409: مفيش بيع مزدوج');
+ok(!dup.body?.download?.link || new URL(dup.body.download.link).searchParams.get('t') === token, 'التأكيد المرفوض ما عملش رابط جديد');
+const ordersAfterDup = await call('/api/admin/orders', {headers: seller});
+eq(ordersAfterDup.body.count, 1, 'طلب واحد في السجل بعد تأكيدين، مفيش ازدواج');
+
+const reissued = await post('/api/admin/delivery', {reference: ref, hours: 1}, seller);
+eq(reissued.status, 200, 'إعادة إصدار رابط: 200');
+const shortToken = new URL(String(reissued.body.download?.page || 'http://x/?t=none')).searchParams.get('t');
+const tokenId = shortToken.split('.')[0];
+const record = JSON.parse(await env.ORDERS.get(`dl:${tokenId}`));
+await env.ORDERS.put(`dl:${tokenId}`, JSON.stringify({...record, expiresAt: new Date(Date.now() - 60000).toISOString()}));
+const expired = await call(`/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(shortToken)}`);
+eq(expired.status, 410, 'الرابط المنتهي مرفوض 410');
+
+const revoked = await call('/api/admin/delivery', {method: 'DELETE', headers: {...seller, 'content-type': 'application/json'}, body: JSON.stringify({reference: ref})});
+eq(revoked.status, 200, 'استرجاع الرابط: 200');
+const afterRevokeCurrent = await call(`/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(shortToken)}`);
+eq(afterRevokeCurrent.status, 410, 'الرابط الحالي بعد الاسترجاع مرفوض 410');
+const afterRevokeOld = await call(`/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(token)}`);
+console.log(`   ملاحظة مُقاسة: الرابط الأقدم لنفس الطلب بعد الاسترجاع = ${afterRevokeOld.status}`);
+const buyerView = await call(`/api/orders?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent('x')}`);
+eq(buyerView.status, 404, 'صفحة الطلب بتوكن غلط مرفوضة 404');
+
+
+const offRes = await call('/api/admin/products', {method: 'PUT', headers: {...seller, 'content-type': 'application/json'}, body: JSON.stringify({slug: 'business-os-unified', available: false})});
+eq(offRes.status, 200, 'البائع وقف المنتج: 200');
+const blockedOrder = await post('/api/orders', {items: [{slug: 'business-os-unified', qty: 1}], customer: {name: 'عميل', phone: '01000000003'}});
+ok([400, 409, 410, 422].includes(blockedOrder.status), `الطلب على منتج موقوف مرفوض (${blockedOrder.status})`);
+const onRes = await call('/api/admin/products', {method: 'PUT', headers: {...seller, 'content-type': 'application/json'}, body: JSON.stringify({slug: 'business-os-unified', available: true})});
+eq(onRes.status, 200, 'البائع رجّع المنتج: 200');
+const retryOrder = await post('/api/orders', {items: [{slug: 'business-os-unified', qty: 1}], customer: {name: 'عميل', phone: '01000000003'}});
+eq(retryOrder.status, 201, 'بعد الرجوع المنتج بيتباع تاني: 201');
+
+console.log(`\nPASS ${checks} فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي → تأكيد مكرر → رابط منتهي → استرجاع → منتج موقوف ورجوعه`);
 ws.close();
 chrome.kill('SIGKILL');
 server.close();
