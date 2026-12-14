@@ -1,5 +1,5 @@
 import {json, fail} from '../_lib.js';
-import {sellerGate} from '../_lib.js';
+import {adminGate} from '../_lib.js';
 import {normaliseEmail, validEmail, findUser, randomId, sha256, resetKey, sameOrigin, requireJson} from '../_auth.js';
 
 const TTL_MINUTES = 30;
@@ -8,7 +8,7 @@ const TTL_MINUTES = 30;
  * hash is stored, so the link cannot be read back later — if it is lost, issue
  * another one. Nothing here can read or set a password. */
 export async function onRequestPost({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
@@ -25,7 +25,7 @@ export async function onRequestPost({request, env}) {
 }
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   const rows = [];
   for (const {name} of (await env.ORDERS.list({prefix: 'resetreq:'})).keys) {

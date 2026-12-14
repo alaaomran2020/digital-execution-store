@@ -1,8 +1,8 @@
 // GET /api/admin/orders — the seller's list. Gated by the passphrase header.
-import {json, fail, sellerGate, readOrder} from '../_lib.js';
+import {json, fail, adminGate, readOrder} from '../_lib.js';
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   const list = await env.ORDERS.list({prefix: 'order:'});
   const orders = [];

@@ -2,13 +2,13 @@
 // counted from the orders on the server. Nothing is seeded and nothing is
 // estimated: an order that is not confirmed is not counted as revenue.
 import {json, fail, readOrder} from '../_lib.js';
-import {sellerGate} from '../_lib.js';
+import {adminGate} from '../_lib.js';
 
 const DAY = 86400000;
 const dayKey = (iso) => String(iso || '').slice(0, 10);
 
 export async function onRequestGet({request, env}) {
-  const gate = sellerGate(request, env);
+  const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   if (!env.ORDERS) return fail('orders are not configured', 503);
 
