@@ -442,6 +442,16 @@ export async function verifyDelivery(env, token, {reference} = {}) {
   const signatureOk = b64url(expected) === signature && record.reference === reference;
   if (!signatureOk) return {ok: false, status: 403, reason: 'bad signature or wrong order'};
   if (record.revokedAt) return {ok: false, status: 410, reason: 'revoked'};
+  /* The token is not the authority: the order is. A link is alive only while the
+     order still says it is — paid or delivered, not revoked, and this token is the
+     one the order currently carries. Without the last condition a revocation killed
+     only the newest link and every link issued before it kept downloading, so a link
+     that had leaked stayed usable after the seller pulled it. */
+  const order = await readOrder(env, record.reference);
+  if (!order) return {ok: false, status: 410, reason: 'order is gone'};
+  if (order.delivery?.revokedAt) return {ok: false, status: 410, reason: 'revoked'};
+  if (order.delivery?.tokenId && order.delivery.tokenId !== tokenId) return {ok: false, status: 410, reason: 'superseded'};
+  if (order.state !== 'paid' && order.state !== 'delivered') return {ok: false, status: 410, reason: 'order is not paid'};
   if (new Date(record.expiresAt).getTime() <= Date.now()) return {ok: false, status: 410, reason: 'expired'};
   return {ok: true, record};
 }

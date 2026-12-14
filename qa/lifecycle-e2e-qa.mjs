@@ -175,7 +175,13 @@ eq(revoked.status, 200, 'استرجاع الرابط: 200');
 const afterRevokeCurrent = await call(`/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(shortToken)}`);
 eq(afterRevokeCurrent.status, 410, 'الرابط الحالي بعد الاسترجاع مرفوض 410');
 const afterRevokeOld = await call(`/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(token)}`);
-console.log(`   ملاحظة مُقاسة: الرابط الأقدم لنفس الطلب بعد الاسترجاع = ${afterRevokeOld.status}`);
+eq(afterRevokeOld.status, 410, 'الرابط الأقدم لنفس الطلب مرفوض كمان 410: الاسترجاع بيبطل كل روابط الطلب');
+const regrant = await post('/api/admin/delivery', {reference: ref, hours: 1}, seller);
+eq(regrant.status, 200, 'إعادة الإصدار بعد الاسترجاع: 200');
+const regrantToken = new URL(String(regrant.body.download?.page || 'http://x/?t=none')).searchParams.get('t');
+eq((await fetch(`${BASE}/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(regrantToken)}`)).status, 200, 'المشتري اللي دفع رجع ينزّل بعد إعادة الإصدار');
+const reconfirm = await post('/api/admin/confirm', {reference: ref}, seller);
+console.log(`   إعادة تأكيد الدفع بعد الاسترجاع = ${reconfirm.status} (المسار المتاح للبائع هو إعادة إصدار الرابط)`);
 const buyerView = await call(`/api/orders?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent('x')}`);
 eq(buyerView.status, 404, 'صفحة الطلب بتوكن غلط مرفوضة 404');
 
@@ -188,6 +194,9 @@ const onRes = await call('/api/admin/products', {method: 'PUT', headers: {...sel
 eq(onRes.status, 200, 'البائع رجّع المنتج: 200');
 const retryOrder = await post('/api/orders', {items: [{slug: 'business-os-unified', qty: 1}], customer: {name: 'عميل', phone: '01000000003'}});
 eq(retryOrder.status, 201, 'بعد الرجوع المنتج بيتباع تاني: 201');
+// إيقاف منتج ما بيقفلش باب مشتري دفع: الرابط اللي في إيده لازم يفضل شغال.
+const stillWorks = await fetch(`${BASE}/api/download?ref=${encodeURIComponent(ref)}&t=${encodeURIComponent(regrantToken)}`);
+eq(stillWorks.status, 200, 'إيقاف المنتج ما بيمنعش مشتري دفع من التنزيل');
 
 console.log(`\nPASS ${checks} فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي → تأكيد مكرر → رابط منتهي → استرجاع → منتج موقوف ورجوعه`);
 ws.close();
