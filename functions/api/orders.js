@@ -11,6 +11,13 @@ export async function onRequestPost({request, env}) {
   try { catalogue = await loadCatalogue(env, request); } catch { return fail('catalogue unavailable', 503); }
   const cart = validateCart(body?.items, catalogue);
   if (cart.error) return fail(cart.error);
+  // a product the seller switched off from the panel cannot be ordered, even
+  // though the static page still shows it until the next build
+  for (const item of cart.items) {
+    if (await env.ORDERS.get(`productoff:${item.slug}`)) {
+      return fail('المنتج ده مش متاح للطلب دلوقتي. كلّم المتجر على واتساب.', 409);
+    }
+  }
   const who = validateCustomer(body?.customer);
   if (who.error) return fail(who.error);
   const {order, buyerToken} = await createOrder(env, {items: cart.items, customer: who.customer});

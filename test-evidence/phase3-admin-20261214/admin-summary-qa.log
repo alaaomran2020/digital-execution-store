@@ -1,0 +1,18 @@
+ok     1 the summary is seller-only
+ok     2 the seller reads the summary
+ok     3 a fresh store reports zero orders
+ok     4 and zero confirmed revenue
+ok     5 and no product rows
+ok     6 daily counts are an array
+ok     7 three orders are counted
+ok     8 one is still waiting for payment
+ok     9 two are paid
+ok    10 confirmed revenue counts only the paid orders
+ok    11 pending revenue is kept separate
+ok    12 three different buyers
+ok    13 the product row counts every order of it
+ok    14 and the copies sold
+ok    15 but only the confirmed money
+ok    16 the second product counts its own confirmed money
+ok    17 a real download shows up in the report
+PASS 17 admin summary checks: seller gate, zero on a fresh store, states, confirmed vs pending money, per-product rows, real download counts

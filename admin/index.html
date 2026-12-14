@@ -26,6 +26,25 @@
   <div class="cx-card">
     <div id="summaryCards" class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px"></div>
     <div id="productReport"></div>
+    <div class="cx-card" style="margin-top:12px">
+      <h3 style="margin:0 0 8px">العملاء</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
+        <input id="customerQuery" placeholder="ابحث بالبريد أو الاسم أو الموبايل" style="flex:1 1 200px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+        <button class="ds-btn" type="button" id="customerSearch">بحث</button>
+      </div>
+      <div id="customerRows"></div>
+    </div>
+    <div class="cx-card" style="margin-top:12px">
+      <h3 style="margin:0 0 8px">تصدير الطلبات</h3>
+      <p class="cx-muted" style="margin:0 0 10px">ملف CSV بكل الطلبات، بترميز يقرأه إكسل العربي.</p>
+      <button class="ds-btn" type="button" id="exportBtn">نزّل CSV</button>
+      <p id="exportOut" class="cx-muted" style="margin:8px 0 0" hidden></p>
+    </div>
+    <div class="cx-card" style="margin-top:12px">
+      <h3 style="margin:0 0 8px">المنتجات الرقمية</h3>
+      <p class="cx-muted" style="margin:0 0 10px">الملف وحالته والمبيعات. لو وقفت منتج، السيرفر بيرفض أي طلب جديد عليه لحد ما ترجّعه (الصفحة الثابتة بتتحدّث في البناء اللي بعده).</p>
+      <div id="productRows"></div>
+    </div>
     <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button></div>
     <div class="cx-card" style="margin-top:12px">
       <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
@@ -91,6 +110,8 @@ async function load(){
   try{
     const data=await apiSellerOrders(secret);
     loadSummary();
+    loadProducts();
+    loadCustomers();
     gateCard.hidden=true;
     panel.hidden=false;
     summary.textContent=`${data.count} طلب على السيرفر.`;
@@ -206,6 +227,58 @@ if (!(await backendAvailable())) {
   const card = document.getElementById('gateCard');
   if (card) card.innerHTML = `<p class="cx-warn" role="status">${STATIC_NOTICE}</p>`;
 }
+
+async function loadProducts(){
+  const box=document.getElementById('productRows');
+  try{
+    const response=await fetch('/api/admin/products',{headers:{'x-seller-passphrase':secret},cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||'products failed');
+    box.innerHTML=data.products.map((p)=>`<div data-slug="${p.slug}" style="border-top:1px solid #e5e7eb;padding:10px 0">
+      <strong>${p.name}</strong> — ${p.price} جنيه<br>
+      <small>الملف: ${p.file.ready?`جاهز (${p.file.size} بايت)`:'مش مرفوع'} · طلبات: ${p.orders} · مؤكد: ${p.confirmedOrders} · مبيعات مؤكدة: ${p.confirmedRevenue} جنيه · تحميلات: ${p.downloads}</small><br>
+      <button class="ds-btn" type="button" data-toggle="${p.slug}" data-available="${p.available}">${p.available?'وقّف الطلب':'رجّع الطلب'}</button>
+      ${p.available?'':`<span class="cx-warn" style="margin-inline-start:8px">موقوف${p.offReason?': '+p.offReason:''}</span>`}
+    </div>`).join('');
+    box.querySelectorAll('[data-toggle]').forEach((button)=>{
+      button.onclick=async()=>{
+        const slug=button.dataset.toggle;
+        const available=button.dataset.available!=='true';
+        const response=await fetch('/api/admin/products',{method:'PUT',headers:{'content-type':'application/json','x-seller-passphrase':secret},body:JSON.stringify({slug,available,note:available?'':'مراجعة'})});
+        if(!response.ok){const body=await response.json().catch(()=>({}));alert(body.error||'مش قادر أغيّر الحالة');}
+        loadProducts();
+      };
+    });
+  }catch(error){ box.innerHTML=`<p class="cx-warn">مش قادر أجيب المنتجات: ${error.message}</p>`; }
+}
+
+async function loadCustomers(query=''){
+  const box=document.getElementById('customerRows');
+  try{
+    const response=await fetch('/api/admin/customers'+(query?`?q=${encodeURIComponent(query)}`:''),{headers:{'x-seller-passphrase':secret},cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||'customers failed');
+    box.innerHTML=data.customers.length?data.customers.map((c)=>`<div style="border-top:1px solid #e5e7eb;padding:8px 0"><strong>${c.name||'بدون اسم'}</strong>${c.hasAccount?' · حساب':''}<br><small dir="ltr">${c.email}</small><br><small>طلبات: ${c.orders} · مؤكد: ${c.confirmed} جنيه${c.phone?' · '+c.phone:''}</small></div>`).join(''):'<p class="cx-muted">مفيش عملاء مطابقين.</p>';
+  }catch(error){ box.innerHTML=`<p class="cx-warn">مش قادر أجيب العملاء: ${error.message}</p>`; }
+}
+
+document.getElementById('customerSearch').onclick=()=>loadCustomers(document.getElementById('customerQuery').value.trim());
+document.getElementById('customerQuery').addEventListener('keydown',(event)=>{ if(event.key==='Enter'){ event.preventDefault(); loadCustomers(event.target.value.trim()); }});
+document.getElementById('exportBtn').onclick=async()=>{
+  const out=document.getElementById('exportOut');
+  out.hidden=false; out.textContent='بنجهّز الملف…';
+  try{
+    const response=await fetch('/api/admin/export',{headers:{'x-seller-passphrase':secret}});
+    if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.error||'export failed');}
+    const blob=await response.blob();
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download=`orders-${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    out.textContent='اتنزّل.';
+  }catch(error){ out.textContent='مش قادر أصدّر: '+error.message; }
+};
 
 document.getElementById('resetForm').addEventListener('submit', async (event) => {
   event.preventDefault();

@@ -136,3 +136,30 @@ reset requests, per-product orders/copies/confirmed money/downloads, and the las
 30 days of order counts. Confirmed money is only what the seller confirmed;
 nothing is seeded and nothing is estimated. The admin panel renders it as cards
 plus a stacked per-product list that reads at 390px.
+
+## Managing the store from the panel (phase 3)
+
+Three more seller-gated endpoints, all of them refusing without the passphrase:
+
+- `GET /api/admin/products` — every product in `data/products.json` with its price,
+  whether its file is in the FILES bucket (`ready`, size), how many orders and
+  confirmed orders it has, confirmed money, and downloads.
+- `PUT /api/admin/products` — `{slug, available, note}`. Turning a product off writes
+  `productoff:<slug>` to the ORDERS namespace; `POST /api/orders` then refuses that
+  slug with 409 and a neutral message («المنتج ده مش متاح للطلب دلوقتي. كلّم المتجر
+  على واتساب.»). Turning it back on deletes the key. The static product page is not
+  rewritten — it changes on the next build, which is honest about the fact that a
+  file host cannot run code.
+- `GET /api/admin/customers?q=` — accounts and guest buyers merged on the email,
+  with order counts and confirmed money. No password hash, no salt, no session ever
+  leaves this endpoint.
+- `GET /api/admin/export` — every order as CSV: UTF-8 BOM, CRLF, quoted fields, and a
+  leading `'` on any cell that starts with `=`, `+`, `-` or `@` so a buyer's name
+  cannot become a formula in the seller's spreadsheet.
+
+The panel now has a customers search, a CSV button and a per-product row with the
+file state and a stop/resume switch. `qa/admin-manage-qa.mjs` covers the endpoints
+(39 checks) and `qa/admin-ui-qa.mjs` drives the real page in Chrome: it flips a
+switch, confirms the server then refuses an order for that product, flips it back,
+searches for a buyer, starts the download, and checks the 390px layout and the
+console (15 checks).
