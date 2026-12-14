@@ -8,7 +8,20 @@
     "afterMeasured": 360,
     "attemptsSimulated": 43200,
     "writesWhileLocked": 0,
-    "writesOnSuccess": 0
+    "writesOnSuccess": 0,
+    "note": "simulated with a fake clock inside the suite, not read from a deployment",
+    "checks": 23,
+    "covers": [
+      "correct passphrase opens the door and writes nothing",
+      "ten wrong guesses from one client cost ten writes and close that client",
+      "a blocked attempt writes nothing",
+      "a second client is not punished for the first",
+      "the account-wide lock closes at sixty wrong guesses for sixty writes",
+      "a hundred attempts behind the closed door write nothing",
+      "the door reopens when the block expires",
+      "the second block is longer than the first (30 min vs 15)",
+      "a simulated day of continuous guessing stays under 500 writes"
+    ]
   },
   "findings": {
     "closed": [
@@ -88,5 +101,20 @@
       "sha256": "167429b0da25504089c50591d3e8ce414d8484c04be8672910263ef0a2968d33",
       "purpose": "the twenty acceptance items, re-run after the gate change"
     }
-  ]
+  ],
+  "handoff": {
+    "candidateBranch": "delivery/publish-candidate-20261214",
+    "identicalAlready": [
+      "functions/api/orders.js",
+      "functions/api/download.js",
+      "functions/api/admin/upload.js",
+      "qa/commerce-dev-server.mjs",
+      "qa/store-qa.mjs"
+    ],
+    "needsMyVersion": [
+      "functions/api/_lib.js",
+      "qa/gate-writes-qa.mjs"
+    ],
+    "candidateLibHas": "the two-key gate (rladmin:<bucket>) the other worker wrote"
+  }
 }

@@ -105,18 +105,22 @@ measured.
 - The per-client counts live inside the same record (bounded to 20 clients), so a
   client limit costs no second key.
 
-**Measured after the change** (`qa/gate-writes-qa.mjs`, fake clock, 43,200 attempts
-across 24 hours, one every two seconds):
+**Measured after the change** — and this is a simulation, not a reading from a
+deployment: `qa/gate-writes-qa.mjs` puts a fake clock in front of the real handlers and
+runs 43,200 attempts across 24 hours, one every two seconds. The write counts are exact
+for the code path; the day is simulated, because time is advanced by the test rather
+than waited out.
 
 | | before | after |
 | --- | --- | --- |
-| KV writes for a day of guessing | 11,520 (worst case), 950 measured | **360 measured** |
+| KV writes for a day of guessing | 11,520 (worst case), 950 in the same simulation | **360 in the same simulation** |
 | writes while the gate is locked | one per attempt | **zero** |
 | writes for a correct passphrase | two (the old code noted on success paths too) | **zero** |
 | seller back in after a block | n/a | yes, when the block expires, with no manual reset |
 
-360 is 36% of the free allowance and leaves room for real traffic. It is a measured
-number, and the suite fails if a change pushes the day past 500.
+360 is 36% of the free allowance and leaves room for real traffic. It is a simulated
+day, reproduced by the suite, which fails if a change pushes it past 500. A real
+deployment's number would come from Cloudflare's own KV metrics.
 
 ## Finding 1 (open): remediation plan
 
