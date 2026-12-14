@@ -1,0 +1,286 @@
+ok     1 home: has a <title>
+ok     2 home: has a meta description
+ok     3 home: exactly one h1 (found 1)
+ok     4 home: declares lang=ar dir=rtl
+ok     5 home: every JSON-LD block parses
+ok     6 home: canonical is absolute on https://digital-execution.cc
+ok     7 home: carries structured data
+ok     8 home: has og:title and og:description
+ok     9 home: og:url matches the canonical
+ok    10 home: has a twitter card
+ok    11 home: is indexable (robots says "index,follow")
+ok    12 home: structured data names the business and the site
+ok    13 catalogue: has a <title>
+ok    14 catalogue: has a meta description
+ok    15 catalogue: exactly one h1 (found 1)
+ok    16 catalogue: declares lang=ar dir=rtl
+ok    17 catalogue: every JSON-LD block parses
+ok    18 catalogue: canonical is absolute on https://digital-execution.cc
+ok    19 catalogue: carries structured data
+ok    20 catalogue: has og:title and og:description
+ok    21 catalogue: og:url matches the canonical
+ok    22 catalogue: has a twitter card
+ok    23 catalogue: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok    24 catalogue: structured data lists what the page holds
+ok    25 restock-desk: has a <title>
+ok    26 restock-desk: has a meta description
+ok    27 restock-desk: exactly one h1 (found 1)
+ok    28 restock-desk: declares lang=ar dir=rtl
+ok    29 restock-desk: every JSON-LD block parses
+ok    30 restock-desk: canonical is absolute on https://digital-execution.cc
+ok    31 restock-desk: carries structured data
+ok    32 restock-desk: has og:title and og:description
+ok    33 restock-desk: og:url matches the canonical
+ok    34 restock-desk: has a twitter card
+ok    35 restock-desk: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok    36 restock-desk: structured data names the thing sold
+ok    37 restock-desk: structured data carries the breadcrumb trail
+ok    38 restock-desk: the offer carries a price and a currency
+ok    39 career-kit: has a <title>
+ok    40 career-kit: has a meta description
+ok    41 career-kit: exactly one h1 (found 1)
+ok    42 career-kit: declares lang=ar dir=rtl
+ok    43 career-kit: every JSON-LD block parses
+ok    44 career-kit: is kept out of the index (robots says "noindex,nofollow")
+ok    45 lawyer-professional-toolkit: has a <title>
+ok    46 lawyer-professional-toolkit: has a meta description
+ok    47 lawyer-professional-toolkit: exactly one h1 (found 1)
+ok    48 lawyer-professional-toolkit: declares lang=ar dir=rtl
+ok    49 lawyer-professional-toolkit: every JSON-LD block parses
+ok    50 lawyer-professional-toolkit: is kept out of the index (robots says "noindex,nofollow")
+ok    51 agricultural-engineer-toolkit: has a <title>
+ok    52 agricultural-engineer-toolkit: has a meta description
+ok    53 agricultural-engineer-toolkit: exactly one h1 (found 1)
+ok    54 agricultural-engineer-toolkit: declares lang=ar dir=rtl
+ok    55 agricultural-engineer-toolkit: every JSON-LD block parses
+ok    56 agricultural-engineer-toolkit: is kept out of the index (robots says "noindex,nofollow")
+ok    57 teacher-professional-toolkit: has a <title>
+ok    58 teacher-professional-toolkit: has a meta description
+ok    59 teacher-professional-toolkit: exactly one h1 (found 1)
+ok    60 teacher-professional-toolkit: declares lang=ar dir=rtl
+ok    61 teacher-professional-toolkit: every JSON-LD block parses
+ok    62 teacher-professional-toolkit: is kept out of the index (robots says "noindex,nofollow")
+ok    63 freelancer-business-os: has a <title>
+ok    64 freelancer-business-os: has a meta description
+ok    65 freelancer-business-os: exactly one h1 (found 1)
+ok    66 freelancer-business-os: declares lang=ar dir=rtl
+ok    67 freelancer-business-os: every JSON-LD block parses
+ok    68 freelancer-business-os: canonical is absolute on https://digital-execution.cc
+ok    69 freelancer-business-os: carries structured data
+ok    70 freelancer-business-os: has og:title and og:description
+ok    71 freelancer-business-os: og:url matches the canonical
+ok    72 freelancer-business-os: has a twitter card
+ok    73 freelancer-business-os: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok    74 freelancer-business-os: structured data names the thing sold
+ok    75 freelancer-business-os: structured data carries the breadcrumb trail
+ok    76 freelancer-business-os: the offer carries a price and a currency
+ok    77 social-seller-ecommerce-os: has a <title>
+ok    78 social-seller-ecommerce-os: has a meta description
+ok    79 social-seller-ecommerce-os: exactly one h1 (found 1)
+ok    80 social-seller-ecommerce-os: declares lang=ar dir=rtl
+ok    81 social-seller-ecommerce-os: every JSON-LD block parses
+ok    82 social-seller-ecommerce-os: canonical is absolute on https://digital-execution.cc
+ok    83 social-seller-ecommerce-os: carries structured data
+ok    84 social-seller-ecommerce-os: has og:title and og:description
+ok    85 social-seller-ecommerce-os: og:url matches the canonical
+ok    86 social-seller-ecommerce-os: has a twitter card
+ok    87 social-seller-ecommerce-os: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok    88 social-seller-ecommerce-os: structured data names the thing sold
+ok    89 social-seller-ecommerce-os: structured data carries the breadcrumb trail
+ok    90 social-seller-ecommerce-os: the offer carries a price and a currency
+ok    91 clinic-medical-center-os: has a <title>
+ok    92 clinic-medical-center-os: has a meta description
+ok    93 clinic-medical-center-os: exactly one h1 (found 1)
+ok    94 clinic-medical-center-os: declares lang=ar dir=rtl
+ok    95 clinic-medical-center-os: every JSON-LD block parses
+ok    96 clinic-medical-center-os: is kept out of the index (robots says "noindex,nofollow")
+ok    97 graphic-designer-business-os: has a <title>
+ok    98 graphic-designer-business-os: has a meta description
+ok    99 graphic-designer-business-os: exactly one h1 (found 1)
+ok   100 graphic-designer-business-os: declares lang=ar dir=rtl
+ok   101 graphic-designer-business-os: every JSON-LD block parses
+ok   102 graphic-designer-business-os: is kept out of the index (robots says "noindex,nofollow")
+ok   103 professional-services-office-os: has a <title>
+ok   104 professional-services-office-os: has a meta description
+ok   105 professional-services-office-os: exactly one h1 (found 1)
+ok   106 professional-services-office-os: declares lang=ar dir=rtl
+ok   107 professional-services-office-os: every JSON-LD block parses
+ok   108 professional-services-office-os: canonical is absolute on https://digital-execution.cc
+ok   109 professional-services-office-os: carries structured data
+ok   110 professional-services-office-os: has og:title and og:description
+ok   111 professional-services-office-os: og:url matches the canonical
+ok   112 professional-services-office-os: has a twitter card
+ok   113 professional-services-office-os: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   114 professional-services-office-os: structured data names the thing sold
+ok   115 professional-services-office-os: structured data carries the breadcrumb trail
+ok   116 professional-services-office-os: the offer carries a price and a currency
+ok   117 utility-billing-system: has a <title>
+ok   118 utility-billing-system: has a meta description
+ok   119 utility-billing-system: exactly one h1 (found 1)
+ok   120 utility-billing-system: declares lang=ar dir=rtl
+ok   121 utility-billing-system: every JSON-LD block parses
+ok   122 utility-billing-system: canonical is absolute on https://digital-execution.cc
+ok   123 utility-billing-system: carries structured data
+ok   124 utility-billing-system: has og:title and og:description
+ok   125 utility-billing-system: og:url matches the canonical
+ok   126 utility-billing-system: has a twitter card
+ok   127 utility-billing-system: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   128 utility-billing-system: structured data names the thing sold
+ok   129 utility-billing-system: structured data carries the breadcrumb trail
+ok   130 utility-billing-system: the offer carries a price and a currency
+ok   131 inventory-system: has a <title>
+ok   132 inventory-system: has a meta description
+ok   133 inventory-system: exactly one h1 (found 1)
+ok   134 inventory-system: declares lang=ar dir=rtl
+ok   135 inventory-system: every JSON-LD block parses
+ok   136 inventory-system: canonical is absolute on https://digital-execution.cc
+ok   137 inventory-system: carries structured data
+ok   138 inventory-system: has og:title and og:description
+ok   139 inventory-system: og:url matches the canonical
+ok   140 inventory-system: has a twitter card
+ok   141 inventory-system: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   142 inventory-system: structured data names the thing sold
+ok   143 inventory-system: structured data carries the breadcrumb trail
+ok   144 inventory-system: the offer carries a price and a currency
+ok   145 sales-invoicing-system: has a <title>
+ok   146 sales-invoicing-system: has a meta description
+ok   147 sales-invoicing-system: exactly one h1 (found 1)
+ok   148 sales-invoicing-system: declares lang=ar dir=rtl
+ok   149 sales-invoicing-system: every JSON-LD block parses
+ok   150 sales-invoicing-system: canonical is absolute on https://digital-execution.cc
+ok   151 sales-invoicing-system: carries structured data
+ok   152 sales-invoicing-system: has og:title and og:description
+ok   153 sales-invoicing-system: og:url matches the canonical
+ok   154 sales-invoicing-system: has a twitter card
+ok   155 sales-invoicing-system: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   156 sales-invoicing-system: structured data names the thing sold
+ok   157 sales-invoicing-system: structured data carries the breadcrumb trail
+ok   158 sales-invoicing-system: the offer carries a price and a currency
+ok   159 expenses-profit-system: has a <title>
+ok   160 expenses-profit-system: has a meta description
+ok   161 expenses-profit-system: exactly one h1 (found 1)
+ok   162 expenses-profit-system: declares lang=ar dir=rtl
+ok   163 expenses-profit-system: every JSON-LD block parses
+ok   164 expenses-profit-system: canonical is absolute on https://digital-execution.cc
+ok   165 expenses-profit-system: carries structured data
+ok   166 expenses-profit-system: has og:title and og:description
+ok   167 expenses-profit-system: og:url matches the canonical
+ok   168 expenses-profit-system: has a twitter card
+ok   169 expenses-profit-system: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   170 expenses-profit-system: structured data names the thing sold
+ok   171 expenses-profit-system: structured data carries the breadcrumb trail
+ok   172 expenses-profit-system: the offer carries a price and a currency
+ok   173 wholesale-accounts-system: has a <title>
+ok   174 wholesale-accounts-system: has a meta description
+ok   175 wholesale-accounts-system: exactly one h1 (found 1)
+ok   176 wholesale-accounts-system: declares lang=ar dir=rtl
+ok   177 wholesale-accounts-system: every JSON-LD block parses
+ok   178 wholesale-accounts-system: canonical is absolute on https://digital-execution.cc
+ok   179 wholesale-accounts-system: carries structured data
+ok   180 wholesale-accounts-system: has og:title and og:description
+ok   181 wholesale-accounts-system: og:url matches the canonical
+ok   182 wholesale-accounts-system: has a twitter card
+ok   183 wholesale-accounts-system: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   184 wholesale-accounts-system: structured data names the thing sold
+ok   185 wholesale-accounts-system: structured data carries the breadcrumb trail
+ok   186 wholesale-accounts-system: the offer carries a price and a currency
+ok   187 business-excel-bundle: has a <title>
+ok   188 business-excel-bundle: has a meta description
+ok   189 business-excel-bundle: exactly one h1 (found 1)
+ok   190 business-excel-bundle: declares lang=ar dir=rtl
+ok   191 business-excel-bundle: every JSON-LD block parses
+ok   192 business-excel-bundle: canonical is absolute on https://digital-execution.cc
+ok   193 business-excel-bundle: carries structured data
+ok   194 business-excel-bundle: has og:title and og:description
+ok   195 business-excel-bundle: og:url matches the canonical
+ok   196 business-excel-bundle: has a twitter card
+ok   197 business-excel-bundle: is indexable (robots says "index,follow,max-image-preview:large,max-snippet:-1")
+ok   198 business-excel-bundle: structured data names the thing sold
+ok   199 business-excel-bundle: structured data carries the breadcrumb trail
+ok   200 business-excel-bundle: the offer carries a price and a currency
+ok   201 robots.txt points at the sitemap
+ok   202 robots.txt does not block the whole site
+ok   203 sitemap lists the live product restock-desk
+ok   204 sitemap lists the live product freelancer-business-os
+ok   205 sitemap lists the live product social-seller-ecommerce-os
+ok   206 sitemap lists the live product professional-services-office-os
+ok   207 sitemap lists the live product utility-billing-system
+ok   208 sitemap lists the live product inventory-system
+ok   209 sitemap lists the live product sales-invoicing-system
+ok   210 sitemap lists the live product expenses-profit-system
+ok   211 sitemap lists the live product wholesale-accounts-system
+ok   212 sitemap lists the live product business-excel-bundle
+ok   213 sitemap lists the catalogue
+ok   214 sitemap does not advertise /cart/
+ok   215 sitemap does not advertise /order/
+ok   216 sitemap does not advertise /account/
+ok   217 sitemap does not advertise /admin/
+ok   218 sitemap does not advertise /reset/
+ok   219 sitemap does not advertise /delivery/
+page                              title  desc  h1  robots   schema
+/                                    45   110   1  index    Organization+WebSite+Organization+WebSite
+/products/                           28    97   1  index    ItemList
+/products/restock-desk/              32    78   1  index    SoftwareApplication+BreadcrumbList
+/products/career-kit/                48   102   1  noindex  -
+/products/lawyer-professional-toolkit/    61   115   1  noindex  -
+/products/agricultural-engineer-toolkit/    69   123   1  noindex  -
+/products/teacher-professional-toolkit/    60   114   1  noindex  -
+/products/freelancer-business-os/    46   109   1  index    SoftwareApplication+BreadcrumbList
+/products/social-seller-ecommerce-os/    55   115   1  index    SoftwareApplication+BreadcrumbList
+/products/clinic-medical-center-os/    77   131   1  noindex  -
+/products/graphic-designer-business-os/    79   133   1  noindex  -
+/products/professional-services-office-os/    63   118   1  index    SoftwareApplication+BreadcrumbList
+/products/utility-billing-system/    47    79   1  index    SoftwareApplication+BreadcrumbList
+/products/inventory-system/          41    66   1  index    SoftwareApplication+BreadcrumbList
+/products/sales-invoicing-system/    43    64   1  index    SoftwareApplication+BreadcrumbList
+/products/expenses-profit-system/    43    62   1  index    SoftwareApplication+BreadcrumbList
+/products/wholesale-accounts-system/    39    72   1  index    SoftwareApplication+BreadcrumbList
+/products/business-excel-bundle/     40    76   1  index    SoftwareApplication+BreadcrumbList
+
+43 note(s):
+  - restock-desk: 1 image(s) are marked decorative with an empty alt
+  - career-kit: canonical is absolute on https://digital-execution.cc
+  - career-kit: carries structured data
+  - career-kit: has og:title and og:description
+  - career-kit: has a twitter card
+  - career-kit: links back to its own canonical URL
+  - lawyer-professional-toolkit: canonical is absolute on https://digital-execution.cc
+  - lawyer-professional-toolkit: carries structured data
+  - lawyer-professional-toolkit: has og:title and og:description
+  - lawyer-professional-toolkit: has a twitter card
+  - lawyer-professional-toolkit: links back to its own canonical URL
+  - agricultural-engineer-toolkit: canonical is absolute on https://digital-execution.cc
+  - agricultural-engineer-toolkit: carries structured data
+  - agricultural-engineer-toolkit: has og:title and og:description
+  - agricultural-engineer-toolkit: has a twitter card
+  - agricultural-engineer-toolkit: title is 69 characters (15-65 reads well)
+  - agricultural-engineer-toolkit: links back to its own canonical URL
+  - teacher-professional-toolkit: canonical is absolute on https://digital-execution.cc
+  - teacher-professional-toolkit: carries structured data
+  - teacher-professional-toolkit: has og:title and og:description
+  - teacher-professional-toolkit: has a twitter card
+  - teacher-professional-toolkit: links back to its own canonical URL
+  - freelancer-business-os: 1 image(s) are marked decorative with an empty alt
+  - social-seller-ecommerce-os: 1 image(s) are marked decorative with an empty alt
+  - clinic-medical-center-os: canonical is absolute on https://digital-execution.cc
+  - clinic-medical-center-os: carries structured data
+  - clinic-medical-center-os: has og:title and og:description
+  - clinic-medical-center-os: has a twitter card
+  - clinic-medical-center-os: title is 77 characters (15-65 reads well)
+  - clinic-medical-center-os: links back to its own canonical URL
+  - graphic-designer-business-os: canonical is absolute on https://digital-execution.cc
+  - graphic-designer-business-os: carries structured data
+  - graphic-designer-business-os: has og:title and og:description
+  - graphic-designer-business-os: has a twitter card
+  - graphic-designer-business-os: title is 79 characters (15-65 reads well)
+  - graphic-designer-business-os: links back to its own canonical URL
+  - professional-services-office-os: 1 image(s) are marked decorative with an empty alt
+  - utility-billing-system: 1 image(s) are marked decorative with an empty alt
+  - inventory-system: 1 image(s) are marked decorative with an empty alt
+  - sales-invoicing-system: 1 image(s) are marked decorative with an empty alt
+  - expenses-profit-system: 1 image(s) are marked decorative with an empty alt
+  - wholesale-accounts-system: 1 image(s) are marked decorative with an empty alt
+  - business-excel-bundle: 1 image(s) are marked decorative with an empty alt
+
+18 pages audited, 10 live products in the registry, 219 checks, 0 hard problem(s)
+PASS 219 crawl checks: 18 pages carry a title, a description, an absolute canonical, one h1, rtl Arabic, parseable structured data and social tags; the sitemap lists exactly the public pages

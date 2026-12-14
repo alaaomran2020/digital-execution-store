@@ -177,6 +177,11 @@ ${STATS_META}
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  {'@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/`},
+  {'@type': 'ListItem', position: 2, name: 'المنتجات', item: `${SITE}/products/`},
+  {'@type': 'ListItem', position: 3, name: name, item: url},
+]})}</script>
 </head><body class="ds-page" data-page="product" data-product-slug="${esc(product.slug)}" data-product-name="${name}" data-product-version="${esc(product.version)}" data-product-price="${price}" data-product-currency="${esc(product.currency)}" data-list-price="${esc(list ?? '')}" data-savings="${esc(savings ?? '')}" data-product-status="${esc(product.status)}" data-published-version="${esc(product.lifecycle?.published_version)}" data-last-updated="${esc(product.last_updated)}">
 ${header}
 <main id="main">

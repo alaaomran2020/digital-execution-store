@@ -24,7 +24,7 @@ const VERBOSE = process.env.TEST_VERBOSE === '1';
 const hard = [];
 const notes = [];
 const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
-const requireIt = (value, message) => { if (!value) hard.push(message); checks += 1; };
+const requireIt = (value, message) => { if (!value) hard.push(message); checks += 1; if (value && VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 const note = (value, message) => { if (!value) notes.push(message); };
 
 const tag = (html, pattern) => (html.match(pattern) || [])[0] || '';
@@ -35,14 +35,16 @@ const linkRel = (html, rel) => attr(html, new RegExp(`<link[^>]*rel=["']${rel}["
 const jsonLd = (html) => [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((match) => {
   try { return JSON.parse(match[1]); } catch { return {__invalid: true}; }
 });
-const ldTypes = (html) => jsonLd(html).flatMap((block) => {
+// A block can be one node, an array of nodes, or a @graph holding nodes.
+const ldNodes = (html) => jsonLd(html).flatMap((block) => {
   const items = Array.isArray(block) ? block : [block];
-  return items.flatMap((item) => item.__invalid ? ['INVALID-JSON'] : [].concat(item['@type'] || []));
+  return items.flatMap((item) => (item && Array.isArray(item['@graph']) ? item['@graph'] : [item]));
 });
+const ldTypes = (html) => ldNodes(html).flatMap((item) => (item && item.__invalid ? ['INVALID-JSON'] : [].concat((item && item['@type']) || [])));
 const textLength = (value) => String(value || '').trim().length;
 
 const rows = [];
-const audit = (file, {url, expectIndexable, label}) => {
+const audit = (file, {url, kind, label}) => {
   const html = read(file);
   const title = attr(html, /<title>([\s\S]*?)<\/title>/i).trim();
   const description = metaName(html, 'description');
@@ -51,42 +53,60 @@ const audit = (file, {url, expectIndexable, label}) => {
   const h1s = (html.match(/<h1\b/gi) || []).length;
   const types = ldTypes(html);
   const images = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
-  const withoutAlt = images.filter((image) => !/\balt\s*=\s*["'][^"']+["']/i.test(image)).length;
+  // An alt attribute has to be there. An empty one is a decision, not a miss: the
+  // lightbox image is a decorative copy of the thumbnail inside a labelled dialog,
+  // so it is counted separately and never fails the run.
+  const withoutAlt = images.filter((image) => !/\balt\s*=/i.test(image)).length;
+  const emptyAlt = images.filter((image) => /\balt\s*=\s*["']\s*["']/i.test(image)).length;
   const lang = attr(html, /<html[^>]*\blang=["']([^"']+)["']/i);
   const dir = attr(html, /<html[^>]*\bdir=["']([^"']+)["']/i);
 
+  // Every page, indexable or not, has to be readable: a title, a description, one
+  // heading, the right language, and structured data that parses.
+  const rich = kind !== 'paused';
+  const check = (value, message) => (rich ? requireIt(value, message) : note(value, message));
   requireIt(title.length > 0, `${label}: has a <title>`);
   requireIt(description.length > 0, `${label}: has a meta description`);
-  requireIt(canonical.startsWith(ORIGIN), `${label}: canonical is absolute on ${ORIGIN}`);
   requireIt(h1s === 1, `${label}: exactly one h1 (found ${h1s})`);
   requireIt(lang === 'ar' && dir === 'rtl', `${label}: declares lang=ar dir=rtl`);
   requireIt(!types.includes('INVALID-JSON'), `${label}: every JSON-LD block parses`);
-  requireIt(types.length > 0, `${label}: carries structured data`);
-  requireIt(metaProp(html, 'og:title').length > 0 && metaProp(html, 'og:description').length > 0, `${label}: has og:title and og:description`);
-  requireIt(metaProp(html, 'og:url') === canonical || !metaProp(html, 'og:url'), `${label}: og:url matches the canonical`);
-  requireIt(metaName(html, 'twitter:card').length > 0, `${label}: has a twitter card`);
-  if (expectIndexable) {
+  check(canonical.startsWith(ORIGIN), `${label}: canonical is absolute on ${ORIGIN}`);
+  check(types.length > 0, `${label}: carries structured data`);
+  check(metaProp(html, 'og:title').length > 0 && metaProp(html, 'og:description').length > 0, `${label}: has og:title and og:description`);
+  check(metaProp(html, 'og:url') === canonical || !metaProp(html, 'og:url'), `${label}: og:url matches the canonical`);
+  check(metaName(html, 'twitter:card').length > 0, `${label}: has a twitter card`);
+  if (kind === 'product') {
     requireIt(!/noindex/i.test(robots), `${label}: is indexable (robots says "${robots}")`);
     requireIt(types.some((type) => ['Product', 'SoftwareApplication'].includes(type)), `${label}: structured data names the thing sold`);
     requireIt(types.includes('BreadcrumbList'), `${label}: structured data carries the breadcrumb trail`);
-    const offer = jsonLd(html).map((block) => block.offers).find(Boolean);
+    const offer = ldNodes(html).map((node) => node && node.offers).find(Boolean);
     requireIt(Boolean(offer && offer.price && offer.priceCurrency), `${label}: the offer carries a price and a currency`);
+  } else if (kind === 'home') {
+    requireIt(!/noindex/i.test(robots), `${label}: is indexable (robots says "${robots}")`);
+    requireIt(types.some((type) => ['Organization', 'WebSite'].includes(type)), `${label}: structured data names the business and the site`);
+  } else if (kind === 'catalogue') {
+    requireIt(!/noindex/i.test(robots), `${label}: is indexable (robots says "${robots}")`);
+    requireIt(types.some((type) => ['ItemList', 'CollectionPage'].includes(type)), `${label}: structured data lists what the page holds`);
   } else {
+    // A paused product is deliberately out of the index. It still needs a title and
+    // a description a person can read, but the rest of the metadata is a note, not a
+    // failure: a page no crawler may keep does not need a canonical.
     requireIt(/noindex/i.test(robots), `${label}: is kept out of the index (robots says "${robots}")`);
   }
   note(textLength(title) >= 15 && textLength(title) <= 65, `${label}: title is ${textLength(title)} characters (15-65 reads well)`);
   note(textLength(description) >= 50 && textLength(description) <= 165, `${label}: description is ${textLength(description)} characters (50-165 reads well)`);
-  note(withoutAlt === 0, `${label}: ${withoutAlt} image(s) have no alt text`);
+  note(withoutAlt === 0, `${label}: ${withoutAlt} image(s) have no alt attribute at all`);
+  note(emptyAlt === 0, `${label}: ${emptyAlt} image(s) are marked decorative with an empty alt`);
   note(html.includes(`${ORIGIN}${url}`), `${label}: links back to its own canonical URL`);
   rows.push({page: url, title: textLength(title), description: textLength(description), h1: h1s, schema: types.join('+') || '-', robots: robots.includes('noindex') ? 'noindex' : 'index', alts: images.length - withoutAlt});
 };
 
-audit('index.html', {url: '/', expectIndexable: true, label: 'home'});
-audit('products/index.html', {url: '/products/', expectIndexable: true, label: 'catalogue'});
+audit('index.html', {url: '/', kind: 'home', label: 'home'});
+audit('products/index.html', {url: '/products/', kind: 'catalogue', label: 'catalogue'});
 for (const product of products) {
   const file = `products/${product.slug}/index.html`;
   if (!fs.existsSync(path.join(root, file))) { hard.push(`${product.slug}: page file is missing`); continue; }
-  audit(file, {url: `/products/${product.slug}/`, expectIndexable: (product.status || 'published') === 'published', label: product.slug});
+  audit(file, {url: `/products/${product.slug}/`, kind: (product.status || 'published') === 'published' ? 'product' : 'paused', label: product.slug});
 }
 
 /* ---------- what the crawler is told from outside the pages ---------- */
