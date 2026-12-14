@@ -149,13 +149,17 @@ const bare = await (async () => {
   const port = s.address().port;
   const made = await (await fetch(`http://127.0.0.1:${port}/api/orders`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل تجربة', phone: '01000000000'}})})).json();
   const conf = await (await fetch(`http://127.0.0.1:${port}/api/admin/confirm`, {method: 'POST', headers: {'content-type': 'application/json', 'x-seller-passphrase': PASS}, body: JSON.stringify({reference: made.reference})})).json();
+  // A deployment with no file store at all (no R2 and no KV) must say so instead of
+  // pretending. With KV present the package lives there, which kv-files-qa covers.
+  empty.env.FILES = null;
+  empty.env.ORDERS = null;
   const out = await fetch(`http://127.0.0.1:${port}${new URL(conf.download.link).pathname}${new URL(conf.download.link).search}`);
   const up = await fetch(`http://127.0.0.1:${port}/api/admin/upload?ref=${made.reference}`, {method: 'PUT', headers: {'x-seller-passphrase': PASS, 'content-type': 'application/zip'}, body: 'x'});
   s.close();
   return {download: out.status, upload: up.status};
 })();
-eq(bare.download, 503, 'a missing file binding is reported on download, not faked');
-eq(bare.upload, 503, 'a missing file binding is reported on upload');
+eq(bare.download, 503, 'with no file store at all the download is refused, not faked');
+eq(bare.upload, 503, 'with no file store at all the upload is refused');
 
 server.close();
 console.log(`PASS ${checks} end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product library reuse`);

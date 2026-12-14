@@ -189,10 +189,55 @@ export async function adminGate(env, request) {
 export const fileKey = (reference) => `${reference}/package.zip`;
 export const productFileKey = (slug) => `products/${slug}/package.zip`;
 
-const headOf = async (env, key) => {
-  if (!env.FILES) return null;
-  try { return await env.FILES.head(key); } catch { return null; }
+/* ---------- where a package lives ----------
+   R2 when the deployment has it, KV when it does not. The zero-cost deployment has
+   no R2, so a package is a KV value with a small index record beside it: KV has no
+   head(), and reading 25 MB just to learn a size would be the expensive way to ask. */
+export const KV_FILE_LIMIT = 25 * 1024 * 1024;
+export const fileIndexKey = (key) => `files:index:${key}`;
+export const fileStoreKind = (env) => (env.FILES ? 'r2' : env.ORDERS ? 'kv' : 'none');
+
+const fileInfo = async (env, key) => {
+  if (env.FILES) {
+    try {
+      const head = await env.FILES.head(key);
+      return head ? {size: head.size ?? null, uploaded: head.uploaded?.toISOString?.() || null, contentType: null} : null;
+    } catch { return null; }
+  }
+  if (!env.ORDERS) return null;
+  const raw = await env.ORDERS.get(fileIndexKey(key));
+  if (!raw) return null;
+  try {
+    const record = JSON.parse(raw);
+    return {size: Number(record.size) || null, uploaded: record.uploadedAt || null, contentType: record.contentType || null};
+  } catch { return null; }
 };
+
+const storeFile = async (env, key, body, contentType) => {
+  if (env.FILES) {
+    await env.FILES.put(key, body, {httpMetadata: {contentType}});
+    return {key};
+  }
+  if (!env.ORDERS) return {error: 'file storage is not configured', status: 503};
+  const bytes = new Uint8Array(await new Response(body).arrayBuffer());
+  if (bytes.byteLength > KV_FILE_LIMIT) return {error: 'الملف أكبر من 25 ميجا، وده حد التخزين', status: 413};
+  await env.ORDERS.put(key, bytes, {metadata: {contentType, size: bytes.byteLength}});
+  await env.ORDERS.put(fileIndexKey(key), JSON.stringify({size: bytes.byteLength, uploadedAt: new Date().toISOString(), contentType}));
+  return {key};
+};
+
+export async function readFile(env, key) {
+  if (env.FILES) {
+    const object = await env.FILES.get(key);
+    if (!object) return null;
+    return {body: object.body, contentType: object.httpMetadata?.contentType || 'application/zip'};
+  }
+  if (!env.ORDERS) return null;
+  const bytes = await env.ORDERS.get(key, {type: 'arrayBuffer'});
+  if (!bytes) return null;
+  const info = await fileInfo(env, key);
+  return {body: bytes, contentType: info?.contentType || 'application/zip'};
+}
 
 export function orderSlugs(order) {
   const slugs = [...new Set((order?.items || []).map((item) => String(item.slug || '')).filter(Boolean))];
@@ -200,14 +245,14 @@ export function orderSlugs(order) {
 }
 
 export async function resolveFile(env, order) {
-  if (!env.FILES) return {ready: false, reason: 'file storage is not configured'};
-  const own = await headOf(env, fileKey(order.reference));
-  if (own) return {ready: true, source: 'order', key: fileKey(order.reference), size: own.size ?? null, uploaded: own.uploaded?.toISOString?.() || null};
+  if (fileStoreKind(env) === 'none') return {ready: false, reason: 'file storage is not configured'};
+  const own = await fileInfo(env, fileKey(order.reference));
+  if (own) return {ready: true, source: 'order', key: fileKey(order.reference), size: own.size ?? null, uploaded: own.uploaded || null};
   const slugs = orderSlugs(order);
   if (slugs.length !== 1) return {ready: false, reason: slugs.length ? 'multi-product order needs its own file' : 'no product in this order', source: null};
   const key = productFileKey(slugs[0]);
-  const product = await headOf(env, key);
-  if (product) return {ready: true, source: 'product', slug: slugs[0], key, size: product.size ?? null, uploaded: product.uploaded?.toISOString?.() || null};
+  const product = await fileInfo(env, key);
+  if (product) return {ready: true, source: 'product', slug: slugs[0], key, size: product.size ?? null, uploaded: product.uploaded || null};
   return {ready: false, reason: 'no file for this product yet', source: null, slug: slugs[0]};
 }
 
@@ -219,27 +264,29 @@ export async function fileState(env, reference) {
 }
 
 export async function putFile(env, reference, body, contentType = 'application/zip') {
-  if (!env.FILES) return {error: 'file storage is not configured', status: 503};
+  if (fileStoreKind(env) === 'none') return {error: 'file storage is not configured', status: 503};
   const order = await readOrder(env, reference);
   if (!order) return {error: 'not found', status: 404};
-  await env.FILES.put(fileKey(reference), body, {httpMetadata: {contentType}});
-  return {key: fileKey(reference), state: await resolveFile(env, order)};
+  const stored = await storeFile(env, fileKey(reference), body, contentType);
+  if (stored.error) return stored;
+  return {key: stored.key, state: await resolveFile(env, order)};
 }
 
 export async function putProductFile(env, slug, body, contentType = 'application/zip') {
-  if (!env.FILES) return {error: 'file storage is not configured', status: 503};
+  if (fileStoreKind(env) === 'none') return {error: 'file storage is not configured', status: 503};
   if (!/^[a-z0-9-]{2,80}$/.test(String(slug || ''))) return {error: 'invalid slug', status: 400};
   const key = productFileKey(slug);
-  await env.FILES.put(key, body, {httpMetadata: {contentType}});
-  const head = await headOf(env, key);
-  return {key, ready: Boolean(head), size: head?.size ?? null};
+  const stored = await storeFile(env, key, body, contentType);
+  if (stored.error) return stored;
+  const info = await fileInfo(env, key);
+  return {key, ready: Boolean(info), size: info?.size ?? null};
 }
 
 export async function libraryState(env, catalogue) {
   const rows = [];
   for (const [slug, product] of catalogue) {
-    const head = await headOf(env, productFileKey(slug));
-    rows.push({slug, name: product.name, price: Number(product.price), ready: Boolean(head), size: head?.size ?? null, uploaded: head?.uploaded?.toISOString?.() || null});
+    const info = await fileInfo(env, productFileKey(slug));
+    rows.push({slug, name: product.name, price: Number(product.price), ready: Boolean(info), size: info?.size ?? null, uploaded: info?.uploaded || null});
   }
   rows.sort((a, b) => Number(b.ready) - Number(a.ready) || a.name.localeCompare(b.name, 'ar'));
   return rows;
@@ -332,6 +379,7 @@ export async function revokeDelivery(env, reference) {
 }
 
 export async function verifyDelivery(env, token, {reference} = {}) {
+  if (!env.ORDERS) return {ok: false, status: 503, reason: 'orders are not configured'};
   if (!env.DOWNLOAD_SECRET) return {ok: false, status: 503, reason: 'download secret is not configured'};
   const [tokenId, signature] = String(token || '').split('.');
   if (!tokenId || !signature) return {ok: false, status: 400, reason: 'malformed'};

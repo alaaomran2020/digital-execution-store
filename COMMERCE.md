@@ -198,3 +198,21 @@ could never be reached. The counter is now incremented before that check.
 `qa/security-regression-qa.mjs` holds all three together (64 checks), and
 `qa/security-gap-probe.mjs` measures the same three without asserting, so a
 regression shows up as a changed number as well as a failing suite.
+
+## Where a package lives: R2, or KV when there is no R2
+
+The zero-cost deployment has no R2 bucket, so the file layer picks its store at
+runtime: `fileStoreKind(env)` answers `r2` when the `FILES` binding exists, `kv` when
+only `ORDERS` does, and `none` when neither is configured (which is a 503, said out
+loud, not a 500).
+
+KV has no `head()`, so every stored package also writes a `files:index:<key>` record
+with its size, content type and upload time. The library and the panel read that
+record; nothing fetches a package to learn how big it is. The upload cap follows the
+store too: 80 MB on R2, 25 MiB on KV — the KV value limit — refused as a 413 whose
+message names the limit, instead of accepting the upload and failing at the write.
+
+`qa/kv-files-qa.mjs` runs the whole purchase path with `FILES` deliberately absent
+(23 checks): upload, library state, order, confirm, download byte-for-byte, two
+downloads inside one second, a refused counter write, a 26 MB refusal, and the
+403/410 answers on a bad link.
