@@ -1,0 +1,59 @@
+{
+  "commit": "236c8d0ae63335f491acca6f262bbb4d37898543",
+  "branch": "delivery/phase2-cart-orders-20261214",
+  "recordedAt": "2026-12-14T20:45:40+02:00",
+  "node": "v22.23.5",
+  "phase": "2",
+  "totalChecks": 219,
+  "allPassed": true,
+  "suites": [
+    {
+      "suite": "commerce-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-qa.mjs",
+      "log": "test-evidence/phase2-20261214/commerce-qa.log",
+      "checks": 38,
+      "passed": 38,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "67c29b45ab943b6af4b5d944c65914eeb0150defaffa9a2939f53498f42698a2",
+      "purpose": "totals, references, state machine, payment instruction, no browser-side signing",
+      "summary": "PASS 38 commerce checks: totals, references, state machine, payment instruction, no browser-side signing"
+    },
+    {
+      "suite": "commerce-api-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-api-qa.mjs",
+      "log": "test-evidence/phase2-20261214/commerce-api-qa.log",
+      "checks": 74,
+      "passed": 74,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "5582b02cdcfbca7cd699d07eb4f18c7ba8369f76e772f4ada5cfabe5f2b5bc30",
+      "purpose": "create, unpaid has no link, seller gate, confirm-and-mint, upload, download, tampered, revoked, expired, library reuse, real counter",
+      "summary": "PASS 74 commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-ord"
+    },
+    {
+      "suite": "commerce-e2e-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-e2e-qa.mjs",
+      "log": "test-evidence/phase2-20261214/commerce-e2e-qa.log",
+      "checks": 72,
+      "passed": 72,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "fb05c7e7dbad0004edf6b54ebe3e371867696def86da3b13887139790e234006",
+      "purpose": "HTTP end to end on the dev server running the real handlers",
+      "summary": "PASS 72 end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product"
+    },
+    {
+      "suite": "commerce-browser-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-browser-qa.mjs",
+      "log": "test-evidence/phase2-20261214/commerce-browser-qa.log",
+      "checks": 35,
+      "passed": 35,
+      "failed": 0,
+      "exit": 0,
+      "sha256": "f1921397022d9c5ddf6e2a87a6428ab85a6870986b348d2798686d9e4dc36b84",
+      "purpose": "headless Chrome at 390px: cart, checkout, confirm, download, admin",
+      "summary": "PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before payment, confirm and upload, download link and bytes, admin gate and "
+    }
+  ]
+}

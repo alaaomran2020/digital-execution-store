@@ -15,8 +15,9 @@ import {memoryBucket} from './commerce-dev-server.mjs';
 
 const root = process.cwd();
 let checks = 0;
-const ok = (value, message) => { assert.ok(value, message); checks += 1; };
-const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; };
+const VERBOSE = process.env.TEST_VERBOSE === '1';
+const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
+const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 
 function fakeKV() {
   const store = new Map();

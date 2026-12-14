@@ -1,0 +1,75 @@
+ok     1 empty cart refused
+ok     2 unknown product refused
+ok     3 bad phone refused
+ok     4 order created
+ok     5 reference issued: DE-261214-B8ZA
+ok     6 server used the registry price, not the client price
+ok     7 buyer token issued
+ok     8 wrong buyer token refused
+ok     9 buyer reads own order
+ok    10 order starts awaiting payment
+ok    11 no download before payment is confirmed
+ok    12 the buyer read is never cached
+ok    13 buyer response masks the phone
+ok    14 the seller list shows no token before payment
+ok    15 list without passphrase refused
+ok    16 wrong passphrase refused
+ok    17 confirm without passphrase refused
+ok    18 upload without passphrase refused
+ok    19 seller confirms payment
+ok    20 order is paid after confirmation
+ok    21 confirmation returns the buyer page link
+ok    22 confirmation returns the direct download link
+ok    23 the link reports the file is not uploaded yet
+ok    24 double confirmation refused
+ok    25 the buyer page sees the paid state with the same link
+ok    26 the buyer read carries the download link
+ok    27 file status reports the missing package
+ok    28 seller uploads the package
+ok    29 upload reports the file is ready
+ok    30 file status reports the size
+ok    31 the buyer link is ready after the upload
+ok    32 valid link downloads
+ok    33 download returns the uploaded bytes
+ok    34 wrong order refused
+ok    35 tampered token refused
+ok    36 malformed token refused
+ok    37 seller revokes the link
+ok    38 revoked link refused
+ok    39 a revoked link disappears from the buyer page
+ok    40 expired link refused
+ok    41 missing passphrase binding is reported
+ok    42 a missing download secret is reported, never faked
+ok    43 the library is gated too
+ok    44 the library lists the published products
+ok    45 the library lists exactly the published set
+ok    46 nothing uploaded yet
+ok    47 seller uploads the product file once
+ok    48 the library reports one product ready
+ok    49 the uploaded product shows as ready
+ok    50 the library reports the file size
+ok    51 an invalid slug is refused
+ok    52 first order resolves to the product file with no per-order upload
+ok    53 first order reports the product library as the source
+ok    54 first order downloads
+ok    55 first order gets the product package
+ok    56 second order resolves to the product file with no per-order upload
+ok    57 second order reports the product library as the source
+ok    58 second order downloads
+ok    59 second order gets the product package
+ok    60 a per-order copy is reported as the source
+ok    61 the per-order copy is what the buyer downloads
+ok    62 a multi-product order waits for its own file
+ok    63 and says why
+ok    64 a fresh counter reads zero
+ok    65 an unknown product has no counter
+ok    66 a missing slug is refused
+ok    67 a link that was only created does not count
+ok    68 the first real download happens
+ok    69 one real download is counted once
+ok    70 the same link downloads again
+ok    71 a second real download counts again
+ok    72 other products stay at zero
+ok    73 a refused link is not counted
+ok    74 refused attempts never move the number
+PASS 74 commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-order override, multi-product order, real download counter
