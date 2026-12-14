@@ -3,6 +3,8 @@
 // refusal the backend promises (no passphrase, wrong buyer token, wrong order,
 // tampered link, revoked link, expired link, missing file, missing bindings).
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {createServer} from './commerce-dev-server.mjs';
 
 let checks = 0;
@@ -24,9 +26,24 @@ const post = (path, body, headers = {}) => call(path, {method: 'POST', headers: 
 const del = (path, body, headers = {}) => call(path, {method: 'DELETE', headers: {'content-type': 'application/json', ...headers}, body: JSON.stringify(body)});
 const seller = {'x-seller-passphrase': PASS};
 
-/* ---------- the parked backend is not wired to any page ---------- */
+/* ---------- the phase-2 pages exist but are not part of the live flow ----------
+   They ship on a delivery branch, so the invariant is not "the files are gone":
+   it is that nothing on the published site links to them, they stay out of the
+   index, and the catalogue never points a buyer at a cart that is not switched
+   on yet. */
 for (const page of ['/cart/', '/order/', '/delivery/', '/admin/']) {
-  eq((await call(page)).status, 404, `${page} is not part of the live site`);
+  const res = await call(page);
+  eq(res.status, 200, `${page} is served from the repo`);
+  ok(/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(res.body), `${page} carries noindex`);
+}
+const livePages = ['/', '/products/', '/products/restock-desk/', '/products/social-seller-ecommerce-os/'];
+for (const page of livePages) {
+  const html = await (await call(page)).body;
+  ok(!/href=["'][^"']*\/(cart|order|delivery|admin)\//i.test(html), `${page} does not link to a parked commerce page`);
+}
+const sitemap = await (await call('/sitemap.xml')).body;
+for (const route of ['/cart/', '/order/', '/delivery/', '/admin/']) {
+  ok(!sitemap.includes(route), `sitemap does not advertise ${route}`);
 }
 eq((await call('/products/')).status, 200, 'the product route still serves');
 
@@ -101,7 +118,8 @@ eq((await call(`/api/download?ref=${ref}&t=${encodeURIComponent(token2)}`)).stat
 /* ---------- the product library: one upload serves every order of the product ---------- */
 const lib = await call('/api/admin/library', {headers: seller});
 eq(lib.status, 200, 'the library answers the seller');
-eq(lib.body.count, 9, 'the library lists the published products');
+const publishedCount = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/products.json'), 'utf8')).filter((product) => product.status === 'published').length;
+eq(lib.body.count, publishedCount, 'the library lists the published products');
 eq((await call('/api/admin/library')).status, 401, 'the library is refused without the passphrase');
 const putLib = (slug, body) => fetch(`${base}/api/admin/upload?slug=${slug}`, {method: 'PUT', headers: {...seller, 'content-type': 'application/zip'}, body: Buffer.from(body)});
 eq((await putLib('restock-desk', 'PRODUCT-ZIP')).status, 200, 'one product upload');

@@ -126,7 +126,15 @@ ok([409, 503].includes(noSecret.status), 'a missing download secret is reported,
 const lib = env();
 eq((await library({request: req('GET', '/api/admin/library'), env: lib})).status, 401, 'the library is gated too');
 const emptyLib = await (await library({request: req('GET', '/api/admin/library', null, seller), env: lib})).json();
-eq(emptyLib.count, 9, 'the library lists the published products');
+// The count comes from the registry so pausing or adding a product never
+// breaks this test; what matters is that the library lists exactly the
+// published set and nothing paused.
+const publishedSlugs = JSON.parse(fs.readFileSync(path.join(root, 'data/products.json'), 'utf8'))
+  .filter((product) => product.status === 'published')
+  .map((product) => product.slug)
+  .sort();
+eq(emptyLib.count, publishedSlugs.length, 'the library lists the published products');
+eq(emptyLib.products.map((row) => row.slug).sort(), publishedSlugs, 'the library lists exactly the published set');
 eq(emptyLib.ready, 0, 'nothing uploaded yet');
 
 const putProduct = (slug, body) => upload({request: new Request(`https://store.example/api/admin/upload?slug=${slug}`, {method: 'PUT', headers: {'x-seller-passphrase': 'seller-secret', 'content-type': 'application/zip'}, body}), env: lib});
@@ -162,7 +170,7 @@ eq(custom.download.source, 'order', 'a per-order copy is reported as the source'
 eq(await (await download({request: req('GET', new URL(custom.download.link).pathname + new URL(custom.download.link).search), env: lib})).text(), 'CUSTOM-COPY', 'the per-order copy is what the buyer downloads');
 
 // a multi-product order needs its own copy
-const mixed = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'lawyer-professional-toolkit', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib})).json();
+const mixed = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'inventory-system', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib})).json();
 await confirm({request: req('POST', '/api/admin/confirm', {reference: mixed.reference}, seller), env: lib});
 const mixedRead = await (await readOrder({request: req('GET', `/api/orders?ref=${mixed.reference}&token=${mixed.buyerToken}`), env: lib})).json();
 eq(mixedRead.download.ready, false, 'a multi-product order waits for its own file');
@@ -184,7 +192,7 @@ eq((await download({request: req('GET', new URL(countedRead.download.link).pathn
 eq(await statFor('restock-desk'), 1, 'one real download is counted once');
 eq((await download({request: req('GET', new URL(countedRead.download.link).pathname + new URL(countedRead.download.link).search), env: counter})).status, 200, 'the same link downloads again');
 eq(await statFor('restock-desk'), 2, 'a second real download counts again');
-eq(await statFor('lawyer-professional-toolkit'), 0, 'other products stay at zero');
+eq(await statFor('inventory-system'), 0, 'other products stay at zero');
 eq((await download({request: req('GET', `/api/download?ref=${counted.reference}&t=garbage`), env: counter})).status, 400, 'a refused link is not counted');
 eq(await statFor('restock-desk'), 2, 'refused attempts never move the number');
 

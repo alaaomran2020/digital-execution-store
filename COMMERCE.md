@@ -32,9 +32,28 @@ loads it, nothing calls it, and the site works with or without it.
 
 What the backend would need before it could be switched on: a Cloudflare Pages
 project with a KV namespace (`ORDERS`), the secrets `SELLER_PASSPHRASE` and
-`DOWNLOAD_SECRET`, an R2 bucket (`FILES`), and the three pages that were removed
-from the site (`/cart/`, `/order/`, `/delivery/`, `/admin/`) restored from git
-history at commit `42e28d1`. `DEPLOYMENT.md` has the dashboard steps.
+`DOWNLOAD_SECRET`, and an R2 bucket (`FILES`). `DEPLOYMENT.md` has the dashboard
+steps.
+
+## Phase 2 pages, restored on a delivery branch
+
+`/cart/`, `/order/`, `/delivery/` and `/admin/` are back in the repo (restored from
+`42e28d1` and brought onto the current API). They are deliberately **not part of the
+live flow**:
+
+- every page carries `noindex,nofollow` and none of them appears in `sitemap.xml`;
+- no published page links to them, so a buyer on the live site never reaches a cart
+  that is not switched on;
+- `qa/commerce-e2e-qa.mjs` asserts exactly that, and `qa/commerce-browser-qa.mjs`
+  drives the whole path in a headless browser at 390px.
+
+The cart accepts `/cart/?add=<slug>&qty=<n>`, so a product page can hand a buyer
+straight to a filled cart once the flow is switched on. The product and its price
+come from `data/products.json`; a price in the URL is ignored, and a paused product
+cannot be added.
+
+Switching it on is a deploy decision, not a code change: set the two secrets and
+the KV/R2 bindings, then link the product pages to `/cart/?add=<slug>`.
 
 Its design, if it is ever turned on:
 
