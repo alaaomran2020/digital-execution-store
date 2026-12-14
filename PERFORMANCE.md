@@ -57,6 +57,33 @@ Nothing here is broken today: at 50 orders a panel load is 64 operations, well i
 every limit. It is a ceiling that arrives with growth, and it is worth fixing before
 the store has a thousand orders rather than after.
 
+## Where it breaks, computed from the measurement
+
+The five per-order routes fit a straight line between the two runs: about one KV
+operation per order plus a fixed handful.
+
+| route | operations at N orders (fitted) | 1,000 operations reached at |
+| --- | --- | --- |
+| `GET /api/admin/products` | 14 + 1.0 N | **986 orders** |
+| `POST /api/auth/login` | 7 + 1.0 N | 993 orders |
+| `GET /api/admin/summary` | 6 + 1.0 N | 994 orders |
+| `GET /api/admin/customers` | 5 + 1.0 N | 995 orders |
+| `GET /api/admin/orders` | 3 + 1.0 N | 997 orders |
+
+A third run at 500 orders confirms the line rather than assuming it: `admin/products`
+used 514 operations and `login` 507, both within a couple of operations of the fit.
+So the first route to break is the panel at **about 986 orders**, on the paid plan as
+well as the free one, because 1,000 operations per invocation is a limit of the
+platform and not of the plan.
+
+The same run shows the second pressure arriving earlier than the operation ceiling:
+at 500 orders the admin list routes were already at 5-8 ms of CPU locally, which is
+the range where the free plan's 10 ms would start to matter.
+
+`qa/perf-bench.mjs` now refuses to be a quiet benchmark past that point: a seeded
+store over 500 orders exits non-zero with a message naming the index as the next
+step, and every run prints the headroom left against the 1,000-operation ceiling.
+
 ## What would fix it
 
 Keep one index document in KV, written by the same code that writes the order:
@@ -68,6 +95,11 @@ That turns a 64-operation panel load into 2, and login into 3, at any store size
 
 The trade is a second source of truth that can go stale, which is why it needs the
 rebuild path and the comparison test before it goes anywhere near the panel.
+
+Not built, on purpose. The owner's call: the ceiling is at ~986 orders and the store
+has single-digit orders, so an index now would add a second source of truth for no
+benefit. It gets built when the bench crosses 500 orders, which the guard above will
+announce rather than leave to memory.
 
 ## Known limit that is not a bug
 

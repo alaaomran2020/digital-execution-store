@@ -16,6 +16,14 @@ const SECRET = 'bench-secret';
 const ITERATIONS = Number(process.env.BENCH_ITERATIONS || 100);
 const WARMUP = 5;
 const SEED_ORDERS = Number(process.env.BENCH_SEED || 50);
+// Cloudflare allows 1,000 KV operations in one Worker invocation, on both plans.
+// The routes that read every order cost about one operation per order, so a store
+// of roughly a thousand orders would break the panel and sign-in outright. 500 is
+// the point where this bench stops being a benchmark and becomes a warning: past
+// it, the per-order scan has to be replaced by an index before it is measured
+// again. See PERFORMANCE.md.
+const ORDER_CEILING_WARNING = 500;
+const KV_OPERATIONS_PER_INVOCATION = 1000;
 
 const kv = memoryKV();
 const counters = {get: 0, put: 0, list: 0, delete: 0};
@@ -167,4 +175,10 @@ if (over.length) console.log(`over: ${over.map((row) => `${row.route} ${row.cpu.
 if (near.length) console.log(`near: ${near.map((row) => `${row.route} ${row.cpu.toFixed(1)}ms`).join(' | ')}`);
 const worstKv = [...rows].sort((a, b) => b.kv - a.kv).slice(0, 5);
 console.log(`most KV operations per request: ${worstKv.map((row) => `${row.route} ${row.kv.toFixed(1)}`).join(' | ')}`);
+const worst = worstKv[0];
+console.log(`headroom: ${worst.route} used ${worst.kv.toFixed(0)} of ${KV_OPERATIONS_PER_INVOCATION} KV operations at ${SEED_ORDERS} orders (${(KV_OPERATIONS_PER_INVOCATION - worst.kv).toFixed(0)} left)`);
 server.close();
+if (SEED_ORDERS > ORDER_CEILING_WARNING) {
+  console.error(`FAIL the test store holds ${SEED_ORDERS} orders, past the ${ORDER_CEILING_WARNING}-order warning line: the per-order scan is getting close to the 1,000-operation ceiling, which is the point to build the order index (see PERFORMANCE.md).`);
+  process.exitCode = 1;
+}
