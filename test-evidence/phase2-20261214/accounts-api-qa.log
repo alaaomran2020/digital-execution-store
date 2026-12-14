@@ -1,0 +1,51 @@
+ok     1 a short password is refused
+ok     2 a malformed email is refused
+ok     3 a password with no digits is refused
+ok     4 a valid registration is accepted
+ok     5 registration returns a session cookie
+ok     6 the session cookie is HttpOnly
+ok     7 the session cookie is SameSite=Lax
+ok     8 the session cookie is Secure
+ok     9 the response never echoes the password
+ok    10 the same email cannot register twice
+ok    11 the stored password uses PBKDF2-SHA256
+ok    12 the iteration count is not a toy number
+ok    13 the plain password appears nowhere in storage
+ok    14 salt and hash are both stored
+ok    15 a wrong password is refused
+ok    16 the refusal does not say which part was wrong
+ok    17 an unknown account gets the same answer
+ok    18 and the same wording, so accounts cannot be enumerated
+ok    19 the right password logs in
+ok    20 me without a session is refused
+ok    21 me with a session answers
+ok    22 me returns the right account
+ok    23 me never returns the password record
+ok    24 an order is created for the signed-in buyer
+ok    25 the order is attached to the account
+ok    26 and it is the same order
+ok    27 an unpaid order is not shown as paid
+ok    28 an unpaid order has no download link in the account either
+ok    29 after confirmation the account shows the order as paid
+ok    30 and hands back a download link
+ok    31 that link downloads
+ok    32 and it is the right file
+ok    33 an order placed before sign-up is found at login
+ok    34 logout answers
+ok    35 logout clears the cookie
+ok    36 the old session no longer works after logout
+ok    37 a reset request for an unknown address looks the same as a real one
+ok    38 the reset list is seller-only
+ok    39 issuing a reset link is seller-only
+ok    40 the seller can issue a reset link
+ok    41 the link points at the reset page
+ok    42 the plain reset token is not what is stored
+ok    43 a weak new password is refused
+ok    44 an unknown token is refused
+ok    45 the reset link works
+ok    46 the same link cannot be used twice
+ok    47 a password reset ends the sessions that were open
+ok    48 the old password stops working
+ok    49 the new password works
+ok    50 repeated wrong passwords are rate limited
+PASS 50 account checks: hashed passwords, session cookie flags, no account enumeration, orders in the account before and after sign-up, logout revokes, one-time reset that ends sessions, rate limiting

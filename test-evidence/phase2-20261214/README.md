@@ -1,19 +1,24 @@
-# دليل اختبار المرحلة ٢ — 2026-12-14T20:45:40+02:00
+# دليل اختبار المرحلتين ٢ و٣ — 2026-12-14T20:46:47+02:00
 
-- الكوميت: `236c8d0ae63335f491acca6f262bbb4d37898543`
-- الفرع: `delivery/phase2-cart-orders-20261214`
+- كوميت التشغيل: `dc3b9d1bfd1f8b6481cc70cd97dd8377cdbee519` (فرع `delivery/phase3-admin-20261214`)
 - Node: v22.23.5
-- إجمالي الفحوصات: 219
+- إجمالي الفحوصات: 322
 - الحالة: كل السويتات ناجحة
 
-كل لوج فيه سطر `ok <رقم> <وصف>` لكل فحص، وفي آخر سطر `PASS`. الملفات دي مخرجات التشغيل الخام زي ما هي.
+كل لوج فيه سطر `ok <رقم> <وصف>` لكل فحص، وفي آخره سطر `PASS`. الملفات مخرجات تشغيل خام.
 
-| السويت | الأمر | الفحوصات | ناجح | فاشل | exit | اللوج | sha256 |
+الكوميتات اللي دخلت فيها السويتات: commerce-* من e708c4a، accounts-* من 09dbcf9، static-mode وadmin-summary من 236c8d0. التشغيل ده اتعمل على الكوميت اللي فوق وفيه الثمانية.
+
+| السويت | المرحلة | الفحوصات | ناجح | فاشل | exit | اللوج | sha256 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| commerce-qa | `TEST_VERBOSE=1 node qa/commerce-qa.mjs` | 38 | 38 | 0 | 0 | `test-evidence/phase2-20261214/commerce-qa.log` | `67c29b45ab943b6a…` |
-| commerce-api-qa | `TEST_VERBOSE=1 node qa/commerce-api-qa.mjs` | 74 | 74 | 0 | 0 | `test-evidence/phase2-20261214/commerce-api-qa.log` | `5582b02cdcfbca7c…` |
-| commerce-e2e-qa | `TEST_VERBOSE=1 node qa/commerce-e2e-qa.mjs` | 72 | 72 | 0 | 0 | `test-evidence/phase2-20261214/commerce-e2e-qa.log` | `fb05c7e7dbad0004…` |
-| commerce-browser-qa | `TEST_VERBOSE=1 node qa/commerce-browser-qa.mjs` | 35 | 35 | 0 | 0 | `test-evidence/phase2-20261214/commerce-browser-qa.log` | `f1921397022d9c5d…` |
+| commerce-qa | 2 | 38 | 38 | 0 | 0 | `test-evidence/phase2-20261214/commerce-qa.log` | `67c29b45ab943b6a…` |
+| commerce-api-qa | 2 | 74 | 74 | 0 | 0 | `test-evidence/phase2-20261214/commerce-api-qa.log` | `5582b02cdcfbca7c…` |
+| commerce-e2e-qa | 2 | 72 | 72 | 0 | 0 | `test-evidence/phase2-20261214/commerce-e2e-qa.log` | `fb05c7e7dbad0004…` |
+| commerce-browser-qa | 2 | 35 | 35 | 0 | 0 | `test-evidence/phase2-20261214/commerce-browser-qa.log` | `f1921397022d9c5d…` |
+| accounts-api-qa | 2 | 50 | 50 | 0 | 0 | `test-evidence/phase2-20261214/accounts-api-qa.log` | `f32c21f2a079068c…` |
+| accounts-browser-qa | 2 | 22 | 22 | 0 | 0 | `test-evidence/phase2-20261214/accounts-browser-qa.log` | `a1e30ae8964bf52e…` |
+| static-mode-qa | 3 | 14 | 14 | 0 | 0 | `test-evidence/phase2-20261214/static-mode-qa.log` | `ced0ca184adddd90…` |
+| admin-summary-qa | 3 | 17 | 17 | 0 | 0 | `test-evidence/phase2-20261214/admin-summary-qa.log` | `e158b206a96f15ab…` |
 
 ## مخرجات التشغيل الخام
 
@@ -254,5 +259,128 @@ ok    33 /delivery/?ref=DE-261214-SZFT&t=btaZ7JsfRUXq71fue6fiAXGL.9hth6FZMHgPwkQ
 ok    34 /admin/ has no horizontal overflow at 390px (0px)
 ok    35 no console errors on any page: 
 PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before payment, confirm and upload, download link and bytes, admin gate and order list, 390px layout, no console errors
+```
+
+### accounts-api-qa
+```
+ok     1 a short password is refused
+ok     2 a malformed email is refused
+ok     3 a password with no digits is refused
+ok     4 a valid registration is accepted
+ok     5 registration returns a session cookie
+ok     6 the session cookie is HttpOnly
+ok     7 the session cookie is SameSite=Lax
+ok     8 the session cookie is Secure
+ok     9 the response never echoes the password
+ok    10 the same email cannot register twice
+ok    11 the stored password uses PBKDF2-SHA256
+ok    12 the iteration count is not a toy number
+ok    13 the plain password appears nowhere in storage
+ok    14 salt and hash are both stored
+ok    15 a wrong password is refused
+ok    16 the refusal does not say which part was wrong
+ok    17 an unknown account gets the same answer
+ok    18 and the same wording, so accounts cannot be enumerated
+ok    19 the right password logs in
+ok    20 me without a session is refused
+ok    21 me with a session answers
+ok    22 me returns the right account
+ok    23 me never returns the password record
+ok    24 an order is created for the signed-in buyer
+ok    25 the order is attached to the account
+ok    26 and it is the same order
+ok    27 an unpaid order is not shown as paid
+ok    28 an unpaid order has no download link in the account either
+ok    29 after confirmation the account shows the order as paid
+ok    30 and hands back a download link
+ok    31 that link downloads
+ok    32 and it is the right file
+ok    33 an order placed before sign-up is found at login
+ok    34 logout answers
+ok    35 logout clears the cookie
+ok    36 the old session no longer works after logout
+ok    37 a reset request for an unknown address looks the same as a real one
+ok    38 the reset list is seller-only
+ok    39 issuing a reset link is seller-only
+ok    40 the seller can issue a reset link
+ok    41 the link points at the reset page
+ok    42 the plain reset token is not what is stored
+ok    43 a weak new password is refused
+ok    44 an unknown token is refused
+ok    45 the reset link works
+ok    46 the same link cannot be used twice
+ok    47 a password reset ends the sessions that were open
+ok    48 the old password stops working
+ok    49 the new password works
+ok    50 repeated wrong passwords are rate limited
+PASS 50 account checks: hashed passwords, session cookie flags, no account enumeration, orders in the account before and after sign-up, logout revokes, one-time reset that ends sessions, rate limiting
+```
+
+### accounts-browser-qa
+```
+ok     1 the account page offers a login form
+ok     2 and a sign-up form
+ok     3 after sign-up the page shows my orders
+ok     4 the signed-in email is shown
+ok     5 a fresh account says it has no orders yet
+ok     6 a short password is refused with the reason
+ok     7 an order is created for the signed-in buyer
+ok     8 the order shows up in طلباتي
+ok     9 and it is honestly shown as unpaid
+ok    10 an unpaid order offers no download
+ok    11 after confirmation the account offers the download
+ok    12 the account download works
+ok    13 and it is the right file
+ok    14 logout returns to the signed-out view
+ok    15 the session does not come back after a reload
+ok    16 the reset link opens the reset form
+ok    17 the new password is accepted
+ok    18 the new password signs in
+ok    19 and the old order is still there
+ok    20 /account/ has no horizontal overflow at 390px (0px)
+ok    21 /reset/?t=D-4TFJJmqcOv4zSpe8yd5uk3Gln1djDO has no horizontal overflow at 390px (0px)
+ok    22 no console errors: 
+PASS 22 account browser checks: sign-up, weak password refused, order in طلباتي before and after payment, account download, logout, one-time reset link, sign in with the new password, 390px layout, no console errors
+```
+
+### static-mode-qa
+```
+ok     1 /cart/?add=restock-desk explains that the service needs a server
+ok     2 /cart/?add=restock-desk shows no raw error text
+ok     3 /cart/?add=restock-desk has no horizontal overflow at 390px
+ok     4 /account/ explains that the service needs a server
+ok     5 /account/ shows no raw error text
+ok     6 /account/ has no horizontal overflow at 390px
+ok     7 /reset/?t=whatever explains that the service needs a server
+ok     8 /reset/?t=whatever shows no raw error text
+ok     9 /reset/?t=whatever has no horizontal overflow at 390px
+ok    10 /admin/ explains that the service needs a server
+ok    11 /admin/ shows no raw error text
+ok    12 /admin/ has no horizontal overflow at 390px
+ok    13 the order page renders something on a static host
+ok    14 no console errors on a static host: 
+PASS 14 static-host checks: every commerce page explains itself without a backend, no raw errors, no overflow, no console errors
+```
+
+### admin-summary-qa
+```
+ok     1 the summary is seller-only
+ok     2 the seller reads the summary
+ok     3 a fresh store reports zero orders
+ok     4 and zero confirmed revenue
+ok     5 and no product rows
+ok     6 daily counts are an array
+ok     7 three orders are counted
+ok     8 one is still waiting for payment
+ok     9 two are paid
+ok    10 confirmed revenue counts only the paid orders
+ok    11 pending revenue is kept separate
+ok    12 three different buyers
+ok    13 the product row counts every order of it
+ok    14 and the copies sold
+ok    15 but only the confirmed money
+ok    16 the second product counts its own confirmed money
+ok    17 a real download shows up in the report
+PASS 17 admin summary checks: seller gate, zero on a fresh store, states, confirmed vs pending money, per-product rows, real download counts
 ```
 

@@ -8,8 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 let checks = 0;
-const ok = (value, message) => { assert.ok(value, message); checks += 1; };
-const eq = (actual, expected, message) => { assert.equal(actual, expected, message); checks += 1; };
+const VERBOSE = process.env.TEST_VERBOSE === '1';
+const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
+const eq = (actual, expected, message) => { assert.equal(actual, expected, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const root = process.cwd();

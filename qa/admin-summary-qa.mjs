@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {createServer} from './commerce-dev-server.mjs';
 
 let checks = 0;
-const ok = (value, message) => { assert.ok(value, message); checks += 1; };
-const eq = (actual, expected, message) => { assert.equal(actual, expected, message); checks += 1; };
+const VERBOSE = process.env.TEST_VERBOSE === '1';
+const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
+const eq = (actual, expected, message) => { assert.equal(actual, expected, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 
 const PORT = 5500 + Math.floor(Math.random() * 200);
 const BASE = `http://127.0.0.1:${PORT}`;
