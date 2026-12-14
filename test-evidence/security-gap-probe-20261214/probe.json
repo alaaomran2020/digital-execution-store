@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-14",
+  "commit": "14191b4",
+  "command": "node qa/security-gap-probe.mjs",
+  "routeMethodPairs": 24,
+  "paths": 18,
+  "headers": {
+    "cache-control": 24,
+    "x-content-type-options": 0,
+    "referrer-policy": 0,
+    "x-frame-options": 0,
+    "content-security-policy": 0
+  },
+  "adminRoutes": 10,
+  "adminRoutesThrottled": 0,
+  "authRoutesThrottled": [
+    "login",
+    "reset-request"
+  ],
+  "authRoutesNotThrottled": [
+    "register"
+  ],
+  "counterWriteFailure": {
+    "downloadStatus": 500,
+    "bytesServed": 0,
+    "statKeysWritten": 0
+  },
+  "log": "test-evidence/security-gap-probe-20261214/probe.log",
+  "sha256": "455739af77101992573b34a435ad2b3a1d9be1f9c947058c96f139b30cab43ea"
+}
