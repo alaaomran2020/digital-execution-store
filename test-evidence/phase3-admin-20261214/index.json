@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-12-14T20:49:36+02:00",
+  "recordedAt": "2026-12-14T20:50:50+02:00",
   "node": "v22.23.5",
-  "runCommit": "cc64baa3642d569e84f2d05939dcf00bfc4c97e4",
+  "runCommit": "9237080f957e83c5472a2f3e0ede9d02f5f64a8c",
   "runBranch": "delivery/phase3-admin-20261214",
   "totalChecks": 320,
   "allPassed": true,
@@ -16,7 +16,7 @@
       "failed": 0,
       "exit": 0,
       "sha256": "8a47a0a8871ba98c0b138e35dd6c8f6a2c9ac56404620fe5760b2aae88ba42be",
-      "purpose": "product/customer/export endpoints behind the seller gate, CSV safety, order guard",
+      "purpose": "product/customer/export endpoints behind the seller gate, CSV safety, order guard on a stopped product",
       "summary": "PASS 39 admin management checks: seller gates, product list with file state, switching a product off blocks orders, customer list without any password data, CSV with BOM, escaping and formula protection"
     },
     {
@@ -29,7 +29,7 @@
       "failed": 0,
       "exit": 0,
       "sha256": "7dc5569e5dfc26f81b3201091c77169ba04c1f2de77854784bdff65505f2f4eb",
-      "purpose": "panel products section with a working switch that blocks orders, customers search, CSV download, 390px, no console errors",
+      "purpose": "the panel in Chrome: products with a working switch that blocks orders, customers search, CSV download, 390px, no console errors",
       "summary": "PASS 15 admin UI checks: products with a working switch that blocks orders, customers with search, CSV download, 390px layout, no console errors"
     },
     {
@@ -42,7 +42,7 @@
       "failed": 0,
       "exit": 0,
       "sha256": "5dc236eff0a2d91b31abac36989d339ae499222b7f3ab198654d91d2fa016601",
-      "purpose": "create, unpaid has no link, download gating, guard refusal on a stopped product",
+      "purpose": "create, unpaid has no link, download gating, order guard",
       "summary": "PASS 74 commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, unconfigured bindings, product library reuse, per-order override, multi-product order, real download counter"
     },
     {
