@@ -1,8 +1,15 @@
 # نشر المرحلة ٢ — الخطوات الجاهزة
 
-## ٠. تحذير قبل أي نشر
-`wrangler.toml` **ما بيعلنش** أي binding أو id. أول نشر ليه وهو فيه placeholder بيرفضه Cloudflare بخطأ
-`Error 8000022: Invalid KV namespace ID`. الـbindings بتتظبط على المشروع نفسه (شوف الخطوة ٢).
+## ٠. تحذير قبل أي نشر (متحقق على نشر حقيقي)
+**الريبو مفيهوش `wrangler.toml` عن قصد.** الملف لما يكون موجود، Pages بتاخد الـbindings المكتوبة فيه
+**كقائمة كاملة** وبتستبدل بيها إعداد المشروع:
+
+- لو فيه `id = "REPLACE_WITH_KV_NAMESPACE_ID"` → النشر بيفشل في مرحلة deploy بالخطأ
+  `Error 8000022: Invalid KV namespace ID`.
+- لو فيه بدون أي binding → النشر بينجح بس **بيمسح** ربط الـKV من البيئة، وأول طلب بيفشل بـ`500 error code: 1101`.
+- لو مش موجود → إعداد المشروع بيفضل زي ما هو، والنشر بينجح.
+
+عشان كده الإعداد كله على المشروع نفسه (شوف الخطوة ٢)، ولو رجّعت الملف يوم ما لازم تعلن فيه كل الـbindings.
 
 ## ١. الموارد المطلوبة على Cloudflare
 | النوع | الاسم | الاستخدام |
@@ -20,8 +27,10 @@
     npx wrangler r2 bucket create digital-execution-files   # اختياري: من غيره الملفات بتتخزن في KV
     npx wrangler pages secret put SELLER_PASSPHRASE --project-name digital-execution-store
     npx wrangler pages secret put DOWNLOAD_SECRET   --project-name digital-execution-store
-    # اضبط الـbinding من إعدادات المشروع، مش من wrangler.toml:
-    # Settings → Bindings → KV namespace، اسم المتغير ORDERS، واختار الـnamespace
+    # إعداد المشروع (مرة واحدة، من الداشبورد أو الـAPI):
+    #   Framework preset: None · Build command: فاضية · Output directory: /
+    #   Settings → Bindings → KV namespace، اسم المتغير ORDERS، واختار الـnamespace
+    #   Settings → Environment variables → SELLER_PASSPHRASE و DOWNLOAD_SECRET (نوع Secret)
     # (أو من الـAPI: PATCH /accounts/<id>/pages/projects/<project> → deployment_configs)
     npx wrangler pages deploy . --project-name=digital-execution-store
 
