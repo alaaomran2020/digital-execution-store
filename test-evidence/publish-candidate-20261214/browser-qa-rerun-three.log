@@ -1,0 +1,6 @@
+## commerce-browser-qa
+PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before payment, confirm and upload, download link and bytes, admin gate and order list, 390px layout, no console errors
+## accounts-browser-qa
+PASS 22 account browser checks: sign-up, weak password refused, order in طلباتي before and after payment, account download, logout, one-time reset link, sign in with the new password, 390px layout, no console errors
+## admin-ui-qa
+PASS 15 admin UI checks: products with a working switch that blocks orders, customers with search, CSV download, 390px layout, no console errors

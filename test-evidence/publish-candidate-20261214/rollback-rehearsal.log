@@ -1,0 +1,500 @@
+# استعراض حقيقي لخطة الرجوع — 2026-12-14T21:47:42+02:00
+# نسخة منفصلة /tmp/rb. main الحقيقي لم يُلمس.
++ rm -rf /tmp/rb
++ git clone -q --no-hardlinks /tmp/des /tmp/rb
++ cd /tmp/rb
++ git fetch -q /tmp/des +refs/remotes/origin/main:refs/heads/main-sim +refs/heads/delivery/publish-candidate-20261214:refs/heads/cand
+++ git rev-parse main-sim
++ MAIN_SHA=a072ca60d02a97e3fbb2f6dbd5b141774b2885d6
+++ git rev-parse 'main-sim^{tree}'
++ MAIN_TREE=eedcd41a7caad6bf35d37d23353b7eb28d768299
++ echo 'main-sim=a072ca60d02a97e3fbb2f6dbd5b141774b2885d6 tree=eedcd41a7caad6bf35d37d23353b7eb28d768299'
+main-sim=a072ca60d02a97e3fbb2f6dbd5b141774b2885d6 tree=eedcd41a7caad6bf35d37d23353b7eb28d768299
++ git checkout -q -b rehearsal main-sim
++ git -c user.name=rehearsal -c user.email=r@local merge --no-ff cand -m 'rehearsal: merge candidate into a scratch copy of main'
+Merge made by the 'ort' strategy.
+ .../adr-20261214-accounts-and-workers-plan.md      |  46 +++
+ COMMERCE.md                                        | 162 ++++++++-
+ DEPLOY-PHASE2.md                                   |  37 ++
+ LAUNCH-READINESS.md                                |  72 ++++
+ PERFORMANCE.md                                     | 109 ++++++
+ ROLLBACK.md                                        |  58 ++++
+ SECURITY-FINDINGS.md                               |  71 ++++
+ account/index.html                                 | 141 ++++++++
+ admin/index.html                                   | 302 ++++++++++++++++
+ assets/commerce/commerce.js                        |  18 +
+ assets/previews/business-os-unified-1-preview.webp | Bin 0 -> 41244 bytes
+ assets/previews/business-os-unified-2-preview.webp | Bin 0 -> 44932 bytes
+ assets/previews/business-os-unified-3-preview.webp | Bin 0 -> 40740 bytes
+ assets/previews/business-os-unified-4-preview.webp | Bin 0 -> 43016 bytes
+ .../product-business-os-unified-20261214.png       | Bin 0 -> 687898 bytes
+ cart/index.html                                    | 103 ++++++
+ data/products.json                                 | 120 ++++++-
+ delivery/index.html                                |  57 +++
+ functions/api/_auth.js                             | 142 ++++++++
+ functions/api/_lib.js                              | 167 +++++++--
+ functions/api/_middleware.js                       |  19 +
+ functions/api/admin/confirm.js                     |   4 +-
+ functions/api/admin/customers.js                   |  41 +++
+ functions/api/admin/delivery.js                    |   6 +-
+ functions/api/admin/export.js                      |  48 +++
+ functions/api/admin/library.js                     |   4 +-
+ functions/api/admin/orders.js                      |   4 +-
+ functions/api/admin/products.js                    |  71 ++++
+ functions/api/admin/resets.js                      |  36 ++
+ functions/api/admin/summary.js                     |  69 ++++
+ functions/api/admin/upload.js                      |  15 +-
+ functions/api/auth/_link.js                        |  41 +++
+ functions/api/auth/login.js                        |  26 ++
+ functions/api/auth/logout.js                       |   8 +
+ functions/api/auth/me.js                           |  28 ++
+ functions/api/auth/register.js                     |  35 ++
+ functions/api/auth/reset-complete.js               |  38 ++
+ functions/api/auth/reset-request.js                |  26 ++
+ functions/api/download.js                          |  18 +-
+ functions/api/orders.js                            |  16 +
+ index.html                                         |  13 +-
+ order/index.html                                   |  98 ++++++
+ products/business-excel-bundle/index.html          |   1 +
+ products/business-os-unified/index.html            | 108 ++++++
+ products/expenses-profit-system/index.html         |   1 +
+ products/freelancer-business-os/index.html         |   3 +-
+ products/index.html                                |  18 +-
+ products/inventory-system/index.html               |   1 +
+ .../professional-services-office-os/index.html     |   7 +-
+ products/restock-desk/index.html                   |   3 +-
+ products/sales-invoicing-system/index.html         |   1 +
+ products/social-seller-ecommerce-os/index.html     |   3 +-
+ products/utility-billing-system/index.html         |   1 +
+ products/wholesale-accounts-system/index.html      |   1 +
+ qa/abuse-guards-qa.mjs                             |  65 ++++
+ qa/accounts-api-qa.mjs                             | 162 +++++++++
+ qa/accounts-browser-qa.mjs                         | 117 +++++++
+ qa/admin-gate-qa.mjs                               |  87 +++++
+ qa/admin-manage-qa.mjs                             | 106 ++++++
+ qa/admin-summary-qa.mjs                            |  66 ++++
+ qa/admin-ui-qa.mjs                                 |  93 +++++
+ qa/api-headers-qa.mjs                              |  86 +++++
+ qa/commerce-api-qa.mjs                             |  19 +-
+ qa/commerce-browser-qa.mjs                         | 148 ++++++++
+ qa/commerce-dev-server.mjs                         |  19 +-
+ qa/commerce-e2e-qa.mjs                             |  39 ++-
+ qa/commerce-entry-qa.mjs                           |  72 ++++
+ qa/commerce-qa.mjs                                 |  11 +-
+ qa/download-counter-qa.mjs                         | 103 ++++++
+ qa/free-release-qa.mjs                             |  23 +-
+ qa/kv-files-qa.mjs                                 | 124 +++++++
+ qa/launch-readiness-qa.mjs                         | 274 +++++++++++++++
+ qa/perf-bench.mjs                                  | 184 ++++++++++
+ qa/register-limit-qa.mjs                           |  54 +++
+ qa/security-gap-probe.mjs                          | 127 +++++++
+ qa/security-regression-qa.mjs                      | 137 ++++++++
+ qa/seo-audit.mjs                                   | 139 ++++++++
+ qa/static-mode-qa.mjs                              |  86 +++++
+ qa/store-qa.mjs                                    |  16 +-
+ qa/storefront-build.mjs                            |  36 +-
+ qa/storefront-paused-qa.mjs                        |   9 +
+ reset/index.html                                   |  53 +++
+ sitemap.xml                                        |   3 +-
+ test-evidence/phase2-20261214/README.md            | 386 +++++++++++++++++++++
+ test-evidence/phase2-20261214/accounts-api-qa.log  |  51 +++
+ .../phase2-20261214/accounts-browser-qa.log        |  23 ++
+ test-evidence/phase2-20261214/admin-summary-qa.log |  18 +
+ test-evidence/phase2-20261214/commerce-api-qa.log  |  75 ++++
+ .../phase2-20261214/commerce-browser-qa.log        |  36 ++
+ test-evidence/phase2-20261214/commerce-e2e-qa.log  |  73 ++++
+ test-evidence/phase2-20261214/commerce-qa.log      |  39 +++
+ test-evidence/phase2-20261214/index.json           | 124 +++++++
+ test-evidence/phase2-20261214/static-mode-qa.log   |  15 +
+ test-evidence/phase3-admin-20261214/README.md      |  26 ++
+ .../phase3-admin-20261214/admin-manage-qa.log      |  40 +++
+ .../phase3-admin-20261214/admin-summary-qa.log     |  18 +
+ .../phase3-admin-20261214/admin-ui-qa.log          |  16 +
+ .../phase3-admin-20261214/commerce-api-qa.log      |  75 ++++
+ .../phase3-admin-20261214/commerce-e2e-qa.log      |  73 ++++
+ .../phase3-admin-20261214/commerce-entry-qa.log    |  90 +++++
+ test-evidence/phase3-admin-20261214/index.json     | 101 ++++++
+ .../phase3-admin-20261214/static-mode-qa.log       |  15 +
+ test-evidence/phase3-gate-table-20261214/README.md |  53 +++
+ .../phase3-gate-table-20261214/all-43.log          |  40 +++
+ .../hero-limit-60-vs-90.log                        |  16 +
+ .../phase3-hardening-merge-20261214/README.md      |  37 ++
+ .../accounts-api-qa.log                            |  51 +++
+ .../accounts-browser-qa.log                        |  23 ++
+ .../admin-gate-qa.log                              |  25 ++
+ .../admin-manage-qa.log                            |  40 +++
+ .../admin-summary-qa.log                           |  18 +
+ .../admin-ui-qa.log                                |  16 +
+ .../api-headers-qa.log                             |  29 ++
+ .../commerce-api-qa.log                            |  75 ++++
+ .../commerce-browser-qa.log                        |  36 ++
+ .../commerce-e2e-qa.log                            |  73 ++++
+ .../commerce-entry-qa.log                          |  90 +++++
+ .../commerce-qa.log                                |  39 +++
+ .../download-counter-qa.log                        |  13 +
+ .../phase3-hardening-merge-20261214/index.json     | 235 +++++++++++++
+ .../phase3-hardening-merge-20261214/probe.log      |  51 +++
+ .../register-limit-qa.log                          |  11 +
+ .../security-regression-qa.log                     |  65 ++++
+ .../static-mode-qa.log                             |  15 +
+ test-evidence/phase3-launch-20261214/README.md     |  21 ++
+ .../phase3-launch-20261214/admin-gate-qa.log       |  25 ++
+ .../phase3-launch-20261214/api-headers-qa.log      |  29 ++
+ .../phase3-launch-20261214/commerce-api-qa.log     |  75 ++++
+ .../phase3-launch-20261214/commerce-e2e-qa.log     |  73 ++++
+ .../phase3-launch-20261214/download-counter-qa.log |  13 +
+ test-evidence/phase3-launch-20261214/index.json    |  86 +++++
+ .../phase3-launch-20261214/kv-files-qa.log         |  24 ++
+ .../phase3-launch-20261214/launch-readiness-qa.log |  59 ++++
+ test-evidence/phase3-perf-20261214/README.md       |  17 +
+ .../phase3-perf-20261214/bench-200-orders.log      |  26 ++
+ .../phase3-perf-20261214/bench-50-orders.log       |  26 ++
+ test-evidence/phase3-perf-20261214/index.json      |  43 +++
+ test-evidence/phase3-red-gates-20261214/README.md  |  59 ++++
+ .../chrome-v121-local-check.log                    |  17 +
+ .../design-studio-browser-qa.log                   |  17 +
+ .../phase3-red-gates-20261214/free-release-qa.log  |   4 +
+ test-evidence/phase3-red-gates-20261214/index.json |  63 ++++
+ .../phase3-red-gates-20261214/main-store-qa.log    |   4 +
+ .../premium-site-browser-qa.log                    |  17 +
+ .../phase3-red-gates-20261214/seo-live-smoke.log   |  11 +
+ .../phase3-red-gates-20261214/store-qa.log         |   4 +
+ .../storefront-paused-qa.log                       |   1 +
+ test-evidence/phase3-security-20261214/README.md   |  17 +
+ .../phase3-security-20261214/abuse-guards-qa.log   |   9 +
+ .../commerce-browser-qa.log                        |  36 ++
+ .../phase3-security-20261214/commerce-e2e-qa.log   |  73 ++++
+ test-evidence/phase3-security-20261214/index.json  |  52 +++
+ .../security-regression-qa.log                     |  65 ++++
+ test-evidence/phase3-seo-20261214/README.md        |  31 ++
+ .../phase3-seo-20261214/design-system-qa.log       |   1 +
+ test-evidence/phase3-seo-20261214/index.json       |  74 ++++
+ .../phase3-seo-20261214/m1m2-storefront-qa.log     |   1 +
+ .../phase3-seo-20261214/premium-site-qa.log        |   1 +
+ test-evidence/phase3-seo-20261214/seo-audit.json   | 213 ++++++++++++
+ test-evidence/phase3-seo-20261214/seo-audit.log    | 286 +++++++++++++++
+ .../phase3-seo-20261214/seo-visibility-qa.log      |  28 ++
+ .../phase3-seo-20261214/site-sections-qa.log       |   3 +
+ .../phase3-seo-20261214/storefront-drift.log       |   1 +
+ .../PUBLISH-CANDIDATE-REPORT-AR.md                 | 161 +++++++++
+ .../publish-candidate-20261214/all-43-merge.log    |  43 +++
+ .../main-before-storeqa.log                        |  17 +
+ .../security-gap-probe-20261214/README.md          |  27 ++
+ .../security-gap-probe-20261214/probe.json         |  30 ++
+ .../security-gap-probe-20261214/probe.log          |  47 +++
+ tools/index.html                                   |   2 +-
+ wrangler.toml                                      |  27 ++
+ 171 files changed, 9089 insertions(+), 90 deletions(-)
+ create mode 100644 .github/internal/adr-20261214-accounts-and-workers-plan.md
+ create mode 100644 DEPLOY-PHASE2.md
+ create mode 100644 LAUNCH-READINESS.md
+ create mode 100644 PERFORMANCE.md
+ create mode 100644 ROLLBACK.md
+ create mode 100644 SECURITY-FINDINGS.md
+ create mode 100644 account/index.html
+ create mode 100644 admin/index.html
+ create mode 100644 assets/previews/business-os-unified-1-preview.webp
+ create mode 100644 assets/previews/business-os-unified-2-preview.webp
+ create mode 100644 assets/previews/business-os-unified-3-preview.webp
+ create mode 100644 assets/previews/business-os-unified-4-preview.webp
+ create mode 100644 assets/social/product-business-os-unified-20261214.png
+ create mode 100644 cart/index.html
+ create mode 100644 delivery/index.html
+ create mode 100644 functions/api/_auth.js
+ create mode 100644 functions/api/_middleware.js
+ create mode 100644 functions/api/admin/customers.js
+ create mode 100644 functions/api/admin/export.js
+ create mode 100644 functions/api/admin/products.js
+ create mode 100644 functions/api/admin/resets.js
+ create mode 100644 functions/api/admin/summary.js
+ create mode 100644 functions/api/auth/_link.js
+ create mode 100644 functions/api/auth/login.js
+ create mode 100644 functions/api/auth/logout.js
+ create mode 100644 functions/api/auth/me.js
+ create mode 100644 functions/api/auth/register.js
+ create mode 100644 functions/api/auth/reset-complete.js
+ create mode 100644 functions/api/auth/reset-request.js
+ create mode 100644 order/index.html
+ create mode 100644 products/business-os-unified/index.html
+ create mode 100644 qa/abuse-guards-qa.mjs
+ create mode 100644 qa/accounts-api-qa.mjs
+ create mode 100644 qa/accounts-browser-qa.mjs
+ create mode 100644 qa/admin-gate-qa.mjs
+ create mode 100644 qa/admin-manage-qa.mjs
+ create mode 100644 qa/admin-summary-qa.mjs
+ create mode 100644 qa/admin-ui-qa.mjs
+ create mode 100644 qa/api-headers-qa.mjs
+ create mode 100644 qa/commerce-browser-qa.mjs
+ create mode 100644 qa/commerce-entry-qa.mjs
+ create mode 100644 qa/download-counter-qa.mjs
+ create mode 100644 qa/kv-files-qa.mjs
+ create mode 100644 qa/launch-readiness-qa.mjs
+ create mode 100644 qa/perf-bench.mjs
+ create mode 100644 qa/register-limit-qa.mjs
+ create mode 100644 qa/security-gap-probe.mjs
+ create mode 100644 qa/security-regression-qa.mjs
+ create mode 100644 qa/seo-audit.mjs
+ create mode 100644 qa/static-mode-qa.mjs
+ create mode 100644 reset/index.html
+ create mode 100644 test-evidence/phase2-20261214/README.md
+ create mode 100644 test-evidence/phase2-20261214/accounts-api-qa.log
+ create mode 100644 test-evidence/phase2-20261214/accounts-browser-qa.log
+ create mode 100644 test-evidence/phase2-20261214/admin-summary-qa.log
+ create mode 100644 test-evidence/phase2-20261214/commerce-api-qa.log
+ create mode 100644 test-evidence/phase2-20261214/commerce-browser-qa.log
+ create mode 100644 test-evidence/phase2-20261214/commerce-e2e-qa.log
+ create mode 100644 test-evidence/phase2-20261214/commerce-qa.log
+ create mode 100644 test-evidence/phase2-20261214/index.json
+ create mode 100644 test-evidence/phase2-20261214/static-mode-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/README.md
+ create mode 100644 test-evidence/phase3-admin-20261214/admin-manage-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/admin-summary-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/admin-ui-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/commerce-api-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/commerce-e2e-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/commerce-entry-qa.log
+ create mode 100644 test-evidence/phase3-admin-20261214/index.json
+ create mode 100644 test-evidence/phase3-admin-20261214/static-mode-qa.log
+ create mode 100644 test-evidence/phase3-gate-table-20261214/README.md
+ create mode 100644 test-evidence/phase3-gate-table-20261214/all-43.log
+ create mode 100644 test-evidence/phase3-gate-table-20261214/hero-limit-60-vs-90.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/README.md
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/accounts-api-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/accounts-browser-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-gate-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-manage-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-summary-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-ui-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/api-headers-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-api-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-browser-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-e2e-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-entry-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/download-counter-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/index.json
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/probe.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/register-limit-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/security-regression-qa.log
+ create mode 100644 test-evidence/phase3-hardening-merge-20261214/static-mode-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/README.md
+ create mode 100644 test-evidence/phase3-launch-20261214/admin-gate-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/api-headers-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/commerce-api-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/commerce-e2e-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/download-counter-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/index.json
+ create mode 100644 test-evidence/phase3-launch-20261214/kv-files-qa.log
+ create mode 100644 test-evidence/phase3-launch-20261214/launch-readiness-qa.log
+ create mode 100644 test-evidence/phase3-perf-20261214/README.md
+ create mode 100644 test-evidence/phase3-perf-20261214/bench-200-orders.log
+ create mode 100644 test-evidence/phase3-perf-20261214/bench-50-orders.log
+ create mode 100644 test-evidence/phase3-perf-20261214/index.json
+ create mode 100644 test-evidence/phase3-red-gates-20261214/README.md
+ create mode 100644 test-evidence/phase3-red-gates-20261214/chrome-v121-local-check.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/design-studio-browser-qa.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/free-release-qa.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/index.json
+ create mode 100644 test-evidence/phase3-red-gates-20261214/main-store-qa.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/premium-site-browser-qa.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/seo-live-smoke.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/store-qa.log
+ create mode 100644 test-evidence/phase3-red-gates-20261214/storefront-paused-qa.log
+ create mode 100644 test-evidence/phase3-security-20261214/README.md
+ create mode 100644 test-evidence/phase3-security-20261214/abuse-guards-qa.log
+ create mode 100644 test-evidence/phase3-security-20261214/commerce-browser-qa.log
+ create mode 100644 test-evidence/phase3-security-20261214/commerce-e2e-qa.log
+ create mode 100644 test-evidence/phase3-security-20261214/index.json
+ create mode 100644 test-evidence/phase3-security-20261214/security-regression-qa.log
+ create mode 100644 test-evidence/phase3-seo-20261214/README.md
+ create mode 100644 test-evidence/phase3-seo-20261214/design-system-qa.log
+ create mode 100644 test-evidence/phase3-seo-20261214/index.json
+ create mode 100644 test-evidence/phase3-seo-20261214/m1m2-storefront-qa.log
+ create mode 100644 test-evidence/phase3-seo-20261214/premium-site-qa.log
+ create mode 100644 test-evidence/phase3-seo-20261214/seo-audit.json
+ create mode 100644 test-evidence/phase3-seo-20261214/seo-audit.log
+ create mode 100644 test-evidence/phase3-seo-20261214/seo-visibility-qa.log
+ create mode 100644 test-evidence/phase3-seo-20261214/site-sections-qa.log
+ create mode 100644 test-evidence/phase3-seo-20261214/storefront-drift.log
+ create mode 100644 test-evidence/publish-candidate-20261214/PUBLISH-CANDIDATE-REPORT-AR.md
+ create mode 100644 test-evidence/publish-candidate-20261214/all-43-merge.log
+ create mode 100644 test-evidence/publish-candidate-20261214/main-before-storeqa.log
+ create mode 100644 test-evidence/security-gap-probe-20261214/README.md
+ create mode 100644 test-evidence/security-gap-probe-20261214/probe.json
+ create mode 100644 test-evidence/security-gap-probe-20261214/probe.log
+ create mode 100644 wrangler.toml
++ git rev-parse HEAD
+cee32ac4c70d69e15cc2363f855107cf27de6bc5
++ git diff --name-only main-sim HEAD
++ wc -l
+171
++ git -c user.name=rehearsal -c user.email=r@local revert -m 1 --no-edit HEAD
+[rehearsal 310f867] Revert "rehearsal: merge candidate into a scratch copy of main"
+ Date: Mon Dec 14 21:47:44 2026 +0200
+ 171 files changed, 149 insertions(+), 9148 deletions(-)
+ delete mode 100644 .github/internal/adr-20261214-accounts-and-workers-plan.md
+ rewrite COMMERCE.md (73%)
+ delete mode 100644 DEPLOY-PHASE2.md
+ delete mode 100644 LAUNCH-READINESS.md
+ delete mode 100644 PERFORMANCE.md
+ delete mode 100644 ROLLBACK.md
+ delete mode 100644 SECURITY-FINDINGS.md
+ delete mode 100644 account/index.html
+ delete mode 100644 admin/index.html
+ delete mode 100644 assets/previews/business-os-unified-1-preview.webp
+ delete mode 100644 assets/previews/business-os-unified-2-preview.webp
+ delete mode 100644 assets/previews/business-os-unified-3-preview.webp
+ delete mode 100644 assets/previews/business-os-unified-4-preview.webp
+ delete mode 100644 assets/social/product-business-os-unified-20261214.png
+ delete mode 100644 cart/index.html
+ delete mode 100644 delivery/index.html
+ delete mode 100644 functions/api/_auth.js
+ delete mode 100644 functions/api/_middleware.js
+ delete mode 100644 functions/api/admin/customers.js
+ delete mode 100644 functions/api/admin/export.js
+ delete mode 100644 functions/api/admin/products.js
+ delete mode 100644 functions/api/admin/resets.js
+ delete mode 100644 functions/api/admin/summary.js
+ delete mode 100644 functions/api/auth/_link.js
+ delete mode 100644 functions/api/auth/login.js
+ delete mode 100644 functions/api/auth/logout.js
+ delete mode 100644 functions/api/auth/me.js
+ delete mode 100644 functions/api/auth/register.js
+ delete mode 100644 functions/api/auth/reset-complete.js
+ delete mode 100644 functions/api/auth/reset-request.js
+ delete mode 100644 order/index.html
+ delete mode 100644 products/business-os-unified/index.html
+ delete mode 100644 qa/abuse-guards-qa.mjs
+ delete mode 100644 qa/accounts-api-qa.mjs
+ delete mode 100644 qa/accounts-browser-qa.mjs
+ delete mode 100644 qa/admin-gate-qa.mjs
+ delete mode 100644 qa/admin-manage-qa.mjs
+ delete mode 100644 qa/admin-summary-qa.mjs
+ delete mode 100644 qa/admin-ui-qa.mjs
+ delete mode 100644 qa/api-headers-qa.mjs
+ delete mode 100644 qa/commerce-browser-qa.mjs
+ delete mode 100644 qa/commerce-entry-qa.mjs
+ delete mode 100644 qa/download-counter-qa.mjs
+ delete mode 100644 qa/kv-files-qa.mjs
+ delete mode 100644 qa/launch-readiness-qa.mjs
+ delete mode 100644 qa/perf-bench.mjs
+ delete mode 100644 qa/register-limit-qa.mjs
+ delete mode 100644 qa/security-gap-probe.mjs
+ delete mode 100644 qa/security-regression-qa.mjs
+ delete mode 100644 qa/seo-audit.mjs
+ delete mode 100644 qa/static-mode-qa.mjs
+ delete mode 100644 reset/index.html
+ delete mode 100644 test-evidence/phase2-20261214/README.md
+ delete mode 100644 test-evidence/phase2-20261214/accounts-api-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/accounts-browser-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/admin-summary-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/commerce-api-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/commerce-browser-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/commerce-e2e-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/commerce-qa.log
+ delete mode 100644 test-evidence/phase2-20261214/index.json
+ delete mode 100644 test-evidence/phase2-20261214/static-mode-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/README.md
+ delete mode 100644 test-evidence/phase3-admin-20261214/admin-manage-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/admin-summary-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/admin-ui-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/commerce-api-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/commerce-e2e-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/commerce-entry-qa.log
+ delete mode 100644 test-evidence/phase3-admin-20261214/index.json
+ delete mode 100644 test-evidence/phase3-admin-20261214/static-mode-qa.log
+ delete mode 100644 test-evidence/phase3-gate-table-20261214/README.md
+ delete mode 100644 test-evidence/phase3-gate-table-20261214/all-43.log
+ delete mode 100644 test-evidence/phase3-gate-table-20261214/hero-limit-60-vs-90.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/README.md
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/accounts-api-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/accounts-browser-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-gate-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-manage-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-summary-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/admin-ui-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/api-headers-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-api-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-browser-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-e2e-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-entry-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/commerce-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/download-counter-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/index.json
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/probe.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/register-limit-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/security-regression-qa.log
+ delete mode 100644 test-evidence/phase3-hardening-merge-20261214/static-mode-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/README.md
+ delete mode 100644 test-evidence/phase3-launch-20261214/admin-gate-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/api-headers-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/commerce-api-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/commerce-e2e-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/download-counter-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/index.json
+ delete mode 100644 test-evidence/phase3-launch-20261214/kv-files-qa.log
+ delete mode 100644 test-evidence/phase3-launch-20261214/launch-readiness-qa.log
+ delete mode 100644 test-evidence/phase3-perf-20261214/README.md
+ delete mode 100644 test-evidence/phase3-perf-20261214/bench-200-orders.log
+ delete mode 100644 test-evidence/phase3-perf-20261214/bench-50-orders.log
+ delete mode 100644 test-evidence/phase3-perf-20261214/index.json
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/README.md
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/chrome-v121-local-check.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/design-studio-browser-qa.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/free-release-qa.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/index.json
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/main-store-qa.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/premium-site-browser-qa.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/seo-live-smoke.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/store-qa.log
+ delete mode 100644 test-evidence/phase3-red-gates-20261214/storefront-paused-qa.log
+ delete mode 100644 test-evidence/phase3-security-20261214/README.md
+ delete mode 100644 test-evidence/phase3-security-20261214/abuse-guards-qa.log
+ delete mode 100644 test-evidence/phase3-security-20261214/commerce-browser-qa.log
+ delete mode 100644 test-evidence/phase3-security-20261214/commerce-e2e-qa.log
+ delete mode 100644 test-evidence/phase3-security-20261214/index.json
+ delete mode 100644 test-evidence/phase3-security-20261214/security-regression-qa.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/README.md
+ delete mode 100644 test-evidence/phase3-seo-20261214/design-system-qa.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/index.json
+ delete mode 100644 test-evidence/phase3-seo-20261214/m1m2-storefront-qa.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/premium-site-qa.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/seo-audit.json
+ delete mode 100644 test-evidence/phase3-seo-20261214/seo-audit.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/seo-visibility-qa.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/site-sections-qa.log
+ delete mode 100644 test-evidence/phase3-seo-20261214/storefront-drift.log
+ delete mode 100644 test-evidence/publish-candidate-20261214/PUBLISH-CANDIDATE-REPORT-AR.md
+ delete mode 100644 test-evidence/publish-candidate-20261214/all-43-merge.log
+ delete mode 100644 test-evidence/publish-candidate-20261214/main-before-storeqa.log
+ delete mode 100644 test-evidence/security-gap-probe-20261214/README.md
+ delete mode 100644 test-evidence/security-gap-probe-20261214/probe.json
+ delete mode 100644 test-evidence/security-gap-probe-20261214/probe.log
+ delete mode 100644 wrangler.toml
+++ git rev-parse HEAD
++ REVERT=310f867a4b630fa365c0266cf1a2340ea650fd01
+++ git rev-parse 'HEAD^{tree}'
++ RT=eedcd41a7caad6bf35d37d23353b7eb28d768299
++ echo 'revert=310f867a4b630fa365c0266cf1a2340ea650fd01 tree=eedcd41a7caad6bf35d37d23353b7eb28d768299'
+revert=310f867a4b630fa365c0266cf1a2340ea650fd01 tree=eedcd41a7caad6bf35d37d23353b7eb28d768299
++ '[' eedcd41a7caad6bf35d37d23353b7eb28d768299 = eedcd41a7caad6bf35d37d23353b7eb28d768299 ']'
++ echo TREE_MATCH=YES
+TREE_MATCH=YES
+++ git diff --name-only main-sim HEAD
+++ wc -l
++ echo diff_files=0
+diff_files=0
+++ git status --porcelain
+++ wc -l
++ echo worktree_changes=0
+worktree_changes=0
++ node qa/store-qa.mjs
++ tail -4
+ - sales-invoicing-system: product hero carries 69 words; a buyer must understand it in seconds
+ - expenses-profit-system: product hero carries 67 words; a buyer must understand it in seconds
+ - wholesale-accounts-system: product hero carries 72 words; a buyer must understand it in seconds
+ - business-excel-bundle: product hero carries 73 words; a buyer must understand it in seconds
++ echo store_qa_exit=0
+store_qa_exit=0
++ set +x
+# النتيجة: شجرة ما بعد الرجوع = شجرة main بالحرف (نفس tree sha)، وصفر ملفات فرق، وstore-qa يرجع يفشل على نفس المنتجات العشرة مثل main، أي أن الرجوع أعاد الحالة القديمة فعلاً لا شكلاً.
