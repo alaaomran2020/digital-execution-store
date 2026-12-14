@@ -1,0 +1,45 @@
+0|abuse-guards-qa|PASS 8 abuse-guard checks: orders are JSON-only and same-origin, and the seller gate's account-wide counter holds even when a call
+0|accounts-api-qa|PASS 50 account checks: hashed passwords, session cookie flags, no account enumeration, orders in the account before and after sig
+0|accounts-browser-qa|PASS 22 account browser checks: sign-up, weak password refused, order in طلباتي before and after payment, account download, 
+0|admin-gate-qa|PASS 24 admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500, an unconfigured passphrase is a 503
+0|admin-manage-qa|PASS 39 admin management checks: seller gates, product list with file state, switching a product off blocks orders, customer list 
+0|admin-summary-qa|PASS 17 admin summary checks: seller gate, zero on a fresh store, states, confirmed vs pending money, per-product rows, real downl
+0|admin-ui-qa|PASS 15 admin UI checks: products with a working switch that blocks orders, customers with search, CSV download, 390px layout, no 
+0|api-headers-qa|PASS 28 api-header checks: JSON, errors, streamed files and the preflight all carry the security headers and no-store
+0|chrome-v121-local-check|{"result":"PASS","chrome":true,"records":2,"xlsxBytes":5359,"pdfBytes":61660,"jsonBytes":813,"errors":[],"dir":"/tmp/calc-free-v12
+0|commerce-api-qa|PASS 74 commerce API checks: create, unpaid has no link, seller gate, confirm-and-mint, upload, download, wrong order, tampered, r
+0|commerce-browser-qa|PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before
+helper|commerce-dev-server|مساعد: سيرفر Pages المحلي (شغّلته يدويًا على 4173 للاختبارات الثلاثة، مش بوابة)
+0|commerce-e2e-qa|PASS 72 end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, downl
+0|commerce-entry-qa|PASS 97 commerce entry checks: no cart while the backend is off, one cart entry per paid product beside the WhatsApp action when i
+0|commerce-qa|PASS 38 commerce checks: totals, references, state machine, payment instruction, no browser-side signing
+0|design-studio-browser-qa|PASS 112 تأكيدًا على 320/390/768/1440 (29+29+27+27)، 0 أخطاء صفحة، 8 سكرين شوت
+0|design-studio-images-qa|PASS: eight approved WebP images present, linked and match SHA256
+0|design-system-qa|PASS 88 unified design-system checks
+0|download-counter-qa|PASS 12 download-counter checks: a paid download survives a failed counter (awaited and via waitUntil), a two-product order keeps 
+0|free-history-persistence-qa|PASS Free v1.2.1: large finite pricing and break-even results survive reload and JSON restore
+0|free-release-qa|PASS Free v1.2.1: large finite pricing and break-even results survive reload and JSON restore
+0|free-resources-qa|PASS: 10 reviewed free routes, AI chooser, isolated guides/tools/prompts, noindex and hidden product guards
+0|internal-docs-guard|PASS 26 internal-docs publishing checks
+0|kv-files-qa|PASS 23 KV-file checks: a package uploads, lists, confirms and downloads byte-for-byte with no R2 binding, survives a refused coun
+0|launch-readiness-qa|PASS 15 launch checks: 18 of the 20 acceptance items proved on the handler files a deploy runs, 2 marked as needing a real deploym
+0|lifecycle-e2e-qa|PASS 37 فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الد
+0|m1m2-storefront-qa|PASS 43 M1/M2 fast, Egyptian, accessible Free-first UI checks; CSS=39407 bytes vs prior 86588 (54% reduction)
+0|paused-products-qa|PASS 6 paused products carry neutral reasons, keep their routes and are not offered anywhere
+0|perf-bench|headroom: GET /api/admin/products used 65 of 1000 KV operations at 50 orders (935 left)
+0|premium-site-browser-qa|PASS 536 تأكيدًا، 45/16/16/45 مسارًا على أربع عروض
+0|premium-site-qa|PASS premium site: 45 pages, 749 local links/assets, 29 guide contents and local fonts
+0|register-limit-qa|PASS 10 sign-up limit checks: duplicates are counted, the sixth attempt is refused, another address is unaffected, a weak password
+0|routes-manifest-qa|PASS 35 routing-manifest checks: 19 routes all covered, no static file invokes a Function, manifest is version 1 with 1 include an
+0|security-gap-probe|PROBE done — this prints the measured state, it asserts nothing
+0|security-regression-qa|PASS 64 security regression checks: headers on all 24 API route pairs, a 429 on all 14 admin route pairs after ten guesses, and a 
+0|seo-audit|PASS 234 crawl checks: 19 pages carry a title, a description, an absolute canonical, one h1, rtl Arabic, parseable structured data
+1|seo-live-smoke|This is public HTTP evidence, not a Google Search Console indexing result.
+0|seo-visibility-qa|PASS SEO visibility critical checks (commercial noindex preserved)
+0|site-sections-qa|PASS 96 independent department checks; product visibility: on
+0|static-mode-qa|PASS 14 static-host checks: every commerce page explains itself without a backend, no raw errors, no overflow, no console errors
+0|store-qa|Store QA passed: 17 registry entries, 78 HTML files checked.
+0|storefront-build|Storefront drift: 0 files (products visible)
+0|storefront-parts|
+0|storefront-paused-qa|SKIP paused-mode checks: the storefront is open (productsVisible: true). This suite applies only when products are hidden.
+0|sync-storefront|Registry drift: 0 files
