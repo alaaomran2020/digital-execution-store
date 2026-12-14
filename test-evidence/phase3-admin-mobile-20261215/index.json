@@ -1,0 +1,50 @@
+{
+  "recordedAt": "2026-12-15",
+  "commit": "cc51854bbd24a8d95659e2b88071a5a4792e367e",
+  "branch": "delivery/phase3-admin-20261214",
+  "widths": [
+    360,
+    390,
+    414
+  ],
+  "before": {
+    "statColumnsAt390": 2,
+    "statColumnsAt389": 1,
+    "firstCardHeight": 101,
+    "screensToFirstOrder": 4.9,
+    "overflowAt389": 29,
+    "ledeHeight": 80,
+    "sticky": 0,
+    "smallestTarget": 46
+  },
+  "after": {
+    "statColumns": 2,
+    "firstCardHeight": 82,
+    "screensToFirstOrder": 0.6,
+    "overflow": 0,
+    "ledeHeight": 35,
+    "sticky": 2,
+    "smallestTarget": 45
+  },
+  "checks": 25,
+  "logs": [
+    {
+      "log": "test-evidence/phase3-admin-mobile-20261215/measure-after.log",
+      "sha256": "ff2605223dfb70a357543b0ed9cea67f83542799d5a89dd70286395e2a2d2b85"
+    },
+    {
+      "log": "test-evidence/phase3-admin-mobile-20261215/admin-mobile-qa.log",
+      "sha256": "4ccbcdf704e7f4a72b71416260eeeb08b5cb8aec7a7f4609b5d17e0369c2dada"
+    }
+  ],
+  "files": [
+    "admin/index.html"
+  ],
+  "screenshots": [
+    "adm-mobile-390-first.png",
+    "adm-mobile-390-full.png",
+    "adm-mobile-360-first.png",
+    "adm-mobile-414-first.png",
+    "adm-mobile-desktop.png"
+  ]
+}

@@ -7,10 +7,55 @@
 <link rel="stylesheet" href="/design-system/tokens.css">
 <link rel="stylesheet" href="/design-system/components.css">
 <link rel="stylesheet" href="/assets/commerce/commerce.css">
+<style>
+/* Phone layout for the seller panel.
+   Measured before this: at 390px the stat cards took 101px each, the first order sat
+   4.9 screens down, the lede ate 80px of the first screen, and at 389px the grid fell
+   to one column with 29px of sideways overflow. These rules are layout only: no
+   element is hidden that carries data, and no script reads them. */
+@media (max-width: 600px) {
+  /* a compact header that stays put while the panel scrolls */
+  .admin-head{position:sticky;top:0;z-index:20;background:var(--ds-surface,#fff);padding:8px 0 6px;margin:0 0 8px;border-bottom:1px solid var(--ds-border,#e5e7eb)}
+  .admin-head h1{font-size:20px;margin:0 0 2px;line-height:1.25}
+  .admin-head .commerce-lede{font-size:12px;line-height:1.45;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* two stat cards to a row, shorter, with the number where the eye lands */
+  #panel{display:flex;flex-direction:column}
+  #summaryCard{order:0}
+  #ordersSection{order:1}
+  #customersCard{order:2}
+  #exportCard{order:3}
+  #productsCard{order:4}
+  #resetCard{order:5}
+  #panel > p{order:6}
+  #summaryCards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-bottom:8px!important}
+  #summaryCards > *{padding:10px 12px!important;min-width:0;overflow:hidden}
+  #summaryCards > * h3, #summaryCards > * small{overflow-wrap:anywhere}
+  #summaryCards > * small{font-size:11px;line-height:1.3}
+  #summaryCards > * h3{font-size:22px!important;line-height:1.15;margin:4px 0 0!important}
+  .cx-card{padding:12px;margin-bottom:10px}
+  #ordersSection{margin-top:4px}
+  #ordersSection .cx-row{padding:6px 0}
+  #ordersSection .cx-row h2{font-size:18px;margin:0}
+
+  /* the search stays reachable while the customer list scrolls */
+  .cx-search{position:sticky;top:64px;z-index:15;background:var(--ds-surface,#fff);padding:6px 0}
+  .cx-search input{min-height:44px;flex:1 1 100%!important;max-width:100%;box-sizing:border-box}
+  #resetEmail{flex:1 1 100%!important;max-width:100%;box-sizing:border-box}
+
+  /* every control a thumb has to hit */
+  .ds-btn, button, input[type="submit"]{min-height:44px}
+  .ds-btn, button{min-width:44px}
+  /* long references and addresses wrap instead of pushing the page sideways */
+  .cx-card, .cx-row, #orders, #customerRows, #productRows{min-width:0;overflow-wrap:anywhere}
+}
+</style>
 </head><body class="ds-page">
 <main id="main"><div class="commerce-page">
+<header class="admin-head">
 <h1>لوحة المتجر</h1>
 <p class="commerce-lede">كل طلب هنا بيتقري من السيرفر. الصفحة دي مفيش فيها أي كلمة سر: كل نداء للسيرفر لازم ياخد كلمة سر المتجر، والسيرفر بيرفض أي نداء من غيرها.</p>
+</header>
 
 <div class="cx-card" id="gateCard">
   <h2>دخول المتجر</h2>
@@ -23,41 +68,43 @@
 </div>
 
 <div id="panel" hidden>
-  <div class="cx-card">
+  <div class="cx-card" id="summaryCard">
     <div id="summaryCards" class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px"></div>
-    <div id="productReport"></div>
-    <div class="cx-card" style="margin-top:12px">
-      <h3 style="margin:0 0 8px">العملاء</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
-        <input id="customerQuery" placeholder="ابحث بالبريد أو الاسم أو الموبايل" style="flex:1 1 200px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
-        <button class="ds-btn" type="button" id="customerSearch">بحث</button>
-      </div>
-      <div id="customerRows"></div>
-    </div>
-    <div class="cx-card" style="margin-top:12px">
-      <h3 style="margin:0 0 8px">تصدير الطلبات</h3>
-      <p class="cx-muted" style="margin:0 0 10px">ملف CSV بكل الطلبات، بترميز يقرأه إكسل العربي.</p>
-      <button class="ds-btn" type="button" id="exportBtn">نزّل CSV</button>
-      <p id="exportOut" class="cx-muted" style="margin:8px 0 0" hidden></p>
-    </div>
-    <div class="cx-card" style="margin-top:12px">
-      <h3 style="margin:0 0 8px">المنتجات الرقمية</h3>
-      <p class="cx-muted" style="margin:0 0 10px">الملف وحالته والمبيعات. لو وقفت منتج، السيرفر بيرفض أي طلب جديد عليه لحد ما ترجّعه (الصفحة الثابتة بتتحدّث في البناء اللي بعده).</p>
-      <div id="productRows"></div>
-    </div>
+  </div>
+  <section id="ordersSection">
     <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button></div>
-    <div class="cx-card" style="margin-top:12px">
-      <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
-      <p class="cx-muted" style="margin:0 0 10px">اكتب بريد العميل، هيطلعلك رابط صالح ٣٠ دقيقة وبيشتغل مرة واحدة. ابعتهوله على واتساب — الرابط مش بيتخزن عندنا، فلو ضاع اطلب واحد جديد.</p>
-      <form id="resetForm" style="display:flex;gap:8px;flex-wrap:wrap">
-        <input id="resetEmail" type="email" placeholder="بريد العميل" style="flex:1 1 220px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
-        <button class="ds-btn ds-btn--primary" type="submit">اطلب رابط</button>
-      </form>
-      <p id="resetOut" role="status" style="margin:10px 0 0" hidden></p>
-    </div>
+    <div id="orders"></div>
     <p class="cx-muted" id="summary"></p>
     <p class="cx-muted">تأكيد الدفع بيعمل حاجتين مرة واحدة: الطلب يتحول "مدفوع"، ورابط التحميل يظهر عند العميل في صفحته لوحده. اللي باقي عليك إنك ترفع ملف الطلب وتضغط زر واتساب.</p>
-    <div id="orders"></div>
+  </section>
+  <div class="cx-card" id="customersCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">العملاء</h3>
+    <div class="cx-search" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
+      <input id="customerQuery" placeholder="ابحث بالبريد أو الاسم أو الموبايل" style="flex:1 1 200px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+      <button class="ds-btn" type="button" id="customerSearch">بحث</button>
+    </div>
+    <div id="customerRows"></div>
+  </div>
+  <div class="cx-card" id="exportCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">تصدير الطلبات</h3>
+    <p class="cx-muted" style="margin:0 0 10px">ملف CSV بكل الطلبات، بترميز يقرأه إكسل العربي.</p>
+    <button class="ds-btn" type="button" id="exportBtn">نزّل CSV</button>
+    <p id="exportOut" class="cx-muted" style="margin:8px 0 0" hidden></p>
+  </div>
+  <div class="cx-card" id="productsCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">المنتجات الرقمية</h3>
+    <p class="cx-muted" style="margin:0 0 10px">الملف وحالته والمبيعات. لو وقفت منتج، السيرفر بيرفض أي طلب جديد عليه لحد ما ترجّعه (الصفحة الثابتة بتتحدّث في البناء اللي بعده).</p>
+    <div id="productReport"></div>
+    <div id="productRows"></div>
+  </div>
+  <div class="cx-card" id="resetCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
+    <p class="cx-muted" style="margin:0 0 10px">اكتب بريد العميل، هيطلعلك رابط صالح ٣٠ دقيقة وبيشتغل مرة واحدة. ابعتهوله على واتساب — الرابط مش بيتخزن عندنا، فلو ضاع اطلب واحد جديد.</p>
+    <form id="resetForm" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="resetEmail" type="email" placeholder="بريد العميل" style="flex:1 1 220px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+      <button class="ds-btn ds-btn--primary" type="submit">اطلب رابط</button>
+    </form>
+    <p id="resetOut" role="status" style="margin:10px 0 0" hidden></p>
   </div>
   <p class="cx-muted"><a href="/products/">المنتجات</a> · <a href="/">الرئيسية</a></p>
 </div>
