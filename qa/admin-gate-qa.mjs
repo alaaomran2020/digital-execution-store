@@ -65,7 +65,9 @@ const seller = {'x-seller-passphrase': 'seller-secret'};
   eq((await summary({request: req('GET', '/api/admin/summary', null, wrong()), env})).status, 401, 'summary is gated');
   eq((await upload({request: new Request('https://store.example/api/admin/upload?slug=restock-desk', {method: 'PUT', headers: wrong(), body: 'X'}), env})).status, 401, 'upload is gated');
   eq((await resets({request: req('POST', '/api/admin/resets', {email: 'a@b.co'}, wrong()), env})).status, 401, 'resets are gated');
-  eq([...env.ORDERS.store.keys()].filter((key) => key.startsWith('rladmin:')).length, 2, 'each refusal wrote the per-client bucket and the account bucket, nothing else');
+  // One record, one key: the per-client counts live inside it. The old shape wrote
+  // two keys per failed attempt, which is the write cost this change was made for.
+  eq([...env.ORDERS.store.keys()].filter((key) => key.startsWith('rladm')).length, 1, 'each refusal wrote one gate record and nothing else');
 }
 
 /* ---------- a counter that cannot be written keeps a refusal a refusal ---------- */
@@ -81,7 +83,7 @@ const seller = {'x-seller-passphrase': 'seller-secret'};
 {
   const env = {...makeEnv(), SELLER_PASSPHRASE: ''};
   eq((await listOrders({request: req('GET', '/api/admin/orders', null, seller), env})).status, 503, 'a missing passphrase binding is reported as unconfigured');
-  eq([...env.ORDERS.store.keys()].filter((key) => key.startsWith('rladmin:')).length, 0, 'and it is not counted as an attempt');
+  eq([...env.ORDERS.store.keys()].filter((key) => key.startsWith('rladm')).length, 0, 'and it is not counted as an attempt');
 }
 
 console.log(`PASS ${checks} admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted`);
