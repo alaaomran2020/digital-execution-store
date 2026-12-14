@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-12-14",
+  "commit": "c1ee45d39a8714533f03bf99fe5e2dc077bb26bc",
+  "branch": "delivery/phase3-admin-20261214",
+  "runs": [
+    {
+      "log": "test-evidence/phase3-perf-20261214/bench-50-orders.log",
+      "command": "BENCH_SEED=50 BENCH_ITERATIONS=100 node qa/perf-bench.mjs",
+      "summary": "BENCH 22 routes x 100 requests on a store with 50 orders: over10ms=2 near10ms=0",
+      "sha256": "b00b9fecee91c24d93ca957865e4d49427fd20e239aa9c670537990e8f58f37d"
+    },
+    {
+      "log": "test-evidence/phase3-perf-20261214/bench-200-orders.log",
+      "command": "BENCH_SEED=200 BENCH_ITERATIONS=100 node qa/perf-bench.mjs",
+      "summary": "BENCH 22 routes x 100 requests on a store with 200 orders: over10ms=2 near10ms=0",
+      "sha256": "299db95f115a63d380cdc78bacf8e55369d0c3436eeb70fd3be0b4d343feb791"
+    }
+  ],
+  "findings": {
+    "over10msCpu": [
+      "POST /api/auth/register 40.0ms",
+      "POST /api/auth/login 39.9ms"
+    ],
+    "kvOpsPerRequest": {
+      "at50Orders": {
+        "admin/products": 64,
+        "admin/summary": 56,
+        "admin/customers": 55,
+        "admin/orders": 53,
+        "auth/login": 57
+      },
+      "at200Orders": {
+        "admin/products": 214,
+        "admin/summary": 206,
+        "admin/customers": 205,
+        "admin/orders": 203,
+        "auth/login": 207
+      }
+    },
+    "planConclusion": "Workers Paid ($5/month) is required: PBKDF2 at 210k iterations is ~40ms CPU, over the free 10ms limit, and KV writes are capped at 1,000/day on free.",
+    "hardCeiling": "1,000 KV operations per Worker invocation (both plans) means a store of about a thousand orders breaks the panel and login until the per-order scan is replaced by an index."
+  }
+}
