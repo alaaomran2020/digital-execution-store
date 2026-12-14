@@ -3,8 +3,14 @@
 //                                  download once the seller has confirmed payment
 import {json, fail, loadCatalogue, validateCart, validateCustomer, createOrder, orderForBuyer, deliveryView} from './_lib.js';
 import {linkOrderToAccount} from './auth/_link.js';
+import {sameOrigin, requireJson} from './_auth.js';
 
 export async function onRequestPost({request, env}) {
+  // An order is a write: it costs KV writes and puts a stranger's name in the panel.
+  // JSON-only means a cross-site page cannot send one without a preflight this route
+  // never answers, and the origin check refuses it even if a browser skips that.
+  if (!sameOrigin(request)) return fail('origin not allowed', 403);
+  if (!requireJson(request)) return fail('expected application/json', 415);
   let body;
   try { body = await request.json(); } catch { return fail('invalid json'); }
   let catalogue;

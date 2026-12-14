@@ -1,0 +1,52 @@
+{
+  "recordedAt": "2026-12-14",
+  "commit": "4c16e1d36746af33dc5ccc7ac3c929f366a3a1b3",
+  "branch": "delivery/phase3-admin-20261214",
+  "gap": {
+    "found": "POST /api/orders accepted any content type from any origin",
+    "fixed": "sameOrigin + application/json, 403 and 415"
+  },
+  "limitation": {
+    "topic": "x-forwarded-for fallback in the seller gate",
+    "kept": "account-wide counter closes the door; per-client bucket is bypassable off Cloudflare by rotating the header",
+    "why not changed": "a shared bucket would let ten wrong guesses lock the seller out of his own panel"
+  },
+  "suites": [
+    {
+      "suite": "abuse-guards-qa",
+      "command": "TEST_VERBOSE=1 node qa/abuse-guards-qa.mjs",
+      "log": "test-evidence/phase3-security-20261214/abuse-guards-qa.log",
+      "checks": 8,
+      "summary": "PASS 8 abuse-guard checks: orders are JSON-only and same-origin, and the seller gate's account-wide counter holds even when a caller sets its own address header",
+      "sha256": "8dc757e1a1821dba52a5c4c8032130703cef1cb8f519049a4389e8b55a959574",
+      "purpose": "orders are JSON-only and same-origin; the seller gate's account-wide counter holds when a caller sets its own address header"
+    },
+    {
+      "suite": "security-regression-qa",
+      "command": "TEST_VERBOSE=1 node qa/security-regression-qa.mjs",
+      "log": "test-evidence/phase3-security-20261214/security-regression-qa.log",
+      "checks": 64,
+      "summary": "PASS 64 security regression checks: headers on all 24 API route pairs, a 429 on all 14 admin route pairs after ten guesses, and a paid download that survives a refused counter while a healthy one still counts",
+      "sha256": "0d50bcfbec6cc730f1af690f89c1947486fb6e63b5677ca569b37a89fa216c0d",
+      "purpose": "the three merged fixes together: headers, admin 429, a paid download surviving a refused counter"
+    },
+    {
+      "suite": "commerce-browser-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-browser-qa.mjs",
+      "log": "test-evidence/phase3-security-20261214/commerce-browser-qa.log",
+      "checks": 35,
+      "summary": "PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before payment, confirm and upload, download link and bytes, admin gate and order list, 390px layout, no console errors",
+      "sha256": "36b7bfc23a879f62548a197dbb77bdecdf7f2930a81c34658f32c403afc0be46",
+      "purpose": "the real browser still buys a product after the JSON-only rule"
+    },
+    {
+      "suite": "commerce-e2e-qa",
+      "command": "TEST_VERBOSE=1 node qa/commerce-e2e-qa.mjs",
+      "log": "test-evidence/phase3-security-20261214/commerce-e2e-qa.log",
+      "checks": 72,
+      "summary": "PASS 72 end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product library reuse",
+      "sha256": "287a395cb82af754e05e2d5b795abdade3db668001949c35bf58759c5dd8e376",
+      "purpose": "the HTTP path still creates orders and refuses with no store at all"
+    }
+  ]
+}
