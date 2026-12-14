@@ -1,0 +1,58 @@
+(node:8431) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/orders.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8630) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/orders.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8642) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/admin/orders.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8650) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/stats.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/orders.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8670) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/auth/register.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8682) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/admin/summary.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8694) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/orders.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+item  status        what it asked
+  1   PASS          GET /api/orders is answered by the function (not 404, not 500)
+  2   PASS          POST /api/orders answers 201 with reference and buyerToken
+  3   PASS          a tampered price in the body is ignored
+  4   PASS          admin without a passphrase is 401, and ten wrong ones are 429
+  5   PASS          register answers 201 with a de_session cookie, and /api/auth/me answers 200 with it
+  6   PASS          an upload is ready in the library with the right size
+  7   PASS          a full order downloads the exact bytes that were uploaded
+  8   PASS          a package over the storage limit is a 413 with an Arabic message, not a 500
+  9   PASS          two downloads in the same second are both 200
+ 10   PASS          expired 410, revoked 410, another order 403
+ 11   PASS          with no FILES binding the whole path still works
+ 12   PASS          every /api route answers with no-store and the four security headers
+ 13   PASS          /admin/, /account/ and /delivery/ are noindex
+ 14   NEEDS PREVIEW the preview URL is behind Access or closed
+ 15   PASS          opening a product page calls no function at all
+ 16   PASS          download-counter 12, admin-gate 24, api-headers 28
+ 17   PASS          commerce-api 74, accounts-api 50, admin-summary 17, commerce-e2e 72
+ 18   PASS          static-mode 14, commerce-entry 97
+ 19   PASS          sign-in CPU is recorded, and the plan follows from it
+ 20   NEEDS PREVIEW the first cold read of a package is acceptable
+
+  14 NEEDS PREVIEW: Cloudflare Access is configured in the dashboard, not in the repo. Nothing local can prove it.
+  20 NEEDS PREVIEW: Cold KV and R2 latency is a property of the deployment. Locally everything is in memory.
+20 acceptance items: 18 proved locally, 0 failing, 2 that only a deploy can answer (14, 20)
+PASS 15 launch checks: 18 of the 20 acceptance items proved on the handler files a deploy runs, 2 marked as needing a real deployment

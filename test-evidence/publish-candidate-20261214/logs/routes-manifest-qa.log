@@ -1,0 +1,1 @@
+PASS 35 routing-manifest checks: 19 routes all covered, no static file invokes a Function, manifest is version 1 with 1 include and 0 exclude rules
