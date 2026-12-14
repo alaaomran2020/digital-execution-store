@@ -16,6 +16,22 @@ const eq = (actual, expected, message) => { assert.equal(actual, expected, messa
 
 const output = execFileSync('node', ['qa/admin-mobile-measure.mjs', '--widths', '360,390,414', '--json'], {encoding: 'utf8'});
 const rows = JSON.parse(output);
+
+/* The first tap must work. A module that awaits before it attaches the submit
+   listener lets the browser do a native submit, which reloads the page and swallows
+   the attempt; this was a real defect found on a phone. The page now refuses a native
+   submit from its first byte, keeps the button disabled until the listener is live,
+   and never awaits at the top level. */
+const gate = rows[0].gate;
+eq(gate.guard, true, 'the gate form refuses a native submit from the first byte of HTML');
+eq(gate.enabledAtLoad, true, 'the login button is enabled once the page is ready');
+eq(gate.samePage, true, 'a submit on the first screen does not reload the page');
+eq(gate.errorShown, true, 'and the in-page error appears, so the handler was live');
+const adminHtml = (await import('node:fs')).readFileSync('admin/index.html', 'utf8');
+ok(/id="gateForm"[^>]*onsubmit="return false"/.test(adminHtml), 'the guard is in the markup, not added later by script');
+ok(/id="gateSubmit"[^>]*disabled/.test(adminHtml), 'the button ships disabled and is opened by the script');
+ok(!/^\s*(if \(!\()?await /m.test(adminHtml), 'no top-level await in the panel module');
+
 eq(rows.length, 3, 'the panel was measured at 360, 390 and 414');
 
 for (const row of rows) {

@@ -52,6 +52,23 @@ for (const width of widths) {
   await call('Emulation.setDeviceMetricsOverride', {width, height: 844, deviceScaleFactor: 2, mobile: false});
   await call('Page.navigate', {url: `${base}/admin/`});
   await sleep(900);
+  // Before signing in: the gate must answer the very first tap. A short password
+  // must produce the in-page error, on the same page, with no reload.
+  const gateProbe = await call('Runtime.evaluate', {
+    expression: `(async () => {
+      const before = location.href;
+      const form = document.getElementById('gateForm');
+      const button = document.getElementById('gateSubmit');
+      const error = document.getElementById('gateError');
+      const enabledAtLoad = !!(button && !button.disabled);
+      const guard = !!(form && form.getAttribute('onsubmit'));
+      document.getElementById('pass').value = 'ab';
+      form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', {cancelable: true, bubbles: true}));
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return {enabledAtLoad, guard, samePage: location.href === before, errorShown: !!(error && !error.hidden && error.textContent.trim().length > 0)};
+    })()`,
+    awaitPromise: true, returnByValue: true,
+  });
   await call('Runtime.evaluate', {expression: `document.getElementById('pass').value='${PASS}';document.getElementById('gateForm').requestSubmit()`, awaitPromise: true});
   await sleep(1800);
   const measured = await call('Runtime.evaluate', {
@@ -83,7 +100,7 @@ for (const width of widths) {
       };
     })()`, returnByValue: true,
   });
-  rows.push(measured.result.value);
+  rows.push({...measured.result.value, gate: gateProbe.result.value});
 }
 
 if (asJson) {

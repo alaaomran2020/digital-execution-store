@@ -59,9 +59,9 @@
 
 <div class="cx-card" id="gateCard">
   <h2>دخول المتجر</h2>
-  <form class="cx-form" id="gateForm">
+  <form class="cx-form" id="gateForm" onsubmit="return false">
     <div><label for="pass">كلمة سر المتجر</label><input id="pass" type="password" autocomplete="current-password" required></div>
-    <button class="ds-btn ds-btn--primary" type="submit">دخول</button>
+    <button class="ds-btn ds-btn--primary" type="submit" id="gateSubmit" disabled>دخول</button>
     <p class="cx-warn" id="gateError" role="alert" hidden></p>
   </form>
   <p class="cx-muted">الكلمة بتتخزن في تاب المتصفح بس (sessionStorage) وبتتبعت مع كل طلب. محدش يقدر يشوفها من الصفحة، والسيرفر هو اللي بيرفض أو يقبل.</p>
@@ -100,7 +100,7 @@
   <div class="cx-card" id="resetCard" style="margin-top:12px">
     <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
     <p class="cx-muted" style="margin:0 0 10px">اكتب بريد العميل، هيطلعلك رابط صالح ٣٠ دقيقة وبيشتغل مرة واحدة. ابعتهوله على واتساب — الرابط مش بيتخزن عندنا، فلو ضاع اطلب واحد جديد.</p>
-    <form id="resetForm" style="display:flex;gap:8px;flex-wrap:wrap">
+    <form id="resetForm" style="display:flex;gap:8px;flex-wrap:wrap" onsubmit="return false">
       <input id="resetEmail" type="email" placeholder="بريد العميل" style="flex:1 1 220px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
       <button class="ds-btn ds-btn--primary" type="submit">اطلب رابط</button>
     </form>
@@ -269,11 +269,19 @@ document.getElementById('gateForm').addEventListener('submit',(event)=>{
 });
 document.getElementById('reload').onclick=load;
 
-// No backend on this host: the panel cannot do anything, so say it plainly.
-if (!(await backendAvailable())) {
-  const card = document.getElementById('gateCard');
-  if (card) card.innerHTML = `<p class="cx-warn" role="status">${STATIC_NOTICE}</p>`;
-}
+// The handler above is attached; only now does the button accept a tap. Until this
+// line the button is disabled and the form refuses a native submit, so a tap during
+// module load cannot reload the page and swallow the first attempt.
+document.getElementById('gateSubmit').disabled=false;
+
+// No backend on this host: the panel cannot do anything, so say it plainly. This is
+// not awaited at the top level any more: nothing that the first tap needs may wait
+// on a network call.
+backendAvailable().then((ok)=>{
+  if(ok) return;
+  const card=document.getElementById('gateCard');
+  if(card) card.innerHTML = `<p class="cx-warn" role="status">${STATIC_NOTICE}</p>`;
+}).catch(()=>{});
 
 async function loadProducts(){
   const box=document.getElementById('productRows');
