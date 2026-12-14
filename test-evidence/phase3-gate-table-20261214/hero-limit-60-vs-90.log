@@ -1,0 +1,16 @@
+=== store-qa at HERO_WORD_LIMIT = 60 ===
+Store QA failed:
+ - restock-desk: product hero carries 83 words, past the 60-word hero limit
+ - freelancer-business-os: product hero carries 77 words, past the 60-word hero limit
+ - social-seller-ecommerce-os: product hero carries 78 words, past the 60-word hero limit
+ - professional-services-office-os: product hero carries 82 words, past the 60-word hero limit
+ - utility-billing-system: product hero carries 78 words, past the 60-word hero limit
+ - inventory-system: product hero carries 74 words, past the 60-word hero limit
+ - sales-invoicing-system: product hero carries 69 words, past the 60-word hero limit
+ - expenses-profit-system: product hero carries 67 words, past the 60-word hero limit
+ - wholesale-accounts-system: product hero carries 72 words, past the 60-word hero limit
+ - business-excel-bundle: product hero carries 73 words, past the 60-word hero limit
+
+=== store-qa at HERO_WORD_LIMIT = 90 (the gate as committed) ===
+SKIP sales-price guard: operations/sales-system.md is not part of this repository
+Store QA passed: 16 registry entries, 77 HTML files checked.

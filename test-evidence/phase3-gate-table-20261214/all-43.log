@@ -1,0 +1,40 @@
+0|abuse-guards-qa|PASS 8 abuse-guard checks: orders are JSON-only and same-origin, and t
+0|accounts-api-qa|PASS 50 account checks: hashed passwords, session cookie flags, no acc
+0|accounts-browser-qa|PASS 22 account browser checks: sign-up, weak password refused, order 
+0|admin-gate-qa|PASS 24 admin-gate checks: ten wrong passphrases block that client, ot
+0|admin-manage-qa|PASS 39 admin management checks: seller gates, product list with file 
+0|admin-summary-qa|PASS 17 admin summary checks: seller gate, zero on a fresh store, stat
+0|admin-ui-qa|PASS 15 admin UI checks: products with a working switch that blocks or
+0|api-headers-qa|PASS 28 api-header checks: JSON, errors, streamed files and the prefli
+1|chrome-v121-local-check|  code: 'ERR_MODULE_NOT_FOUND'
+0|commerce-api-qa|PASS 74 commerce API checks: create, unpaid has no link, seller gate, 
+0|commerce-browser-qa|PASS 35 browser checks: cart add/qty/unknown product, checkout validat
+0|commerce-e2e-qa|PASS 72 end-to-end HTTP checks: no page depends on the API, order crea
+0|commerce-entry-qa|PASS 89 commerce entry checks: no cart while the backend is off, one c
+0|commerce-qa|PASS 38 commerce checks: totals, references, state machine, payment in
+1|design-studio-browser-qa|  code: 'ERR_MODULE_NOT_FOUND'
+0|design-studio-images-qa|PASS: eight approved WebP images present, linked and match SHA256
+0|design-system-qa|PASS 88 unified design-system checks
+0|download-counter-qa|PASS 12 download-counter checks: a paid download survives a failed cou
+0|free-history-persistence-qa|PASS Free v1.2.1: large finite pricing and break-even results survive 
+0|free-release-qa|PASS Free v1.2.1: large finite pricing and break-even results survive 
+0|free-resources-qa|PASS: 10 reviewed free routes, AI chooser, isolated guides/tools/promp
+0|internal-docs-guard|PASS 26 internal-docs publishing checks
+0|kv-files-qa|PASS 23 KV-file checks: a package uploads, lists, confirms and downloa
+0|launch-readiness-qa|PASS 15 launch checks: 18 of the 20 acceptance items proved on the han
+0|m1m2-storefront-qa|PASS 43 M1/M2 fast, Egyptian, accessible Free-first UI checks; CSS=394
+0|paused-products-qa|PASS 6 paused products carry neutral reasons, keep their routes and ar
+0|perf-bench|
+1|premium-site-browser-qa|  code: 'ERR_MODULE_NOT_FOUND'
+0|premium-site-qa|PASS premium site: 45 pages, 745 local links/assets, 29 guide contents
+0|register-limit-qa|PASS 10 sign-up limit checks: duplicates are counted, the sixth attemp
+0|security-gap-probe|
+0|security-regression-qa|PASS 64 security regression checks: headers on all 24 API route pairs,
+0|seo-audit|PASS 219 crawl checks: 18 pages carry a title, a description, an absol
+1|seo-live-smoke|FAIL /products/: HTTP 200; cloudflareChallenge=false; responseType=tex
+0|seo-visibility-qa|PASS SEO visibility critical checks (commercial noindex preserved)
+0|site-sections-qa|PASS 96 independent department checks; product visibility: on
+0|static-mode-qa|PASS 14 static-host checks: every commerce page explains itself withou
+0|store-qa|SKIP sales-price guard: operations/sales-system.md is not part of this
+0|storefront-build|
+0|storefront-paused-qa|SKIP paused-mode checks: the storefront is open (productsVisible: true
