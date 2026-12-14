@@ -52,8 +52,20 @@ straight to a filled cart once the flow is switched on. The product and its pric
 come from `data/products.json`; a price in the URL is ignored, and a paused product
 cannot be added.
 
+## The way in from a product page
+
+`buyActions()` in `qa/storefront-build.mjs` is the only place that decides it:
+
+| Product | `commerceBackend` | What the hero shows |
+| --- | --- | --- |
+| paid | `true` | «أضف للسلة» (secondary) beside «اطلب على واتساب» (primary) |
+| paid | `false` | «اطلب على واتساب» only — exactly what the live site serves today |
+| free (price 0) | either | «حمّله مجانًا» to its own route (`access_url`), never the cart |
+
 Switching it on is a deploy decision, not a code change: set the two secrets and
-the KV/R2 bindings, then link the product pages to `/cart/?add=<slug>`.
+the KV/R2 bindings, set `commerceBackend: true` in `data/storefront-mode.json`, and
+re-render. With the flag off the rendered pages are byte-identical to the live site,
+which is what `qa/commerce-entry-qa.mjs` asserts in both modes.
 
 Its design, if it is ever turned on:
 
