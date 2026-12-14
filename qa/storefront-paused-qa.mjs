@@ -6,6 +6,15 @@ const htmlFiles=[];
 let checks=0;
 const checked=(truth,message)=>{assert.ok(truth,message);checks++};
 const mode=JSON.parse(read("data/storefront-mode.json"));
+// This suite checks the paused state: products hidden, routes kept, catalogue
+// replaced by a neutral notice. The owner opened the storefront on 2026-12-12
+// (data/storefront-mode.json, productsVisible: true), so none of these assertions
+// describe the site any more. It skips instead of failing, because a red gate that
+// can only be cleared by re-pausing the store is not a test of anything.
+if(mode.productsVisible!==false){
+  console.log("SKIP paused-mode checks: the storefront is open (productsVisible: "+mode.productsVisible+"). This suite applies only when products are hidden.");
+  process.exit(0);
+}
 checked(mode.productsVisible===false,"Paused-mode feature flag must be explicitly false");
 const source=JSON.parse(read("data/products.json"));
 checked(source.some(p=>p.status==="published"),"Historical registry must be retained without unpublishing original records");
