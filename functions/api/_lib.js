@@ -138,46 +138,72 @@ export function sellerGate(request, env) {
 const ADMIN_WINDOW_SECONDS = 900;
 const ADMIN_LIMIT_CLIENT = 10;
 const ADMIN_LIMIT_ALL = 60;
+/* Escalating lockouts. The first one is fifteen minutes, the same as before; a
+   caller who keeps coming back earns a longer one, up to a day. This is what keeps
+   the counter affordable: every lockout is a fixed number of writes (one per
+   failure), so fewer lockouts per day means fewer writes per day. A quiet week
+   forgets the strikes. */
+const ADMIN_LOCK_STEPS = [900, 1800, 3600, 7200, 14400, 28800, 86400];
+const ADMIN_STRIKE_MEMORY_SECONDS = 7 * 24 * 3600;
+
 const adminClient = (request) => String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim() || 'unknown';
 const attemptsKey = (bucket) => `rladmin:${bucket}`;
 
-async function readAttempts(env, bucket) {
+/* One read, no write. A record whose window has ended counts as zero but keeps its
+   strikes, so a returning attacker starts again at the top of the ladder. */
+async function readBucket(env, bucket) {
+  const now = Date.now();
   const raw = await env.ORDERS.get(attemptsKey(bucket));
-  if (!raw) return 0;
+  if (!raw) return {count: 0, resetAt: 0, strikes: 0, strikeUntil: 0};
   try {
     const record = JSON.parse(raw);
-    return Date.now() > Number(record.resetAt || 0) ? 0 : Number(record.count || 0);
-  } catch { return 0; }
+    const resetAt = Number(record.resetAt || 0);
+    const strikeUntil = Number(record.strikeUntil || 0);
+    return {
+      count: now < resetAt ? Number(record.count || 0) : 0,
+      resetAt,
+      strikes: now < strikeUntil ? Number(record.strikes || 0) : 0,
+      strikeUntil,
+    };
+  } catch { return {count: 0, resetAt: 0, strikes: 0, strikeUntil: 0}; }
 }
 
-async function noteAttempt(env, bucket) {
-  let record = {count: 0, resetAt: Date.now() + ADMIN_WINDOW_SECONDS * 1000};
-  const raw = await env.ORDERS.get(attemptsKey(bucket));
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (Date.now() <= Number(parsed.resetAt || 0)) record = {count: Number(parsed.count || 0), resetAt: Number(parsed.resetAt)};
-    } catch { /* a corrupt bucket starts again */ }
-  }
-  record.count += 1;
-  await env.ORDERS.put(attemptsKey(bucket), JSON.stringify(record), {expirationTtl: ADMIN_WINDOW_SECONDS});
+/* One write for one failed attempt, and nothing else. Reaching the limit is the
+   last write of the window: the record it writes is the lock itself, so every
+   later call is answered from a read alone until the lockout ends. */
+async function noteFailure(env, bucket, limit, record) {
+  const now = Date.now();
+  const next = record.count + 1;
+  const locked = next >= limit;
+  const duration = locked ? ADMIN_LOCK_STEPS[Math.min(record.strikes, ADMIN_LOCK_STEPS.length - 1)] : ADMIN_WINDOW_SECONDS;
+  const payload = locked
+    ? {count: next, resetAt: now + duration * 1000, strikes: record.strikes + 1, strikeUntil: now + ADMIN_STRIKE_MEMORY_SECONDS * 1000}
+    : {count: next, resetAt: record.resetAt > now ? record.resetAt : now + ADMIN_WINDOW_SECONDS * 1000, strikes: record.strikes, strikeUntil: record.strikeUntil};
+  await env.ORDERS.put(attemptsKey(bucket), JSON.stringify(payload), {expirationTtl: ADMIN_STRIKE_MEMORY_SECONDS});
+  return {locked, duration};
 }
 
 export async function adminGate(env, request) {
-  const buckets = [`client:${adminClient(request)}`, 'all'];
+  const clientBucket = `client:${adminClient(request)}`;
   if (env.ORDERS) {
     try {
-      const [perClient, account] = await Promise.all(buckets.map((bucket) => readAttempts(env, bucket)));
-      if (perClient >= ADMIN_LIMIT_CLIENT || account >= ADMIN_LIMIT_ALL) {
-        return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد ربع ساعة'};
+      const [perClient, account] = await Promise.all([readBucket(env, clientBucket), readBucket(env, 'all')]);
+      const lockedFor = perClient.count >= ADMIN_LIMIT_CLIENT ? perClient : account.count >= ADMIN_LIMIT_ALL ? account : null;
+      if (lockedFor) {
+        const minutes = Math.max(1, Math.round((lockedFor.resetAt - Date.now()) / 60000));
+        return {ok: false, status: 429, message: `محاولات كتير على لوحة التحكم. جرّب بعد ${minutes} دقيقة`};
       }
+      const gate = sellerGate(request, env);
+      if (!gate.ok && gate.status === 401) {
+        await Promise.all([
+          noteFailure(env, clientBucket, ADMIN_LIMIT_CLIENT, perClient),
+          noteFailure(env, 'all', ADMIN_LIMIT_ALL, account),
+        ]).catch(() => {});
+      }
+      return gate;
     } catch { /* the counter is a second wall; the passphrase still decides */ }
   }
-  const gate = sellerGate(request, env);
-  if (!gate.ok && gate.status === 401 && env.ORDERS) {
-    await Promise.all(buckets.map((bucket) => noteAttempt(env, bucket))).catch(() => {});
-  }
-  return gate;
+  return sellerGate(request, env);
 }
 
 /* ---------- the file that belongs to an order ----------

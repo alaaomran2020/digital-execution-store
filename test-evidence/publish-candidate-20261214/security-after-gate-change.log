@@ -1,0 +1,10 @@
+## security-regression-qa
+PASS 64 security regression checks: headers on all 24 API route pairs, a 429 on all 14 admin route pairs after ten guesses, and a paid download that survives a refused counter while a healthy one still counts
+## abuse-guards-qa
+PASS 8 abuse-guard checks: orders are JSON-only and same-origin, and the seller gate's account-wide counter holds even when a caller sets its own address header
+## kv-files-qa
+PASS 23 KV-file checks: a package uploads, lists, confirms and downloads byte-for-byte with no R2 binding, survives a refused counter write, refuses 26 MB with a 413 that names the limit, and keeps the 403/410 answers on a bad link
+## admin-gate-qa
+PASS 24 admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted
+## register-limit-qa
+PASS 10 sign-up limit checks: duplicates are counted, the sixth attempt is refused, another address is unaffected, a weak password is not counted, and the account still signs in
