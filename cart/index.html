@@ -18,6 +18,7 @@
     <div><label for="cxName">الاسم</label><input id="cxName" name="name" autocomplete="name" required></div>
     <div><label for="cxPhone">رقم الموبايل (واتساب)</label><input id="cxPhone" name="phone" inputmode="tel" autocomplete="tel" required placeholder="01xxxxxxxxx"></div>
     <div><label for="cxEmail">البريد الإلكتروني (اختياري)</label><input id="cxEmail" name="email" type="email" autocomplete="email"></div>
+    <p class="cx-total" id="cxDue" hidden><span>الإجمالي المستحق</span><strong id="cxAmount"></strong></p>
     <p class="cx-note">مش بنطلب PIN أو OTP، ومفيش دفع داخل الصفحة: الطلب بيتأكد بعد تحويل فودافون كاش وتأكيد الاستلام.</p>
     <button class="ds-btn ds-btn--primary" type="submit">أنشئ الطلب واعرض طريقة الدفع</button>
     <p class="cx-warn" id="cartError" role="alert" hidden></p>
@@ -64,6 +65,12 @@ function render(){
     <button type="button" class="ds-btn" data-act="remove">إزالة</button>
   </div>`).join('')}<div class="cx-total"><span>الإجمالي (${totals.count} نسخة)</span><strong>${money(totals.total)}</strong></div></div>`;
   checkout.hidden=false;
+  // The amount sits next to the button that commits the order, not only in the
+  // card above it: on a phone the total scrolls out of view exactly when the
+  // buyer is asked to submit, and "what will I pay?" is where a checkout stops.
+  const due=document.getElementById('cxDue');
+  const amount=document.getElementById('cxAmount');
+  if(due&&amount){amount.textContent=money(totals.total);due.hidden=false;}
   body.querySelectorAll('.cx-row').forEach((row)=>{
     const slug=row.dataset.slug;
     row.querySelector('[data-act="plus"]').onclick=()=>{const cur=loadCart().find((i)=>i.slug===slug);setQty(slug,cur.qty+1);render()};
