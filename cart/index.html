@@ -26,6 +26,9 @@
 </div></main>
 <script type="module">
 import {loadCart,setQty,removeFromCart,computeTotals,apiCreateOrder,saveTicket,clearCart,addToCart,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
+// Funnel events for the steps that only exist on this page. Nothing leaves the
+// browser unless a sink is switched on in /data/analytics-config.json.
+import {track,flush} from '/assets/analytics/measure.js';
 // A product page links here as /cart/?add=<slug>, so the buyer never has to
 // retype what they picked. The product and its price come from the registry on
 // the server; a price in the URL is ignored.
@@ -35,12 +38,13 @@ if(addSlug){
   try{
     const list=await (await fetch('/data/products.json',{cache:'no-store'})).json();
     const product=list.find((row)=>row.slug===addSlug&&row.status==='published');
-    if(product){addToCart({slug:product.slug,name:product.name,price:product.price},Number.isFinite(addQty)?addQty:1);}
+    if(product){addToCart({slug:product.slug,name:product.name,price:product.price},Number.isFinite(addQty)?addQty:1);track('add_to_cart',{product_slug:product.slug,source:'cart',cta_location:'deep_link'});}
     history.replaceState(null,'','/cart/');
   }catch{}
 }
 const body=document.getElementById('cartBody');
 const checkout=document.getElementById('checkoutCard');
+let checkoutTracked=false;
 const money=(n)=>`${n} جنيه`;
 function render(){
   const items=loadCart();
@@ -50,6 +54,9 @@ function render(){
     return;
   }
   const totals=computeTotals(items);
+  // One checkout_start per page view, not one per re-render: quantity buttons
+  // redraw the same card and must not inflate the funnel step.
+  if(!checkoutTracked){checkoutTracked=true;track('checkout_view',{source:'cart',items:totals.count,value:totals.total});}
   body.innerHTML=`<div class="cx-card">${items.map((i)=>`<div class="cx-row" data-slug="${i.slug}">
     <div><strong>${i.name}</strong><br><small>${money(i.price)} للنسخة</small></div>
     <div class="cx-qty"><button type="button" data-act="minus" aria-label="تقليل الكمية">−</button><span>${i.qty}</span><button type="button" data-act="plus" aria-label="زيادة الكمية">+</button></div>
@@ -77,16 +84,20 @@ document.getElementById('checkoutForm').addEventListener('submit',async(event)=>
   if(!/^0?1[0-9]{8,10}$/.test(phone)) return fail('اكتب رقم موبايل صحيح.');
   const items=loadCart().map((i)=>({slug:i.slug,qty:i.qty}));
   if(!items.length) return fail('السلة فاضية.');
+  track('checkout_submit',{source:'cart',items:items.length,value:computeTotals(loadCart()).total});
   button.disabled=true;
   button.textContent='جاري تسجيل الطلب…';
   try{
     const created=await apiCreateOrder(items,{name,phone,email});
     saveTicket(created.reference,created.buyerToken);
+    track('order_created',{source:'cart',items:items.length,value:computeTotals(loadCart()).total});
+    flush();
     clearCart();
     location.href=`/order/?ref=${encodeURIComponent(created.reference)}`;
   }catch(err){
     button.disabled=false;
     button.textContent='أنشئ الطلب واعرض طريقة الدفع';
+    track('order_create_failed',{source:'cart',error_code:String(err.status||'')});
     fail(err.status===400?'الطلب مرفوض: '+err.message:'تعذر تسجيل الطلب دلوقتي. جرّب تاني بعد شوية.');
   }
 });

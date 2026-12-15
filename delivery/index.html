@@ -14,6 +14,9 @@
 </div></main>
 <script type="module">
 import {apiCheckLink} from '/assets/commerce/commerce.js';
+// The last step of the funnel: the buyer opened a real delivery link and took the
+// file. Nothing leaves the browser unless a sink is on in /data/analytics-config.json.
+import {track} from '/assets/analytics/measure.js';
 const body=document.getElementById('deliveryBody');
 const params=new URLSearchParams(location.search);
 const ref=params.get('ref')||'';
@@ -46,9 +49,11 @@ async function run(){
     </div>`;
     const dl=document.getElementById('dl');
     dl.href=downloadUrl;
-    dl.addEventListener('click',()=>{ setTimeout(run, 1500); });
+    dl.addEventListener('click',()=>{ track('download_click',{source:'delivery',cta_location:'delivery'}); setTimeout(run, 1500); });
+    track('delivery_view',{source:'delivery',order_state:'delivered'});
   }catch(err){
     const [title,detail]=REASONS[err.code]||['مش قادر أتحقق من الرابط','جرّب تاني بعد شوية، أو اطلب رابط جديد من المتجر.'];
+    track('delivery_link_rejected',{source:'delivery',error_code:String(err.code||err.status||'')});
     refuse(title,detail);
   }
 }

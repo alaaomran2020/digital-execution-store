@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "note": "Every sink is off as committed. Turning one on is a decision about where a visitor's data goes, so it is the owner's, not a default. See .github/internal/analytics/measurement-system-20261215.md for the exact switch and what it sends.",
+  "firstParty": {
+    "enabled": false,
+    "endpoint": "/api/track"
+  },
+  "ga4": {
+    "enabled": false,
+    "measurementId": ""
+  },
+  "meta": {
+    "enabled": false,
+    "pixelId": ""
+  }
+}

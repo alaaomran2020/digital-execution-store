@@ -16,6 +16,9 @@
 </div></main>
 <script type="module">
 import {apiGetOrder,ticketFor,paymentInstruction,whatsappHandoff,STATES} from '/assets/commerce/commerce.js';
+// Funnel events for the steps after the order exists. Nothing leaves the browser
+// unless a sink is switched on in /data/analytics-config.json.
+import {track} from '/assets/analytics/measure.js';
 const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع — الرابط جاهز',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
 const body=document.getElementById('orderBody');
 const money=(n)=>`${n} جنيه`;
@@ -25,6 +28,9 @@ const params=new URLSearchParams(location.search);
 const ref=params.get('ref')||'';
 const token=params.get('token')||ticketFor(ref);
 let timer=null;
+// The page refreshes itself every 15 seconds while the seller has not confirmed
+// yet; each state is counted once so the funnel does not grow on every refresh.
+const seenStates=new Set();
 
 function notice(title,detail){
   body.innerHTML=`<div class="cx-card"><p class="cx-warn">${title}</p><p class="cx-muted">${detail||''}</p><p><a class="ds-btn" href="/cart/">ارجع للسلة</a></p></div>`;
@@ -33,6 +39,11 @@ function notice(title,detail){
 function render(order){
   const pay=paymentInstruction(order);
   const paid=order.state==='paid'||order.state==='delivered';
+  if(!seenStates.has(order.state)){
+    seenStates.add(order.state);
+    track('order_view',{source:'order',order_state:order.state,items:order.items.length,value:order.totals.total});
+    if(!paid) track('payment_instructions_view',{source:'order',order_state:order.state});
+  }
   const download=order.download||null;
   body.innerHTML=`
   <div class="cx-card">
@@ -61,11 +72,11 @@ function render(order){
   <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>
   <p class="cx-muted"><button class="ds-btn" type="button" id="refresh">حدّث الحالة</button> <span id="autoNote"></span></p>`;
   const downloadBtn=document.getElementById('downloadBtn');
-  if(downloadBtn) downloadBtn.href=download.link;
+  if(downloadBtn){downloadBtn.href=download.link;downloadBtn.addEventListener('click',()=>track('download_click',{source:'order',cta_location:'delivery'}));}
   const pageBtn=document.getElementById('downloadPageBtn');
   if(pageBtn) pageBtn.href=download.page;
   const waButton=document.getElementById('waBtn');
-  if(waButton) waButton.href=whatsappHandoff(order);
+  if(waButton){waButton.href=whatsappHandoff(order);waButton.addEventListener('click',()=>track('whatsapp_handoff_click',{source:'order',cta_location:'payment'}));}
   document.getElementById('copyNote')?.addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(order.reference)}catch{}
   });

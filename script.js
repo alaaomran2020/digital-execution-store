@@ -10,6 +10,18 @@ const PRODUCT_CONTEXT=pageType==="product"?{
   currency:body.dataset.productCurrency||"EGP"
 }:null;
 
+/* Funnel events are forwarded to the measurement layer in
+   /assets/analytics/measure.js. It decides what may leave the browser: with
+   /data/analytics-config.json as committed, nothing does. The import is dynamic
+   so a browser that cannot load the module still runs every other function here,
+   and events fired before it resolves wait in a short buffer instead of being lost. */
+const pendingAnalyticsEvents=[];
+let analyticsEmit=null;
+import("/assets/analytics/measure.js").then((module)=>{
+  analyticsEmit=module.emit;
+  for(const event of pendingAnalyticsEvents.splice(0)) analyticsEmit(event);
+}).catch(()=>{});
+
 const FIRST_LANDING_KEY="de:first_landing_path";
 const CURRENT_URL=new URL(window.location.href);
 const LANDING_PATH=sessionStorage.getItem(FIRST_LANDING_KEY)||CURRENT_URL.pathname;
@@ -109,6 +121,8 @@ function trackEvent(eventName,metadata={}){
   window.dataLayer=window.dataLayer||[];
   window.dataLayer.push(detail);
   window.dispatchEvent(new CustomEvent("digital-execution:event",{detail}));
+  if(analyticsEmit) analyticsEmit(detail);
+  else if(pendingAnalyticsEvents.length<50) pendingAnalyticsEvents.push(detail);
 }
 
 function productMetadataFrom(element){
