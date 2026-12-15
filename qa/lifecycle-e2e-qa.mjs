@@ -156,8 +156,9 @@ eq((await fetch(BASE + mine.downloadLink)).status, 200, 'الرابط الموج
 /* ---------- 9) حالات الفشل وإعادة المحاولة ---------- */
 stage('9) فشل وإعادة محاولة: تأكيد مكرر، رابط منتهي، استرجاع، منتج موقوف');
 const dup = await post('/api/admin/confirm', {reference: ref}, seller);
-eq(dup.status, 409, 'تأكيد تاني لنفس الطلب مرفوض 409: مفيش بيع مزدوج');
-ok(!dup.body?.download?.link || new URL(dup.body.download.link).searchParams.get('t') === token, 'التأكيد المرفوض ما عملش رابط جديد');
+eq(dup.status, 200, 'تأكيد تاني لنفس الطلب بيرجع نفس النجاح 200: مفيش بيع مزدوج');
+ok(dup.body?.alreadyConfirmed === true, 'التأكيد التاني معروف إنه تكرار');
+ok(!dup.body?.download?.link || new URL(dup.body.download.link).searchParams.get('t') === token, 'التأكيد التاني ما عملش رابط جديد');
 const ordersAfterDup = await call('/api/admin/orders', {headers: seller});
 eq(ordersAfterDup.body.count, 1, 'طلب واحد في السجل بعد تأكيدين، مفيش ازدواج');
 
