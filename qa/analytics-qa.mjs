@@ -213,15 +213,16 @@ eq(client.calls.length, 0, 'Do Not Track turns the network sink off');
 
 /* ---------- 5. the pages that produce the funnel events still do ---------- */
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const cart = read('cart/index.html');
+// The page scripts moved into their own files for the CSP; the events are the same.
+const cart = read('assets/commerce/pages/cart.js');
 for (const event of ['add_to_cart', 'checkout_view', 'checkout_submit', 'order_created', 'order_create_failed']) {
   ok(cart.includes(`track('${event}'`), `the cart page still emits ${event}`);
 }
-const order = read('order/index.html');
+const order = read('assets/commerce/pages/order.js');
 for (const event of ['order_view', 'payment_instructions_view', 'download_click', 'whatsapp_handoff_click']) {
   ok(order.includes(`track('${event}'`), `the order page still emits ${event}`);
 }
-const delivery = read('delivery/index.html');
+const delivery = read('assets/commerce/pages/delivery.js');
 for (const event of ['delivery_view', 'download_click', 'delivery_link_rejected']) {
   ok(delivery.includes(`track('${event}'`), `the delivery page still emits ${event}`);
 }
