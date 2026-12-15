@@ -31,8 +31,28 @@
     #   Framework preset: None · Build command: فاضية · Output directory: /
     #   Settings → Bindings → KV namespace، اسم المتغير ORDERS، واختار الـnamespace
     #   Settings → Environment variables → SELLER_PASSPHRASE و DOWNLOAD_SECRET (نوع Secret)
-    # (أو من الـAPI: PATCH /accounts/<id>/pages/projects/<project> → deployment_configs)
+    # ممنوع تكتب الأسرار بـPATCH على المشروع — شوف «الأسرار: كتابة بس» تحت.
     npx wrangler pages deploy . --project-name=digital-execution-store
+
+## ٢-أ. الأسرار: كتابة بس، وممنوع الـread-then-write
+حادثة 2026-12-15 (مشروع المعاينة): حد عمل `GET` على إعدادات المشروع، والـAPI رجّع قيمة كل سر
+فاضية (`""`)، وكتب نفس الإعدادات رجوع بـ`PATCH`. الـ`PATCH` بيستبدل خريطة `env_vars` كلها،
+فالأسرار رجعت فاضية = اتمسحت. القيم مش قابلة للاسترجاع — لازم تتكتب من جديد.
+
+القواعد:
+- **قراءة السر مستحيلة بالتصميم**: الـAPI ما بيرجّعش القيمة ولا الطول ولا البصمة. متحاولش تستنتجها
+  ومتخزّنهاش في أي مكان.
+- **كل كتابة سر من wrangler** (write-only):
+      npx wrangler pages secret put NAME --project-name digital-execution-store
+      npx wrangler pages secret delete NAME --project-name digital-execution-store
+- **أي `PATCH` بـ`deployment_configs.env_vars` على مشروع فيه أسرار = مسح ليها**، لأن القيم مش
+  موجودة عشان تتبعت تاني. لو محتاج تغيّر متغير عادي في مشروع فيه أسرار: من الداشبورد، أو من مشروع
+  من غير أسرار — مش بـPATCH مبني على `GET`.
+- `node scripts/cloudflare-env.mjs status` بيقول `configured` / `missing` بس، من غير أي قيمة.
+- `node scripts/cloudflare-env.mjs set|delete` بيرفض أي عملية هتمسح سر (حتى الحذف الصريح لو فيه سر
+  تاني هيتمسح معاه)، والحذف محتاج `--confirm NAME`.
+- الاختبار: `node qa/secrets-guard-qa.mjs` — 25 فحص على API وهمي بيحاكي نفس السلوك، وفيهم إعادة
+  إنتاج الحادثة نفسها.
 
 ## ٣. التحقق بعد النشر (بالترتيب)
 1. `GET /api/orders` لازم يرجّع **404 بجسم JSON** (مش صفحة HTML) — يعني الطلب وصل للدالة.
