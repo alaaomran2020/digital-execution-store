@@ -6,9 +6,6 @@ import {apiGetOrder,ticketFor,paymentInstruction,whatsappHandoff,STATES} from '/
 // unless a sink is switched on in /data/analytics-config.json.
 import {track} from '/assets/analytics/measure.js';
 const LABELS={draft:'مسودة',awaiting_payment:'بانتظار الدفع',paid:'مدفوع — الرابط جاهز',delivered:'تم التسليم',cancelled:'ملغي',expired:'منتهي'};
-// The four steps an order goes through, in order. Cancelled and expired are not
-// steps: they are ways the order can stop, so they are shown as the state.
-const FLOW=['draft','awaiting_payment','paid','delivered'];
 const body=document.getElementById('orderBody');
 const money=(n)=>`${n} جنيه`;
 const when=(iso)=>{ try{ return new Date(iso).toLocaleString('ar-EG'); }catch{ return ''; } };
@@ -33,15 +30,9 @@ function render(order){
   if(!seenStates.has(order.state)){
     seenStates.add(order.state);
     track('order_view',{source:'order',order_state:order.state,items:order.items.length,value:order.totals.total});
-    if(awaiting) track('payment_instructions_view',{source:'order',order_state:order.state});
+    if(!paid) track('payment_instructions_view',{source:'order',order_state:order.state});
   }
   const download=order.download||null;
-  /* Only an order that is still waiting for money may show how to pay. A cancelled
-     or expired order shows no amount, no number and no payment button: telling a
-     buyer to transfer money for an order that is off would be the worst kind of
-     wrong. */
-  const closed=order.state==='cancelled'||order.state==='expired';
-  const awaiting=order.state==='awaiting_payment'||order.state==='draft';
   /* The seller can pull a link back. Then there is no download to show, and the
      page must say so instead of still claiming the link is ready. */
   const withdrawn=!download&&paid&&Boolean(order.delivery?.revokedAt);
@@ -66,15 +57,7 @@ function render(order){
       : `<p>الدفع اتأكد، والملف بيترفع حالًا. الصفحة دي بتتحدث لوحدها، ومش محتاج تعمل حاجة.</p>
          <p class="cx-muted">الرابط صالح لحد ${when(download.expiresAt)}.</p>`}
   </div>`:''}
-  ${closed?`<div class="cx-card" id="closedCard">
-    <h2>${order.state==='cancelled'?'الطلب ملغي':'الطلب منتهي'}</h2>
-    <p>${order.state==='cancelled'
-      ? `الطلب ده اتلغى، ومفيش أي مبلغ مستحق عليه. لو حوّلت فلوس أو عندك سؤال، كلّم المتجر على واتساب برقم الطلب ${order.reference}.`
-      : `مدة صلاحية الطلب ده خلصت، ومفيش أي مبلغ مستحق عليه. لو لسه عايز المنتج، اعمله طلب جديد أو كلّم المتجر على واتساب برقم الطلب ${order.reference}.`}</p>
-    <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="closedWhatsApp" target="_blank" rel="noopener noreferrer">كلّم المتجر على واتساب</a></div>
-    <p class="cx-note">مفيش دفع مطلوب، ومفيش رابط تحميل على طلب ملغي أو منتهي.</p>
-  </div>`:''}
-  ${awaiting?`<div class="cx-card cx-pay">
+  ${paid?'':`<div class="cx-card cx-pay">
     <h2>طريقة الدفع</h2>
     <p>${pay.lines[0]}</p>
     <p>${pay.lines[1]}</p>
@@ -83,24 +66,8 @@ function render(order){
     <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="waBtn" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a><button class="ds-btn" type="button" id="copyNote">انسخ رقم الطلب</button></div>
     <p class="cx-note">الطلب مش مدفوع لحد ما صاحب المتجر يأكد استلام التحويل. مفيش تأكيد تلقائي من المتصفح، ومفيش رابط تحميل قبل التأكيد.</p>
   </div>`}
-  <p class="cx-muted">مراحل الطلب: <span dir="ltr">${FLOW.map((s)=>LABELS[s]||s).join(' → ')}</span>${closed?` · الحالة: ${LABELS[order.state]}`:''}</p>
+  <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>
   <p class="cx-muted"><button class="ds-btn" type="button" id="refresh">حدّث الحالة</button> <span id="autoNote"></span></p>`;
-  /* The line above the order follows its state: a cancelled order must not promise
-     a download link that will never come. */
-  const intro=document.getElementById('orderIntro');
-  if(intro){
-    if(closed) intro.textContent = order.state==='cancelled'
-      ? 'الطلب ده اتلغى، ومفيش مبلغ مستحق عليه. تفاصيله تحت، ولو عندك سؤال كلّم المتجر على واتساب.'
-      : 'مدة صلاحية الطلب ده خلصت، ومفيش مبلغ مستحق عليه. لو لسه عايز المنتج اعمله طلب جديد، أو كلّم المتجر على واتساب.';
-    else if(paid) intro.textContent = 'الدفع اتأكد، ورابط التحميل تحت. تقدر ترجع للصفحة دي في أي وقت من نفس الجهاز.';
-    else intro.textContent = 'الطلب متسجل على السيرفر برقم ترجعله في أي وقت من نفس الجهاز. أول ما صاحب المتجر يأكد استلام الدفع، رابط التحميل بيظهر هنا لوحده — من غير ما تعمل حاجة.';
-  }
-  const closedBtn=document.getElementById('closedWhatsApp');
-  if(closedBtn){
-    const text=encodeURIComponent(`مرحبًا، بخصوص الطلب ${order.reference} (${order.state==='cancelled'?'ملغي':'منتهي'}) — عندي سؤال.`);
-    closedBtn.href=`https://wa.me/${STORE_WHATSAPP}?text=${text}`;
-    closedBtn.addEventListener('click',()=>track('closed_order_contact',{source:'order',order_state:order.state}));
-  }
   const withdrawnBtn=document.getElementById('withdrawnWhatsApp');
   if(withdrawnBtn){
     const text=encodeURIComponent(`مرحبًا، رابط التحميل لطلب ${order.reference} وقف. ممكن تبعتهولي تاني؟`);
