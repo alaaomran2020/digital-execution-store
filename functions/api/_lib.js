@@ -619,6 +619,61 @@ export async function confirmPayment(env, reference, hours) {
   return {order: next, delivery: {token: minted.token, expiresAt: minted.expiresAt}};
 }
 
+/* How many downloads this order has produced. A separate key rather than a field
+   on the order: one download must not rewrite the order record. */
+export const orderDownloadKey = (reference) => `dlcount:${reference}`;
+
+export async function bumpOrderDownloads(env, reference) {
+  if (!env.ORDERS || !reference) return 0;
+  const key = orderDownloadKey(reference);
+  const next = (Number(await env.ORDERS.get(key)) || 0) + 1;
+  await env.ORDERS.put(key, String(next));
+  return next;
+}
+
+/* Cancelling an order: it stops being countable revenue, its link stops working,
+   and the download counters go back to what they would be without it. The order
+   record itself is kept, with the state and the reason in its history. */
+export async function cancelOrder(env, reference, {downloads} = {}) {
+  const order = await readOrder(env, reference);
+  if (!order) return {error: 'not found', status: 404};
+  const now = new Date().toISOString();
+  if (order.state === 'cancelled') return {order, alreadyCancelled: true, corrected: {downloads: 0}};
+  if (order.delivery?.tokenId) {
+    const raw = await env.ORDERS.get(`dl:${order.delivery.tokenId}`);
+    if (raw) {
+      const record = JSON.parse(raw);
+      await env.ORDERS.put(`dl:${order.delivery.tokenId}`, JSON.stringify({...record, revokedAt: now}));
+    }
+  }
+  /* An order placed before downloads were counted per order carries no number,
+     so the caller may state what to take off. Everything else is counted. */
+  const used = Number.isFinite(downloads) && downloads >= 0
+    ? downloads
+    : Number(await env.ORDERS.get(orderDownloadKey(reference))) || 0;
+  let corrected = 0;
+  if (used) {
+    for (const slug of orderSlugs(order)) {
+      const key = statKey(slug);
+      const current = Number(await env.ORDERS.get(key)) || 0;
+      const next = Math.max(0, current - used);
+      if (next !== current) {
+        await env.ORDERS.put(key, String(next));
+        corrected += current - next;
+      }
+    }
+  }
+  try { await env.ORDERS.delete(orderDownloadKey(reference)); } catch { /* nothing to delete */ }
+  const next = {
+    ...order,
+    state: 'cancelled',
+    delivery: order.delivery ? {...order.delivery, revokedAt: now} : order.delivery,
+    history: [...(order.history || []), {state: 'cancelled', at: now, actor: 'seller'}],
+  };
+  await writeOrder(env, next);
+  return {order: next, corrected: {downloads: corrected}};
+}
+
 export async function issueDelivery(env, reference, hours = 72) {
   const order = await readOrder(env, reference);
   if (!order) return {error: 'not found', status: 404};

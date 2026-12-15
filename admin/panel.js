@@ -7,7 +7,7 @@
    is text. It reaches the page through esc() or textContent, never raw. A buyer
    typing their name into the order form cannot turn it into markup that runs in
    the seller's session. */
-import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerUpload,buyerWhatsAppLink,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
+import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerCancel,apiSellerUpload,buyerWhatsAppLink,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
 const KEY='de:seller-pass';
 const gateCard=document.getElementById('gateCard');
 const panel=document.getElementById('panel');
@@ -148,7 +148,7 @@ function card(o){
   const ref=esc(o.reference);
   const items=(o.items||[]).map((i)=>`<small>${esc(i.name)} × ${num(i.qty)}</small>`).join('<br>');
   const fileLine=file?(file.ready?`الملف مرفوع (${size(file.size||0)})`:'الملف مش مرفوع لسه'):'بجاري فحص الملف…';
-  const linkBlock=link?`${wa?`<a class="ds-btn ds-btn--primary" dir="rtl" data-link="${esc(wa)}" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a> · `:''}<a dir="ltr" data-link="${esc(link.page)}">افتح صفحة التحميل</a> · <button class="ds-btn" type="button" data-copy="${esc(link.page)}">انسخ رابط التحميل</button><br><small>صالح لحد ${esc(when(link.expiresAt))} · <a dir="ltr" data-link="${esc(link.direct)}">تحميل مباشر</a></small>`:'';
+  const linkBlock=link?`${wa?`<a class="ds-btn ds-btn--primary" dir="rtl" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">ابعت الطلب على واتساب</a> · `:''}<a dir="ltr" data-link="${esc(link.page)}">افتح صفحة التحميل</a> · <button class="ds-btn" type="button" data-copy="${esc(link.page)}">انسخ رابط التحميل</button><br><small>صالح لحد ${esc(when(link.expiresAt))} · <a dir="ltr" data-link="${esc(link.direct)}">تحميل مباشر</a></small>`:'';
   return `<div class="cx-card" data-ref="${ref}">
     <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${ref}</strong><br><small>${esc(when(o.createdAt))}</small></div><span class="cx-state" data-state="${esc(o.state)}">${esc(LABELS[o.state]||o.state)}</span></div>
     <div class="cx-row"><div><strong>${esc(o.customer?.name)}</strong><br><small dir="ltr">${esc(o.customer?.phone)}${o.customer?.email?' · '+esc(o.customer.email):''}</small></div><strong>${money(o.totals?.total)}</strong></div>
@@ -187,6 +187,7 @@ function bind(){
         if(act==='confirm'&&res.download){ lastLinks.set(ref,{page:res.download.page,direct:res.download.link,expiresAt:res.download.expiresAt}); }
         if(act==='issue'&&res.download){ lastLinks.set(ref,{page:res.download.page,direct:res.download.link,expiresAt:res.download.expiresAt}); }
         if(act==='revoke') lastLinks.delete(ref);
+        if(act==='cancel') lastLinks.delete(ref);
         if(act==='confirm'&&res.warning) out.textContent='اتأكد الدفع، بس الرابط مش اتعمل: '+res.warning;
         setTimeout(load,400);
       }catch(err){ out.textContent='مرفوض: '+err.message; }
@@ -194,6 +195,10 @@ function bind(){
     el.querySelector('[data-act="confirm"]').onclick=()=>run('confirm',()=>apiSellerConfirm(secret,ref));
     el.querySelector('[data-act="issue"]').onclick=()=>run('issue',()=>apiSellerIssue(secret,ref,72));
     el.querySelector('[data-act="revoke"]').onclick=()=>run('revoke',()=>apiSellerRevoke(secret,ref));
+    el.querySelector('[data-act="cancel"]').onclick=()=>{
+      if(!window.confirm('تلغي الطلب ده؟ الرابط بيتوقف والعدّادات بترجع.')) return;
+      run('cancel',()=>apiSellerCancel(secret,ref));
+    };
     el.querySelector('[data-act="upload"]').onclick=async()=>{
       const file=input.files&&input.files[0];
       if(!file){ fileState.textContent='اختار ملف الأول.'; return; }
