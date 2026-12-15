@@ -40,7 +40,15 @@ for (const page of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '
 const livePages = ['/', '/products/', '/products/restock-desk/', '/products/social-seller-ecommerce-os/'];
 for (const page of livePages) {
   const html = await (await call(page)).body;
-  ok(!/href=["'][^"']*\/(cart|order|delivery|admin|account|reset)\//i.test(html), `${page} does not link to a parked commerce page`);
+  /* A parked page is never offered to a buyer. The one exception is the purchase
+     entry, which ships hidden and is only revealed by /assets/commerce/entry.js on a
+     host that actually answers /api — so it is a link in the file and not a link on
+     the published site. */
+  const visible = [...html.matchAll(/<a\b[^>]*>/gi)]
+    .map((match) => match[0])
+    .filter((tag) => /href=["'][^"']*\/(cart|order|delivery|admin|account|reset)\//i.test(tag))
+    .filter((tag) => !/data-commerce-entry/.test(tag));
+  eq(visible.length, 0, `${page} does not offer a parked commerce page (${visible.length} visible links)`);
 }
 const sitemap = await (await call('/sitemap.xml')).body;
 for (const route of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '/reset/']) {

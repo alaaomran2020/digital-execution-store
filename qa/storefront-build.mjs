@@ -59,13 +59,19 @@ const productUnavailable = (product) => read('qa/templates/product-unavailable.t
 
 /* ---------- product page ---------- */
 // The one place that decides how a product page lets a buyer in.
-// Paid + backend on -> cart. Free -> its own route. Otherwise -> nothing but the
-// WhatsApp action the live site already has.
+// Paid -> a cart entry, which the page reveals only where a checkout can run: the
+// entry ships hidden and /assets/commerce/entry.js unhides it after asking the host
+// whether /api/orders answers. On the static host that serves the live domain there
+// is no function, so the entry stays hidden and the buyer sees exactly what the site
+// shows today (the WhatsApp action). Free -> its own route, never the cart.
 export function buyActions(product, {commerce = mode.commerceBackend === true} = {}) {
   const isFree = !Number(product.price) || Number(product.price) <= 0;
   return {
     isFree,
-    cartHref: commerce && !isFree ? `/cart/?add=${encodeURIComponent(product.slug)}` : null,
+    cartHref: !isFree ? `/cart/?add=${encodeURIComponent(product.slug)}` : null,
+    // true when the build itself knows there is no backend: the entry ships hidden
+    // and is revealed by the host check at runtime.
+    cartNeedsBackend: !commerce,
     freeHref: isFree ? (product.access_url || product.download_url || '/tools/') : null,
   };
 }
@@ -101,9 +107,9 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
   // own: a paid product goes to the cart, and only once the commerce backend is
   // deployed (data/storefront-mode.json -> commerceBackend); a free product never
   // goes through the cart, it has its own route.
-  const {isFree, cartHref, freeHref} = buyActions(product, {commerce});
+  const {isFree, cartHref, cartNeedsBackend, freeHref} = buyActions(product, {commerce});
   const cartAction = cartHref
-    ? `<a class="ds-btn ds-btn--ghost pf-cart" href="${cartHref}" data-track="add_to_cart" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">أضف للسلة</a>`
+    ? `<a class="ds-btn ds-btn--ghost pf-cart" href="${cartHref}"${cartNeedsBackend ? ' data-commerce-entry hidden' : ''} data-track="add_to_cart" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">أضف للسلة</a>`
     : '';
   const freeAction = isFree
     ? `<a class="ds-btn ds-btn--primary pf-free" href="${esc(freeHref)}" data-track="free_download" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">حمّله مجانًا</a>`
@@ -224,6 +230,7 @@ ${relatedBlock}
 ${lightbox}
 <footer></footer>
 <script src="../../script.js?v=20261212-pf" defer></script>
+${commerce ? '' : '<script type="module" src="/assets/commerce/entry.js?v=20261215"></script>'}
 <script src="/footer.js?v=20261020-premium" defer></script>
 </body></html>
 `, product, product.slug !== 'business-bundle');

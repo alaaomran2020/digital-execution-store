@@ -59,31 +59,55 @@ const order = (phone, ip, name = 'مشتري') => fetch(`${base}/api/orders`, {
   eq(biggerCart.status, 201, 'the same person with a different cart is a new order');
 }
 
-/* ---------- one caller cannot place twenty-one orders in an hour ---------- */
+/* ---------- a shared mobile address is not a shared punishment ----------
+   Egyptian mobile carriers put thousands of buyers behind one address. If the
+   per-address limit were tight, a busy hour on one carrier would refuse real buyers,
+   so the address limit is a script throttle (60 an hour) and the limit that
+   describes a person is the phone number (3 an hour). */
 {
   const store2 = memoryKV();
   const {server: server2, base: base2} = await listen({ORDERS: store2, FILES: memoryBucket(), SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'limits-2'});
-  const place = (i) => fetch(`${base2}/api/orders`, {
+  const place = (i, ip = '203.0.113.50') => fetch(`${base2}/api/orders`, {
     method: 'POST',
-    headers: {'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.50'},
+    headers: {'content-type': 'application/json', 'cf-connecting-ip': ip},
     body: JSON.stringify({items: [{slug: 'restock-desk', qty: 1}], customer: {name: `مشتري ${i}`, phone: `0100000${String(1000 + i)}`}}),
   });
+  const shared = [];
+  for (let i = 0; i < 30; i += 1) shared.push((await place(i)).status);
+  eq(shared.filter((code) => code === 201).length, 30, 'thirty different buyers behind one shared address are all accepted');
   const codes = [];
-  for (let i = 0; i < 20; i += 1) codes.push((await place(i)).status);
-  eq(codes.filter((code) => code === 201).length, 20, 'twenty orders from one address are accepted');
+  for (let i = 30; i < 60; i += 1) codes.push((await place(i)).status);
+  eq(codes.filter((code) => code === 201).length, 30, 'and sixty in the hour is still under the script throttle');
   const writesBefore = store2.puts.length;
-  const over = await place(20);
-  eq(over.status, 429, 'the twenty-first from that address is refused');
+  const over = await place(60);
+  eq(over.status, 429, 'the sixty-first from that address is refused');
   ok((await over.json()).error.includes('جرّب بعد ساعة'), 'and the refusal says to try in an hour');
   eq(store2.puts.length, writesBefore, 'and a refused order writes nothing at all');
 
-  const otherCaller = await fetch(`${base2}/api/orders`, {
-    method: 'POST',
-    headers: {'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.51'},
-    body: JSON.stringify({items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'مشتري آخر', phone: '01000009999'}}),
-  });
+  const otherCaller = await place(61, '203.0.113.51');
   eq(otherCaller.status, 201, 'a different address is not punished for it');
   server2.close();
+}
+
+/* ---------- one phone number cannot order four times in an hour ---------- */
+{
+  const store3 = memoryKV();
+  const {server: server3, base: base3} = await listen({ORDERS: store3, FILES: memoryBucket(), SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'limits-phone'});
+  const place = (qty, ip) => fetch(`${base3}/api/orders`, {
+    method: 'POST',
+    headers: {'content-type': 'application/json', 'cf-connecting-ip': ip},
+    body: JSON.stringify({items: [{slug: 'restock-desk', qty}], customer: {name: 'مشتري واحد', phone: '01000001234'}}),
+  });
+  const codes = [];
+  for (let qty = 1; qty <= 3; qty += 1) codes.push((await place(qty, `198.19.1.${qty}`)).status);
+  eq(codes.filter((code) => code === 201).length, 3, 'three orders from one phone in an hour are accepted');
+  const fourth = await place(4, '198.19.1.9');
+  eq(fourth.status, 429, 'the fourth from that phone is refused, whatever address it comes from');
+  ok((await fourth.json()).error.includes('الرقم ده'), 'and the refusal names the phone, not the address');
+  const record = JSON.parse(store3.store.get('rlord'));
+  eq(Object.keys(record.phones).length, 1, 'the counter keeps one phone entry');
+  ok(!JSON.stringify(record).includes('01000001234'), 'and never the phone number itself, only its hash');
+  server3.close();
 }
 
 /* ---------- the store has a day, too ---------- */

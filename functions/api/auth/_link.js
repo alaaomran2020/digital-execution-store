@@ -5,6 +5,7 @@
  * to it, so «طلباتي» shows it without the buyer having to keep the link.
  */
 import {accountOrdersKey, normaliseEmail} from '../_auth.js';
+import {listOrderRows} from '../_lib.js';
 
 export async function linkOrderToAccount(env, order) {
   const email = normaliseEmail(order?.customer?.email);
@@ -21,27 +22,29 @@ export async function linkOrderToAccount(env, order) {
 }
 
 /* Called at login: an account made after the order still gets to see it.
-   The scan is the expensive part — one read per order in the store — so it only
-   runs for an account that has never been linked. Every order placed after that is
-   linked when it is created (linkOrderToAccount), so a returning customer's login
-   costs one read, not one per order. */
+   This scan runs once per account — a marker key records that it happened — and it
+   reads the compact rows each order keeps in its key metadata, so it costs key pages
+   rather than one read per order. Every order placed after that is linked when it is
+   created (linkOrderToAccount), so a returning customer's login reads two small keys
+   and nothing else. */
 export async function linkOrdersToAccount(env, user) {
   if (!env.ORDERS || !user?.email) return 0;
+  const email = normaliseEmail(user.email);
   const key = accountOrdersKey(user.email);
+  const markerKey = `acctscan:${email}`;
   const linked = JSON.parse((await env.ORDERS.get(key)) || '[]');
+  if (await env.ORDERS.get(markerKey)) return 0;
   if (Array.isArray(linked) && linked.length) return 0;
+  const {rows} = await listOrderRows(env);
   const refs = new Set(linked);
   let added = 0;
-  const list = await env.ORDERS.list({prefix: 'order:'});
-  for (const {name} of list.keys.slice(0, 1000)) {
-    const raw = await env.ORDERS.get(name);
-    if (!raw) continue;
-    const order = JSON.parse(raw);
-    if (normaliseEmail(order?.customer?.email) === normaliseEmail(user.email) && !refs.has(order.reference)) {
-      refs.add(order.reference);
+  for (const row of rows) {
+    if (normaliseEmail(row.e) === email && !refs.has(row.r)) {
+      refs.add(row.r);
       added += 1;
     }
   }
   await env.ORDERS.put(key, JSON.stringify([...refs].slice(-200)));
+  await env.ORDERS.put(markerKey, new Date().toISOString(), {expirationTtl: 60 * 60 * 24 * 365});
   return added;
 }

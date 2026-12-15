@@ -87,7 +87,10 @@ document.getElementById('checkoutForm').addEventListener('submit',async(event)=>
   }catch(err){
     button.disabled=false;
     button.textContent='أنشئ الطلب واعرض طريقة الدفع';
-    fail(err.status===400?'الطلب مرفوض: '+err.message:'تعذر تسجيل الطلب دلوقتي. جرّب تاني بعد شوية.');
+    // A refusal from the server carries its own explanation (a product the seller
+    // switched off, a limit, a bad field). Show it; only a network failure with no
+    // answer gets the generic line.
+    fail(err.code?'الطلب مرفوض: '+err.message:'تعذر تسجيل الطلب دلوقتي. جرّب تاني بعد شوية.');
   }
 });
 // A static host has no /api: say so instead of showing a checkout that cannot submit.

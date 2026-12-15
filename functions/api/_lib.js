@@ -192,9 +192,11 @@ export async function orderForBuyer(env, reference, buyerToken) {
    the store's day, the caller's hour, and the last order that caller placed — so a
    request costs one read before and one write after:
 
-     - 20 orders per hour per caller address (mobile carriers put thousands of
-       buyers behind one address, so this is a throttle for a script, not a cap on
-       a neighbourhood)
+     - 60 orders per hour per caller address: a throttle for a script, not a cap on a
+       neighbourhood. Mobile carriers put thousands of buyers behind one address
+       (CGNAT), so this number is deliberately loose — the per-phone limit below is
+       the one that describes a real person.
+     - 3 orders per hour per phone number, which is what a buyer actually is
      - 200 orders a day for the store
      - the same order again inside ten minutes returns the first one instead of
        writing a second
@@ -203,13 +205,17 @@ export async function orderForBuyer(env, reference, buyerToken) {
    refuses an order: the door opens and the count is lost, because losing a count is
    cheaper than losing a buyer. */
 const ORDER_GATE_KEY = 'rlord';
-const ORDER_CLIENT_LIMIT = 20;
+const ORDER_CLIENT_LIMIT = 60;
 const ORDER_CLIENT_WINDOW = 3600e3;
 const ORDER_DAY_LIMIT = 200;
 const ORDER_DAY_WINDOW = 86400e3;
 const ORDER_DUPLICATE_WINDOW = 600e3;
 const ORDER_CLIENTS_TRACKED = 50;
+const ORDER_PHONE_LIMIT = 3;
+const ORDER_PHONE_WINDOW = 3600e3;
+const ORDER_PHONES_TRACKED = 50;
 const TOO_MANY_ORDERS = 'بعّتت طلبات كتير في وقت قصير. جرّب بعد ساعة أو كلّمنا على واتساب.';
+const TOO_MANY_FROM_PHONE = 'الرقم ده عمل طلبات كتير في وقت قصير. كلّمنا على واتساب لو محتاج أكتر.';
 const STORE_FULL = 'المتجر استقبل طلبات كتير النهاردة. جرّب تاني بعد شوية أو كلّمنا على واتساب.';
 
 const orderClient = (request) => String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim() || 'unknown';
@@ -222,10 +228,11 @@ export const orderFingerprint = async (items, customer) => sha256(JSON.stringify
   i: (items || []).map((item) => [String(item.slug || ''), Number(item.qty || 0)]).sort(),
 }));
 
-export async function orderGate(env, request, fingerprint) {
-  if (!env.ORDERS) return {ok: true, record: null, client: 'unknown'};
+export async function orderGate(env, request, fingerprint, phoneHash = '') {
+  if (!env.ORDERS) return {ok: true, record: null, client: 'unknown', phone: ''};
   const now = Date.now();
   const client = orderClient(request);
+  const phone = String(phoneHash || '').slice(0, 24);
   let state = null;
   try {
     const raw = await env.ORDERS.get(ORDER_GATE_KEY);
@@ -235,26 +242,32 @@ export async function orderGate(env, request, fingerprint) {
         count: Number(parsed.count || 0),
         resetAt: Number(parsed.resetAt || 0),
         clients: parsed.clients && typeof parsed.clients === 'object' ? parsed.clients : {},
+        phones: parsed.phones && typeof parsed.phones === 'object' ? parsed.phones : {},
         last: parsed.last || null,
       };
     }
   } catch { state = null; }
-  if (!state) state = {count: 0, resetAt: now + ORDER_DAY_WINDOW, clients: {}, last: null};
+  if (!state) state = {count: 0, resetAt: now + ORDER_DAY_WINDOW, clients: {}, phones: {}, last: null};
   if (now > state.resetAt) { state.count = 0; state.resetAt = now + ORDER_DAY_WINDOW; }
 
   if (state.last && state.last.fp === fingerprint && now - Number(state.last.at || 0) < ORDER_DUPLICATE_WINDOW) {
-    return {ok: true, duplicate: {reference: state.last.ref, buyerToken: state.last.token || ''}, record: state, client};
+    return {ok: true, duplicate: {reference: state.last.ref, buyerToken: state.last.token || ''}, record: state, client, phone};
   }
-  if (state.count >= ORDER_DAY_LIMIT) return {ok: false, status: 429, message: STORE_FULL, record: null, client};
+  if (state.count >= ORDER_DAY_LIMIT) return {ok: false, status: 429, message: STORE_FULL, record: null, client, phone};
   const own = state.clients[client] && Number(state.clients[client].resetAt || 0) > now
     ? state.clients[client]
     : {count: 0, resetAt: now + ORDER_CLIENT_WINDOW};
-  if (Number(own.count || 0) >= ORDER_CLIENT_LIMIT) return {ok: false, status: 429, message: TOO_MANY_ORDERS, record: null, client};
+  if (Number(own.count || 0) >= ORDER_CLIENT_LIMIT) return {ok: false, status: 429, message: TOO_MANY_ORDERS, record: null, client, phone};
+  const mine = phone && state.phones[phone] && Number(state.phones[phone].resetAt || 0) > now
+    ? state.phones[phone]
+    : {count: 0, resetAt: now + ORDER_PHONE_WINDOW};
+  if (Number(mine.count || 0) >= ORDER_PHONE_LIMIT) return {ok: false, status: 429, message: TOO_MANY_FROM_PHONE, record: null, client, phone};
   state.clients[client] = own;
-  return {ok: true, record: state, client};
+  if (phone) state.phones[phone] = mine;
+  return {ok: true, record: state, client, phone};
 }
 
-export async function noteOrder(env, state, client, fingerprint, {reference, buyerToken}) {
+export async function noteOrder(env, state, client, fingerprint, {reference, buyerToken}, phone = '') {
   if (!env.ORDERS || !state) return;
   try {
     const now = Date.now();
@@ -266,6 +279,16 @@ export async function noteOrder(env, state, client, fingerprint, {reference, buy
     state.clients = Object.fromEntries(Object.entries(state.clients)
       .sort((a, b) => Number(b[1].resetAt || 0) - Number(a[1].resetAt || 0))
       .slice(0, ORDER_CLIENTS_TRACKED));
+    if (phone) {
+      const mine = state.phones?.[phone] || {count: 0, resetAt: now + ORDER_PHONE_WINDOW};
+      mine.count = Number(mine.count || 0) + 1;
+      mine.resetAt = Number(mine.resetAt || 0) > now ? mine.resetAt : now + ORDER_PHONE_WINDOW;
+      state.phones = state.phones || {};
+      state.phones[phone] = mine;
+      state.phones = Object.fromEntries(Object.entries(state.phones)
+        .sort((a, b) => Number(b[1].resetAt || 0) - Number(a[1].resetAt || 0))
+        .slice(0, ORDER_PHONES_TRACKED));
+    }
     state.last = {fp: fingerprint, ref: reference, token: buyerToken, at: now};
     const ttl = Math.max(3600, Math.ceil((state.resetAt - now) / 1000));
     await env.ORDERS.put(ORDER_GATE_KEY, JSON.stringify(state), {expirationTtl: ttl});

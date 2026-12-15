@@ -216,15 +216,22 @@ record(14, 'the preview URL is behind Access or closed', 'NEEDS PREVIEW', 'Cloud
   await new Promise((r) => setTimeout(r, 2000));
   socket.close();
   chrome.kill('SIGKILL');
-  record(15, 'opening a product page calls no function at all', apiCalls.length === 0 ? 'PASS' : 'FAIL', apiCalls.length ? apiCalls.slice(0, 3).join(', ') : 'zero /api requests from the page');
-  ok(apiCalls.length === 0, 'a static page load stays on the static host');
+  /* The page renders without the API. It makes exactly one call — the purchase
+     entry asking the host whether a checkout exists — and that call is what keeps the
+     entry hidden on the static host. Anything beyond that one probe would be the page
+     depending on a function it does not have. */
+  const probes = apiCalls.filter((url) => url.includes('/api/auth/me'));
+  const others = apiCalls.filter((url) => !url.includes('/api/auth/me'));
+  record(15, 'opening a product page calls no function at all (one host probe for the purchase entry)', others.length === 0 && probes.length <= 1 ? 'PASS' : 'FAIL', `${probes.length} host probe(s), ${others.length} other call(s)`);
+  ok(others.length === 0, 'a static page load stays on the static host, with one probe to decide whether a checkout exists');
+  ok(probes.length <= 1, `the probe happens once (${probes.length})`);
 }
 
 /* ================= the suites ================= */
 const suites = [
   ['download-counter-qa', 12], ['admin-gate-qa', 28], ['api-headers-qa', 28],
   ['commerce-api-qa', 74], ['accounts-api-qa', 50], ['admin-summary-qa', 17], ['commerce-e2e-qa', 72],
-  ['static-mode-qa', 14], ['commerce-entry-qa', 97], // 17 منتجًا في السجل: كل منتج جديد يضيف 8 فحوص؛ كان 89 مع 16 منتجًا
+  ['static-mode-qa', 14], ['commerce-entry-qa', 131], // + the host-gated entry: 4 checks per product page
 ];
 const suiteResults = [];
 for (const [name, expected] of suites) {
@@ -236,7 +243,7 @@ for (const [name, expected] of suites) {
 const failedSuites = suiteResults.filter((suite) => !suite.pass);
 record(16, 'download-counter 12, admin-gate 28, api-headers 28', suiteResults.slice(0, 3).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(0, 3).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 record(17, 'commerce-api 74, accounts-api 50, admin-summary 17, commerce-e2e 72', suiteResults.slice(3, 7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(3, 7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
-record(18, 'static-mode 14, commerce-entry 97', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
+record(18, 'static-mode 14, commerce-entry 131', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 ok(failedSuites.length === 0, 'every suite the checklist names ran and matched its count');
 
 /* ================= performance ================= */
