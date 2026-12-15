@@ -1170,7 +1170,7 @@
   "product_url": "products/utility-billing-system/",
   "featured": false,
   "last_updated": "2026-12-12",
-  "status": "published",
+  "status": "paused",
   "identity": {
    "product_type": "excel_workbook",
    "edition": "Single File Edition",
@@ -1244,7 +1244,8 @@
    "stage": "PUBLISHED",
    "published_version": "1.0.0"
   },
-  "segment": "business"
+  "segment": "business",
+  "status_reason": "Temporarily unavailable"
  },
  {
   "schema_version": 3,
@@ -1267,7 +1268,7 @@
   "product_url": "products/inventory-system/",
   "featured": false,
   "last_updated": "2026-12-12",
-  "status": "published",
+  "status": "paused",
   "identity": {
    "product_type": "excel_workbook",
    "edition": "Single File Edition",
@@ -1341,7 +1342,8 @@
    "stage": "PUBLISHED",
    "published_version": "2.17.1"
   },
-  "segment": "business"
+  "segment": "business",
+  "status_reason": "Temporarily unavailable"
  },
  {
   "schema_version": 3,
@@ -1364,7 +1366,7 @@
   "product_url": "products/sales-invoicing-system/",
   "featured": false,
   "last_updated": "2026-12-12",
-  "status": "published",
+  "status": "paused",
   "identity": {
    "product_type": "excel_workbook",
    "edition": "Single File Edition",
@@ -1438,7 +1440,8 @@
    "stage": "PUBLISHED",
    "published_version": "2.17.1"
   },
-  "segment": "business"
+  "segment": "business",
+  "status_reason": "Temporarily unavailable"
  },
  {
   "schema_version": 3,
@@ -1461,7 +1464,7 @@
   "product_url": "products/expenses-profit-system/",
   "featured": false,
   "last_updated": "2026-12-12",
-  "status": "published",
+  "status": "paused",
   "identity": {
    "product_type": "excel_workbook",
    "edition": "Single File Edition",
@@ -1533,7 +1536,8 @@
    "stage": "PUBLISHED",
    "published_version": "2.17.1"
   },
-  "segment": "business"
+  "segment": "business",
+  "status_reason": "Temporarily unavailable"
  },
  {
   "schema_version": 3,
@@ -1556,7 +1560,7 @@
   "product_url": "products/wholesale-accounts-system/",
   "featured": false,
   "last_updated": "2026-12-12",
-  "status": "published",
+  "status": "paused",
   "identity": {
    "product_type": "excel_workbook",
    "edition": "Single File Edition",
@@ -1629,7 +1633,8 @@
    "stage": "PUBLISHED",
    "published_version": "2.17.1"
   },
-  "segment": "business"
+  "segment": "business",
+  "status_reason": "Temporarily unavailable"
  },
  {
   "schema_version": 3,
@@ -1652,7 +1657,7 @@
   "product_url": "products/business-excel-bundle/",
   "featured": false,
   "last_updated": "2026-12-12",
-  "status": "published",
+  "status": "paused",
   "identity": {
    "product_type": "bundle",
    "edition": "Single File Edition",
@@ -1726,7 +1731,8 @@
    "stage": "PUBLISHED",
    "published_version": "2.17.1"
   },
-  "segment": "business"
+  "segment": "business",
+  "status_reason": "Temporarily unavailable"
  },
  {
   "schema_version": 3,
