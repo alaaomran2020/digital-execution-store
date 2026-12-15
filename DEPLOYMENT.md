@@ -49,14 +49,21 @@ the tag, so the rollback is a reset rather than a guess.
 
 ---
 
-# (اختياري، غير مستخدم حاليًا) تشغيل باك-إند الطلبات
+# باك-إند الطلبات (شغال حاليًا)
 
-الكود موجود في `functions/` ومتختبر، بس مفيش صفحة بتستخدمه. لو اتحب يشتغل:
+الصفحات `/cart/` و`/order/` و`/delivery/` و`/admin/` بقت شغالة على السيرفر، وكل طلب
+بيتسجل في KV ويتأكد من لوحة البائع. الإعداد الموجود في الإنتاج:
 
-1. اربط الريبو كـ Cloudflare Pages (Framework preset: None، Build command فاضية، Output: `/`).
-2. KV namespace وربطه باسم `ORDERS`.
-3. سر `SELLER_PASSPHRASE` وسر `DOWNLOAD_SECRET`.
-4. R2 bucket وربطه باسم `FILES` (ملف كل منتج على `products/<slug>/package.zip`).
-5. رجّع صفحات `/cart/` و`/order/` و`/delivery/` و`/admin/` من تاريخ git عند الكوميت `42e28d1`.
+1. Cloudflare Pages: Framework preset = None، مفيش build command، Output = `/`،
+   و`functions/` بتترصد لوحدها كـ Pages Functions.
+2. KV namespace باسم `ORDERS-PROD` مربوط على بيئة الإنتاج (بيئة المعاينة ليها namespace
+   مختلف، فالحاجات اللي بتترفع من `pages.dev` بتتكتب في نفس namespace الإنتاج لأن الدومين
+   ده بيخدم بيئة الإنتاج).
+3. الأسرار: `SELLER_PASSPHRASE` لكلمة سر لوحة البائع، و`DOWNLOAD_SECRET` لتوقيع روابط
+   التحميل. `digital-execution.cc/api/admin/*` ورا Cloudflare Access كمان.
+4. ملف كل منتج بيتخزن في KV على `products/<slug>/package.zip` مع فهرس
+   `files:index:products/<slug>/package.zip`. لو اتربط R2 باسم `FILES` بيستخدمه بدل KV.
+   رفع ملف لكل طلب لوحده (`<reference>/package.zip`) لسه موجود للطلبات اللي فيها أكتر من
+   منتج أو لشغل مخصص.
 
-من غير الخطوات دي الموقع شغال عادي بالكامل، ومفيش صفحة بترجع خطأ.
+من غير الخطوات دي الصفحات العامة بتشتغل عادي، بس الطلبات والتحميل مش هيشتغلوا.
