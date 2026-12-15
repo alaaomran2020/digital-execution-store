@@ -3,6 +3,6 @@
   "reason": "Storefront opened by owner on 2026-12-12",
   "effect": "Product pages and catalog are public with prices and the WhatsApp order action",
   "restore": "Set productsVisible back to false and rerun node qa/storefront-build.mjs --write",
-  "commerceBackend": false,
-  "commerceBackendNote": "No server on the static host yet. Set true only after the Pages Functions and KV are live: the product card then shows a real download count and nothing else changes."
+  "commerceBackend": true,
+  "commerceBackendNote": "The Pages Functions and KV are live. true makes the product card show the real download count from /api/stats and ships the cart entry visible; nothing else changes."
 }
