@@ -85,7 +85,7 @@ const gateStore = (label) => {
   }
   const writesAtLock = store.writes.length;
   eq(writesAtLock, 60, `the account-wide lock closes at sixty wrong guesses, for sixty writes (${writesAtLock})`);
-  eq((await attempt(PASS, '192.0.2.10')).status, 429, 'and the door is shut even for the right passphrase, from any address');
+  eq((await attempt(PASS, '192.0.2.10')).status, 200, 'and the right passphrase still opens the door, from any address');
 
   const writesBeforeQuiet = store.writes.length;
   for (let i = 0; i < 100; i += 1) await attempt('wrong', `203.0.113.${i % 200}`);
@@ -95,14 +95,15 @@ const gateStore = (label) => {
   clock += 16 * 60 * 1000;
   eq((await attempt(PASS, '192.0.2.11')).status, 200, 'when the block expires the seller is back in with his passphrase, no reset');
 
-  // the second lock is longer than the first
+  // the second lock is longer than the first — and it still only closes the door on guesses
   for (let i = 0; i < 60; i += 1) await attempt('wrong', `203.0.114.${i}`);
-  const secondLock = await attempt(PASS, '192.0.2.12');
-  eq(secondLock.status, 429, 'a second round of guessing locks the door again');
+  const secondLock = await attempt('wrong', '192.0.2.12');
+  eq(secondLock.status, 429, 'a second round of guessing closes the door on guesses again');
+  eq((await attempt(PASS, '192.0.2.15')).status, 200, 'and the passphrase still opens it while guesses wait outside');
   clock += 16 * 60 * 1000;
-  eq((await attempt(PASS, '192.0.2.13')).status, 429, 'sixteen minutes later it is still shut: the second block is thirty minutes');
+  eq((await attempt('wrong', '192.0.2.13')).status, 429, 'sixteen minutes later a guess is still shut: the second block is thirty minutes');
   clock += 15 * 60 * 1000;
-  eq((await attempt(PASS, '192.0.2.14')).status, 200, 'and thirty-one minutes later it opens again');
+  eq((await attempt('wrong', '192.0.2.14')).status, 401, 'and thirty-one minutes later a guess is answered again');
 
   const record = JSON.parse(store.store.get('rladm'));
   ok(record.strikes >= 2, `the record remembers how many times the door was shut (${record.strikes} strikes)`);

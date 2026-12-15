@@ -27,8 +27,15 @@ const listen = async (env) => {
 
 const store = memoryKV();
 const {server, base} = await listen({ORDERS: store, FILES: memoryBucket(), SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'abuse-secret'});
-const order = (headers, body = {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'مشتري', phone: '01000000040'}}) =>
-  fetch(`${base}/api/orders`, {method: 'POST', headers, body: JSON.stringify(body)});
+// Each accepted order is a different buyer: the same cart from the same person a
+// second time is now answered as a duplicate instead of being written again, and
+// this suite is about origins, not about that.
+let buyer = 0;
+const order = (headers, body) => {
+  buyer += 1;
+  const payload = body || {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'مشتري', phone: `010000000${String(buyer).padStart(2, '0')}`}};
+  return fetch(`${base}/api/orders`, {method: 'POST', headers, body: JSON.stringify(payload)});
+};
 
 const asForm = await order({'content-type': 'text/plain'});
 eq(asForm.status, 415, 'an order posted as text/plain is refused, so a cross-site form cannot send one');
@@ -58,7 +65,9 @@ const firstThrottle = codes.indexOf(429);
 ok(firstThrottle > 0, `the account-wide counter closes the door after ${firstThrottle} attempts however the caller labels itself`);
 eq(codes.at(-1), 429, 'and it stays closed');
 const stillClosed = await fetch(`${gateServer.base}/api/admin/summary`, {headers: {'x-seller-passphrase': PASS, 'cf-connecting-ip': '10.6.6.6'}});
-eq(stillClosed.status, 429, 'a fresh client with the right passphrase waits out the window too, because the account-wide counter is what closed');
+eq(stillClosed.status, 200, 'a fresh client with the right passphrase still gets in: the counter closes the door on guesses, never on the owner');
+const stillGuessing = await fetch(`${gateServer.base}/api/admin/summary`, {headers: {'x-seller-passphrase': 'wrong', 'cf-connecting-ip': '10.6.6.7'}});
+eq(stillGuessing.status, 429, 'while another guess from a fresh address meets the account-wide door');
 
 gateServer.server.close();
 server.close();

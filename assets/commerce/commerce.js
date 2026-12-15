@@ -135,7 +135,12 @@ async function call(path, {method = 'GET', body, passphrase} = {}) {
 
 export const apiCreateOrder = (items, customer) => call('/api/orders', {method: 'POST', body: {items, customer}});
 export const apiGetOrder = (reference, buyerToken) => call(`/api/orders?ref=${encodeURIComponent(reference)}&token=${encodeURIComponent(buyerToken)}`);
-export const apiSellerOrders = (passphrase) => call('/api/admin/orders', {passphrase});
+export const apiSellerOrders = (passphrase, {limit, cursor} = {}) => {
+  const query = new URLSearchParams();
+  if (limit) query.set('limit', String(limit));
+  if (cursor) query.set('cursor', String(cursor));
+  return call('/api/admin/orders' + (query.toString() ? `?${query}` : ''), {passphrase});
+};
 export const apiSellerConfirm = (passphrase, reference) => call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase});
 export const apiSellerIssue = (passphrase, reference, hours = 72) => call('/api/admin/delivery', {method: 'POST', body: {reference, hours}, passphrase});
 export const apiSellerRevoke = (passphrase, reference) => call('/api/admin/delivery', {method: 'DELETE', body: {reference}, passphrase});

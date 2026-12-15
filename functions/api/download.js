@@ -2,6 +2,15 @@
 // The file never has a stable public URL: only this endpoint can reach it.
 import {fail, verifyDelivery, readOrder, resolveFile, bumpStats, orderSlugs, readFile, fileStoreKind} from './_lib.js';
 
+/* What the download is called. A product order names the product; an order that has
+   its own package names the order. Never "package.zip" for everything, because a
+   buyer with two products in one week would then hold two identical names. */
+const deliveredName = (resolved, order) => {
+  const slug = resolved?.slug || (orderSlugs(order).length === 1 ? orderSlugs(order)[0] : '');
+  const base = slug || String(order?.reference || 'order').toLowerCase();
+  return `${base.replace(/[^a-z0-9-]/gi, '')}-package.zip`;
+};
+
 export async function onRequestGet({request, env, waitUntil}) {
   const url = new URL(request.url);
   const reference = url.searchParams.get('ref') || '';
@@ -33,7 +42,9 @@ export async function onRequestGet({request, env, waitUntil}) {
   return new Response(object.body, {
     headers: {
       'content-type': object.contentType || 'application/octet-stream',
-      'content-disposition': `attachment; filename="${key.split('/').pop()}"`,
+      // The buyer should be able to tell, from the file's own name, that this is the
+      // product they paid for and not some other order's package.
+      'content-disposition': `attachment; filename="${deliveredName(resolved, order)}"`,
       'cache-control': 'no-store',
     },
   });

@@ -222,7 +222,7 @@ record(14, 'the preview URL is behind Access or closed', 'NEEDS PREVIEW', 'Cloud
 
 /* ================= the suites ================= */
 const suites = [
-  ['download-counter-qa', 12], ['admin-gate-qa', 24], ['api-headers-qa', 28],
+  ['download-counter-qa', 12], ['admin-gate-qa', 28], ['api-headers-qa', 28],
   ['commerce-api-qa', 74], ['accounts-api-qa', 50], ['admin-summary-qa', 17], ['commerce-e2e-qa', 72],
   ['static-mode-qa', 14], ['commerce-entry-qa', 97], // 17 منتجًا في السجل: كل منتج جديد يضيف 8 فحوص؛ كان 89 مع 16 منتجًا
 ];
@@ -234,7 +234,7 @@ for (const [name, expected] of suites) {
   suiteResults.push({name, expected, actual, pass: actual === expected});
 }
 const failedSuites = suiteResults.filter((suite) => !suite.pass);
-record(16, 'download-counter 12, admin-gate 24, api-headers 28', suiteResults.slice(0, 3).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(0, 3).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
+record(16, 'download-counter 12, admin-gate 28, api-headers 28', suiteResults.slice(0, 3).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(0, 3).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 record(17, 'commerce-api 74, accounts-api 50, admin-summary 17, commerce-e2e 72', suiteResults.slice(3, 7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(3, 7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 record(18, 'static-mode 14, commerce-entry 97', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 ok(failedSuites.length === 0, 'every suite the checklist names ran and matched its count');

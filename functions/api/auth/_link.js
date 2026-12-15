@@ -20,11 +20,17 @@ export async function linkOrderToAccount(env, order) {
   return true;
 }
 
-// Called at login: an account made after the order still gets to see it.
+/* Called at login: an account made after the order still gets to see it.
+   The scan is the expensive part — one read per order in the store — so it only
+   runs for an account that has never been linked. Every order placed after that is
+   linked when it is created (linkOrderToAccount), so a returning customer's login
+   costs one read, not one per order. */
 export async function linkOrdersToAccount(env, user) {
   if (!env.ORDERS || !user?.email) return 0;
   const key = accountOrdersKey(user.email);
-  const refs = new Set(JSON.parse((await env.ORDERS.get(key)) || '[]'));
+  const linked = JSON.parse((await env.ORDERS.get(key)) || '[]');
+  if (Array.isArray(linked) && linked.length) return 0;
+  const refs = new Set(linked);
   let added = 0;
   const list = await env.ORDERS.list({prefix: 'order:'});
   for (const {name} of list.keys.slice(0, 1000)) {

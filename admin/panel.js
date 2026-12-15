@@ -7,7 +7,7 @@
    is text. It reaches the page through esc() or textContent, never raw. A buyer
    typing their name into the order form cannot turn it into markup that runs in
    the seller's session. */
-import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerUpload,apiSellerFile,buyerWhatsAppLink,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
+import {apiSellerOrders,apiSellerConfirm,apiSellerIssue,apiSellerRevoke,apiSellerUpload,buyerWhatsAppLink,backendAvailable,STATIC_NOTICE} from '/assets/commerce/commerce.js';
 const KEY='de:seller-pass';
 const gateCard=document.getElementById('gateCard');
 const panel=document.getElementById('panel');
@@ -16,7 +16,14 @@ const summary=document.getElementById('summary');
 const LABELS={awaiting_payment:'بانتظار الدفع',paid:'مدفوع',delivered:'مسلّم',cancelled:'ملغي',expired:'منتهي',draft:'مسودة'};
 let secret=sessionStorage.getItem(KEY)||'';
 const lastLinks=new Map(); // reference -> {page, direct, expiresAt}, kept for this tab
-const files=new Map();     // reference -> {ready, size}
+/* The list arrives one page at a time. `total` is every order on the server, `shown`
+   is how many are in front of the seller, and `nextCursor` is how the next page is
+   asked for — so a store with a thousand orders costs one page, not a thousand
+   requests, and nothing stops at the first thousand. */
+const PAGE=50;
+let total=0;
+let shown=0;
+let nextCursor=null;
 
 /* ---------- the one place a value becomes markup ---------- */
 const ESCAPES={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -66,7 +73,10 @@ async function load(){
     loadCustomers();
     gateCard.hidden=true;
     panel.hidden=false;
-    summary.textContent=`${num(data.count)} طلب على السيرفر.`;
+    total=Number(data.count||0);
+    shown=(data.orders||[]).length;
+    nextCursor=data.nextCursor||null;
+    summary.textContent=`${num(total)} طلب على السيرفر.`;
     for(const order of data.orders){
       if(order.delivery?.token){
         const origin=location.origin;
@@ -80,7 +90,7 @@ async function load(){
     ordersBox.innerHTML=data.orders.length?data.orders.map(card).join(''):'<p class="cx-muted">مفيش طلبات لسه.</p>';
     wire(ordersBox);
     bind();
-    refreshFileStates(data.orders);
+    updateMore();
   }catch(err){
     if(err.status===401||err.status===503){
       sessionStorage.removeItem(KEY); secret=''; panel.hidden=true; gateCard.hidden=false;
@@ -89,24 +99,52 @@ async function load(){
   }
 }
 
-async function refreshFileStates(orders){
-  const cards=[...ordersBox.querySelectorAll('.cx-card[data-ref]')];
-  for(const order of orders){
-    try{
-      const state=await apiSellerFile(secret, order.reference);
-      files.set(order.reference, state);
-      const card=cards.find((el)=>el.dataset.ref===order.reference);
-      const box=card&&card.querySelector('[data-file-state]');
-      if(box) box.textContent=state.ready?`الملف مرفوع (${size(state.size||0)})`:'الملف مش مرفوع لسه';
-    }catch{}
+/* The next page: the same cards, appended, with the same wiring. */
+async function loadMore(){
+  if(!nextCursor) return;
+  const more=document.getElementById('moreOrders');
+  more.disabled=true;
+  more.textContent='بجاري التحميل…';
+  try{
+    const data=await apiSellerOrders(secret,{limit:PAGE,cursor:nextCursor});
+    nextCursor=data.nextCursor||null;
+    total=Number(data.count||total);
+    shown+=data.orders.length;
+    for(const order of data.orders){
+      if(order.delivery?.token){
+        lastLinks.set(order.reference,{
+          page:`${location.origin}/delivery/?ref=${encodeURIComponent(order.reference)}&t=${encodeURIComponent(order.delivery.token)}`,
+          direct:`${location.origin}/api/download?ref=${encodeURIComponent(order.reference)}&t=${encodeURIComponent(order.delivery.token)}`,
+          expiresAt:order.delivery.expiresAt,
+        });
+      }
+    }
+    const holder=document.createElement('div');
+    holder.innerHTML=data.orders.map(card).join('');
+    while(holder.firstChild) ordersBox.append(holder.firstChild);
+    wire(ordersBox);
+    bind();
+    updateMore();
+  }catch(error){
+    more.textContent='تعذر التحميل — جرّب تاني';
+    more.disabled=false;
+    return;
   }
+  more.disabled=false;
+}
+
+function updateMore(){
+  const more=document.getElementById('moreOrders');
+  if(!more) return;
+  more.hidden=!nextCursor;
+  if(nextCursor) more.textContent=`حمّل المزيد (${num(Math.max(0,total-shown))} باقي)`;
 }
 
 function card(o){
   const paid=o.state==='paid'||o.state==='delivered';
   const link=lastLinks.get(o.reference);
   const wa=link?buyerWhatsAppLink(o,link):'';
-  const file=files.get(o.reference);
+  const file=o.file||null;
   const ref=esc(o.reference);
   const items=(o.items||[]).map((i)=>`<small>${esc(i.name)} × ${num(i.qty)}</small>`).join('<br>');
   const fileLine=file?(file.ready?`الملف مرفوع (${size(file.size||0)})`:'الملف مش مرفوع لسه'):'بجاري فحص الملف…';
@@ -136,6 +174,8 @@ function wire(root){
 
 function bind(){
   ordersBox.querySelectorAll('.cx-card[data-ref]').forEach((el)=>{
+    if(el.dataset.bound==='1') return;
+    el.dataset.bound='1';
     const ref=el.dataset.ref;
     const out=el.querySelector('[data-out]');
     const fileState=el.querySelector('[data-file-state]');
@@ -183,7 +223,8 @@ document.getElementById('gateForm').addEventListener('submit',(event)=>{
   say('');
   load();
 });
-document.getElementById('reload').onclick=load;
+document.getElementById('reload').onclick=()=>load();
+document.getElementById('moreOrders').onclick=loadMore;
 
 // The handler above is attached; only now does the button accept a tap. Until this
 // line the button is disabled and the form refuses a native submit, so a tap during

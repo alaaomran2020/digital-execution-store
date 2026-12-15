@@ -48,13 +48,33 @@ const TYPES = {
 
 export function memoryKV() {
   const store = new Map();
+  // KV keeps up to 1024 bytes of metadata beside a key; the order index lives there,
+  // so the stand-in has to keep it too or a test would pass on a shape the real
+  // store cannot serve.
+  const meta = new Map();
+  const puts = [];   // every write, so a suite can count what an action costs
   return {
     store,
+    meta,
+    puts,
     async get(key) { return store.has(key) ? store.get(key) : null; },
-    async put(key, value) { store.set(key, value); },
-    async delete(key) { store.delete(key); },
-    async list({prefix = ''} = {}) {
-      return {keys: [...store.keys()].filter((key) => key.startsWith(prefix)).sort().map((name) => ({name}))};
+    async put(key, value, options = {}) {
+      puts.push({key, options});
+      store.set(key, value);
+      if (options && options.metadata) meta.set(key, options.metadata);
+      else meta.delete(key);
+    },
+    async delete(key) { store.delete(key); meta.delete(key); },
+    async list({prefix = '', limit = 1000, cursor} = {}) {
+      const names = [...store.keys()].filter((key) => key.startsWith(prefix)).sort();
+      const start = cursor ? Number(cursor) || 0 : 0;
+      const page = names.slice(start, start + Math.min(limit, 1000));
+      const next = start + page.length;
+      return {
+        keys: page.map((name) => ({name, metadata: meta.get(name)})),
+        list_complete: next >= names.length,
+        cursor: String(next),
+      };
     },
   };
 }
