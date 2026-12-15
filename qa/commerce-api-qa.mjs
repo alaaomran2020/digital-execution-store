@@ -185,7 +185,9 @@ eq(custom.download.source, 'order', 'a per-order copy is reported as the source'
 eq(await (await download({request: req('GET', new URL(custom.download.link).pathname + new URL(custom.download.link).search), env: lib})).text(), 'CUSTOM-COPY', 'the per-order copy is what the buyer downloads');
 
 // a multi-product order needs its own copy
-const mixed = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'inventory-system', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib})).json();
+const mixedResponse = await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'freelancer-business-os', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib});
+const mixed = await mixedResponse.json();
+ok(Boolean(mixed.reference), `the multi-product order is created (${mixedResponse.status} ${JSON.stringify(mixed).slice(0, 100)})`);
 await confirm({request: req('POST', '/api/admin/confirm', {reference: mixed.reference}, seller), env: lib});
 const mixedRead = await (await readOrder({request: req('GET', `/api/orders?ref=${mixed.reference}&token=${mixed.buyerToken}`), env: lib})).json();
 eq(mixedRead.download.ready, false, 'a multi-product order waits for its own file');
@@ -207,7 +209,7 @@ eq((await download({request: req('GET', new URL(countedRead.download.link).pathn
 eq(await statFor('restock-desk'), 1, 'one real download is counted once');
 eq((await download({request: req('GET', new URL(countedRead.download.link).pathname + new URL(countedRead.download.link).search), env: counter})).status, 200, 'the same link downloads again');
 eq(await statFor('restock-desk'), 2, 'a second real download counts again');
-eq(await statFor('inventory-system'), 0, 'other products stay at zero');
+eq(await statFor('freelancer-business-os'), 0, 'other products stay at zero');
 eq((await download({request: req('GET', `/api/download?ref=${counted.reference}&t=garbage`), env: counter})).status, 400, 'a refused link is not counted');
 eq(await statFor('restock-desk'), 2, 'refused attempts never move the number');
 

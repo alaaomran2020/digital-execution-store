@@ -45,7 +45,7 @@ function countingKV() {
 }
 
 const kv = countingKV();
-const env = {ORDERS: kv, ASSETS: assets, FILES: memoryBucket(), SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'scale-secret'};
+const env = {ORDERS: kv, ASSETS: assets, FILES: memoryBucket(), SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'scale-secret', ACCOUNTS_OPEN: '1'};
 const seller = {'x-seller-passphrase': PASS};
 const get = (url) => new Request('https://store.example' + url, {headers: seller});
 
@@ -65,7 +65,7 @@ for (let i = 0; i < 300; i += 1) {
   const reference = `DE-261101-L${String(i).padStart(3, '0')}`;
   kv.store.set(`order:${reference}`, JSON.stringify({
     schema: 1, reference, state: 'awaiting_payment', createdAt: day(i + 500),
-    items: [{slug: 'inventory-system', name: 'Inventory System', price: 299, qty: 2}],
+    items: [{slug: 'freelancer-business-os', name: 'Freelancer Business OS', price: 299, qty: 2}],
     totals: {count: 2, subtotal: 598, total: 598, currency: 'EGP'},
     customer: {name: `قديم ${i}`, phone: `0110000${String(10000 + i)}`, email: `old${i}@example.com`},
     payment: {method: 'Vodafone Cash', number: '01011673107', note: reference, confirmedBy: null, confirmedAt: null},
@@ -148,7 +148,7 @@ eq(kv.store.size >= 1500, true, `the store holds ${kv.store.size} keys (1,200 ne
   const body = await response.json();
   const total = body.products.reduce((sum, row) => sum + row.orders, 0);
   eq(total, 1500, `every order is counted against a product (${total})`);
-  const inventory = body.products.find((row) => row.slug === 'inventory-system');
+  const inventory = body.products.find((row) => row.slug === 'freelancer-business-os');
   eq(inventory.orders, 300, 'including the 300 orders written the old way');
   eq(inventory.confirmedOrders, 0, 'and none of them is counted as paid');
 }

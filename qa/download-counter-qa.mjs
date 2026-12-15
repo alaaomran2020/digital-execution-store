@@ -71,7 +71,9 @@ async function paidOrder(env, slug = 'restock-desk', bytes = 'PAID-ZIP-BYTES') {
   const link = new URL(paid.download.link);
   const response = await download({request: req('GET', link.pathname + link.search), env, waitUntil: (promise) => waited.push(promise)});
   eq(response.status, 200, 'the response is sent before the count runs');
-  eq(waited.length, 1, 'the count was handed to waitUntil');
+  /* Two counters, both after the response: the product's download count and this
+     order's own count (so cancelling the order can take its downloads back off). */
+  eq(waited.length, 2, 'both counts were handed to waitUntil');
   await Promise.all(waited);
   ok(true, 'a failed post-response count settles without an unhandled rejection');
 }
@@ -89,15 +91,15 @@ async function paidOrder(env, slug = 'restock-desk', bytes = 'PAID-ZIP-BYTES') {
 
 /* ---------- one failing product does not lose the other's count ---------- */
 {
-  const kv = fakeKV({failWrites: (key) => key === 'stats:inventory-system'});
+  const kv = fakeKV({failWrites: (key) => key === 'stats:freelancer-business-os'});
   const env = makeEnv(kv);
-  const created = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'inventory-system', qty: 1}], customer: {name: 'عميل منتجين', phone: '01000000002'}}), env})).json();
+  const created = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'freelancer-business-os', qty: 1}], customer: {name: 'عميل منتجين', phone: '01000000002'}}), env})).json();
   await upload({request: new Request(`https://store.example/api/admin/upload?ref=${created.reference}`, {method: 'PUT', headers: {'x-seller-passphrase': 'seller-secret', 'content-type': 'application/zip'}, body: 'BUNDLE-ZIP'}), env});
   const paid = await (await confirm({request: req('POST', '/api/admin/confirm', {reference: created.reference}, seller), env})).json();
   const link = new URL(paid.download.link);
   eq((await download({request: req('GET', link.pathname + link.search), env})).status, 200, 'a two-product order downloads when one counter fails');
   eq(kv.store.get('stats:restock-desk'), '1', 'the counter that could be written still moved');
-  eq(kv.store.has('stats:inventory-system'), false, 'and the one that failed did not stop the other');
+  eq(kv.store.has('stats:freelancer-business-os'), false, 'and the one that failed did not stop the other');
 }
 
 console.log(`PASS ${checks} download-counter checks: a paid download survives a failed counter (awaited and via waitUntil), a two-product order keeps the counter that worked, and a healthy counter still counts every real download`);

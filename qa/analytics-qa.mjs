@@ -29,7 +29,11 @@ const PASS = 'metrics-pass';
 
 /* ---------- 1. the committed config sends nothing ---------- */
 const shipped = JSON.parse(fs.readFileSync(path.join(root, 'data/analytics-config.json'), 'utf8'));
-eq(shipped.firstParty.enabled, false, 'the committed config leaves the first-party sink off');
+/* The owner turned the first-party collector on (no cookies, no third party);
+   what must stay off is every third-party sink, and the collector must point at
+   our own endpoint. */
+eq(shipped.firstParty.enabled, true, 'the committed config turns the first-party sink on');
+eq(shipped.firstParty.endpoint, '/api/track', 'and points it at our own collector');
 eq(shipped.ga4.enabled, false, 'and the GA4 sink off');
 eq(shipped.meta.enabled, false, 'and the Meta sink off');
 
@@ -79,13 +83,19 @@ ok(!analytics.points[0].blobs.includes('buyer@example.com'), 'an email address n
 ok(!analytics.points[1].blobs.includes('01011673107'), 'a phone number never reaches storage');
 eq(analytics.points[1].doubles[0], 299, 'a value is kept as a number');
 
-const {server: plainServer} = createServer({SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'plain-secret'});
+const {server: plainServer, env: plainEnv} = createServer({SELLER_PASSPHRASE: PASS, DOWNLOAD_SECRET: 'plain-secret'});
 const PLAIN_PORT = PORT + 1;
 const PLAIN = `http://127.0.0.1:${PLAIN_PORT}`;
 await new Promise((resolve) => plainServer.listen(PLAIN_PORT, '127.0.0.1', resolve));
 const plain = await fetch(`${PLAIN}/api/track`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({events: [{event: 'product_view'}]})});
 eq(plain.status, 204, 'with no analytics binding the collector still answers 204');
-eq(plain.headers.get('x-de-track'), 'unconfigured', 'and says plainly that nothing was stored');
+/* The local harness always binds ORDERS, so the fallback that runs is the
+   aggregated KV one; it must say where the event went and keep one record a day,
+   never one key per event. */
+ok(String(plain.headers.get('x-de-track') || '').startsWith('recorded-kv:'), `and says where it went (${plain.headers.get('x-de-track')})`);
+const trackKeys = [...plainEnv.ORDERS.store.keys()].filter((key) => key.startsWith('trk:') || key.startsWith('evt:'));
+eq(trackKeys.filter((key) => key.startsWith('evt:')).length, 0, 'no per-event key was written');
+eq(trackKeys.filter((key) => key.startsWith('trk:')).length, 1, 'one aggregated record for the day');
 plainServer.close();
 
 /* ---------- 3. the KPI sheet ---------- */
@@ -109,9 +119,12 @@ eq(res.status, 400, 'a broken period is refused');
 const today = new Date().toISOString().slice(0, 10);
 const month = today.slice(0, 7);
 const place = (slug, qty, email) => call('/api/orders', {method: 'POST', body: {items: [{slug, qty}], customer: {name: 'عميل', phone: '01000000001', email}}});
+/* Three different published products: the same cart from the same person inside
+   ten minutes is answered with the first order (the duplicate window), so the
+   fixture has to be three distinct orders. */
 const first = await place('restock-desk', 1, 'one@example.com');
-const second = await place('inventory-system', 1, 'two@example.com');
-const unpaid = await place('restock-desk', 1, 'three@example.com');
+const second = await place('freelancer-business-os', 1, 'two@example.com');
+const unpaid = await place('social-seller-ecommerce-os', 1, 'three@example.com');
 for (const reference of [first.body.reference, second.body.reference]) {
   await call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase: PASS});
 }

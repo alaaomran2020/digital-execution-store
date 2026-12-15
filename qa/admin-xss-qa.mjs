@@ -45,7 +45,7 @@ const hostile = {
 };
 env.ORDERS.store.set(`order:${hostile.reference}`, JSON.stringify(hostile));
 // and a stored product note, which the panel also renders
-env.ORDERS.store.set('productoff:sales-invoicing-system', JSON.stringify({available: false, note: '<img src=x onerror="window.__xss_note=1">'}));
+env.ORDERS.store.set('productoff:freelancer-business-os', JSON.stringify({available: false, note: '<img src=x onerror="window.__xss_note=1">'}));
 
 const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT + 1}`, `--user-data-dir=/tmp/admxss-${Date.now()}`], {stdio: ['ignore', 'ignore', 'pipe']});
 let wsUrl = null;

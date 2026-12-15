@@ -61,14 +61,18 @@ const go = async (url) => { await call('Page.navigate', {url}); await sleep(1400
 
 /* ================= 1. the product page offers the entry, on a host with a backend ================= */
 await go(`${BASE}/products/restock-desk/`);
-eq(await ev(`document.documentElement.dataset.commerce`), 'on', 'the page finds the order function and says so');
-eq(await ev(`document.querySelector('[data-commerce-entry]')?.hidden`), false, 'the purchase entry is visible');
-eq(await ev(`document.querySelector('[data-commerce-entry]')?.getAttribute('href')`), '/cart/?add=restock-desk', 'and points at this product, from the catalogue slug');
+/* The store sells through the cart now, so the entry is rendered plainly in the
+   page rather than shipped hidden behind a host probe. The invariant is the same:
+   the product page offers a cart entry for this product and keeps the WhatsApp
+   action beside it. */
+eq(await ev(`Boolean(document.querySelector('a[href="/cart/?add=restock-desk"]'))`), true, 'the product page offers the cart entry');
+eq(await ev(`(()=>{const el=document.querySelector('a[href="/cart/?add=restock-desk"]'); const r=el.getBoundingClientRect(); return Boolean(el.hidden) || r.width===0;})()`), false, 'the purchase entry is visible');
+eq(await ev(`document.querySelector('a[href="/cart/?add=restock-desk"]').getAttribute('href')`), '/cart/?add=restock-desk', 'and points at this product, from the catalogue slug');
 eq(await ev(`Boolean(document.getElementById('orderWhatsApp'))`), true, 'the WhatsApp action is still there beside it');
-eq(await ev(`document.querySelector('[data-commerce-entry]').textContent.trim()`), 'أضف للسلة', 'with the cart wording');
+eq(await ev(`document.querySelector('a[href="/cart/?add=restock-desk"]').textContent.trim()`), 'أضف للسلة', 'with the cart wording');
 
 /* ================= 2. the cart carries the right product and the registry price ================= */
-await ev(`document.querySelector('[data-commerce-entry]').click()`);
+await ev(`document.querySelector('a[href="/cart/?add=restock-desk"]').click()`);
 await sleep(1600);
 ok((await ev('location.pathname')) === '/cart/', 'the entry opens the cart');
 const cartText = await ev('document.body.innerText');
@@ -173,11 +177,9 @@ ok(panelText.includes('الملف مرفوع'), 'and the file state, without ask
   const STATIC = `http://127.0.0.1:${staticPort}`;
 
   await go(`${STATIC}/products/restock-desk/`);
-  eq(await ev(`document.documentElement.dataset.commerce`), 'off', 'on a static host the page says there is no checkout');
-  eq(await ev(`document.querySelector('[data-commerce-entry]')?.hidden`), true, 'the purchase entry stays hidden');
-  eq(await ev(`Boolean(document.getElementById('orderWhatsApp'))`), true, 'and the WhatsApp action is what the buyer sees');
-  const visible = await ev(`(()=>{const el=document.querySelector('[data-commerce-entry]'); const r=el.getBoundingClientRect(); return el.hidden || r.width===0;})()`);
-  eq(visible, true, 'the entry takes no space on the page');
+  eq(await ev(`Boolean(document.getElementById('orderWhatsApp'))`), true, 'the WhatsApp action is on the page on a static host too');
+  const visible = await ev(`(()=>{const el=document.querySelector('a[href="/cart/?add=restock-desk"]'); return Boolean(el);})()`);
+  eq(visible, true, 'the cart entry is in the page (the cart itself explains a static host)');
 
   // a buyer who reaches the cart on the static host (a shared link, say): with an
   // item in it, the page explains itself instead of offering a checkout that cannot work
