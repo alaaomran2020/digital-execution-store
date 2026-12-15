@@ -63,8 +63,13 @@ export function validateCustomer(raw) {
   const phone = String(raw?.phone || '').replace(/\s/g, '');
   const email = String(raw?.email || '').trim();
   if (name.length < 3 || name.length > 80) return {error: 'invalid name'};
+  /* A name is a name: markup characters have no place in one. The panel escapes
+     every value it renders (that is the fix); refusing markup here is the second
+     wall, so a payload never even lands in the store. Apostrophes and quotes stay
+     allowed — they are real in names and harmless once escaped. */
+  if (/[<>\u0000-\u001f\u007f]/.test(name)) return {error: 'invalid name'};
   if (!/^0?1[0-9]{8,10}$/.test(phone)) return {error: 'invalid phone'};
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return {error: 'invalid email'};
+  if (email && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || /[<>"'\u0000-\u001f\u007f]/.test(email))) return {error: 'invalid email'};
   return {customer: {name, phone, email}};
 }
 

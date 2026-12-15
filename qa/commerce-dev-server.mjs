@@ -14,6 +14,31 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/* ---------- response headers from _headers ----------
+   The same file Cloudflare Pages reads for the static site. The dev server applies
+   it too, so a browser check here runs under the real Content-Security-Policy
+   instead of a relaxed local one. Rules are merged in file order; later wins. */
+const headerRules = (() => {
+  const file = path.join(root, '_headers');
+  if (!fs.existsSync(file)) return [];
+  const rules = [];
+  for (const rawLine of fs.readFileSync(file, 'utf8').split('\n')) {
+    const line = rawLine.replace(/\r$/, '');
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { rules.push({pattern: line.trim(), headers: {}}); continue; }
+    const [name, ...rest] = line.trim().split(':');
+    if (!name || !rest.length || !rules.length) continue;
+    rules[rules.length - 1].headers[name.trim().toLowerCase()] = rest.join(':').trim();
+  }
+  return rules;
+})();
+const patternToRegExp = (pattern) => new RegExp('^' + pattern.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+const headersFor = (pathname) => {
+  const out = {};
+  for (const rule of headerRules) if (patternToRegExp(rule.pattern).test(pathname)) Object.assign(out, rule.headers);
+  return out;
+};
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
@@ -134,11 +159,12 @@ export function createServer(env = {}) {
     let target = decodeURIComponent(pathname);
     if (target.endsWith('/')) target += 'index.html';
     const file = path.join(root, target);
+    const extra = headersFor(pathname);
     if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       const notFound = path.join(root, '404.html');
-      return new Response(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'not found', {status: 404, headers: {'content-type': 'text/html; charset=utf-8'}});
+      return new Response(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'not found', {status: 404, headers: {'content-type': 'text/html; charset=utf-8', ...extra}});
     }
-    return new Response(fs.readFileSync(file), {status: 200, headers: {'content-type': TYPES[path.extname(file)] || 'application/octet-stream'}});
+    return new Response(fs.readFileSync(file), {status: 200, headers: {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', ...extra}});
   }
 
   return {server, env: fullEnv};
