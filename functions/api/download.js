@@ -1,6 +1,6 @@
 // GET /api/download?ref=…&t=… — verified server-side, then the file is streamed.
 // The file never has a stable public URL: only this endpoint can reach it.
-import {fail, verifyDelivery, readOrder, resolveFile, bumpStats, orderSlugs, readFile, fileStoreKind} from './_lib.js';
+import {fail, verifyDelivery, readOrder, resolveFile, bumpStats, bumpOrderDownloads, orderSlugs, readFile, fileStoreKind} from './_lib.js';
 
 /* What the download is called. A product order names the product; an order that has
    its own package names the order. Never "package.zip" for everything, because a
@@ -37,8 +37,10 @@ export async function onRequestGet({request, env, waitUntil}) {
   // runs after the response when the runtime gives us waitUntil, and any failure
   // (KV write quota, two writes on the same key inside one second) is swallowed.
   const counted = bumpStats(env, orderSlugs(order)).catch(() => {});
-  if (typeof waitUntil === 'function') waitUntil(counted);
-  else await counted;
+  // and against this order, so cancelling it can take its downloads back off
+  const countedForOrder = bumpOrderDownloads(env, order.reference).catch(() => {});
+  if (typeof waitUntil === 'function') { waitUntil(counted); waitUntil(countedForOrder); }
+  else { await counted; await countedForOrder; }
   return new Response(object.body, {
     headers: {
       'content-type': object.contentType || 'application/octet-stream',
