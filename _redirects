@@ -1,7 +1,12 @@
-# No redirect rules here.
+# No redirect rules here, and that is deliberate.
 #
-# A host-level redirect was tried and removed: Cloudflare Pages does not support
-# domain-level redirects in _redirects (their documentation lists it as
+# A host-level redirect cannot be written in this file: Cloudflare Pages does not
+# support domain-level rules in _redirects (their documentation lists it as
 # unsupported and points to Bulk Redirects instead), so a rule like
 # "https://www.digital-execution.cc/* https://digital-execution.cc/:splat 301"
-# has no effect here. www is handled in Cloudflare, not in this repo.
+# has no effect. That was tried and proven on the live project.
+#
+# www is handled in code instead: functions/_middleware.js answers any request
+# whose host is www.digital-execution.cc with a 301 to the same path and query on
+# digital-execution.cc. _routes.json routes /* to that middleware, and
+# qa/www-redirect-qa.mjs holds it to the rule.
