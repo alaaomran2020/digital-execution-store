@@ -1,0 +1,97 @@
+// POST /api/track — the first-party collector for the funnel events the browser
+// already produces (see assets/analytics/measure.js).
+//
+// Where the numbers go, and why it is not KV:
+//   Analytics Engine is the one Cloudflare product built for this: one write per
+//   event, no read-modify-write, and the data is queryable later. KV has no atomic
+//   increment, so counting events there would mean one read plus one write per
+//   event and a lost increment every time two visitors land together — the exact
+//   cost this store spent P1 removing.
+//
+// With no ANALYTICS binding the endpoint still answers 204 and says so in the
+// `x-de-track` header. It does not pretend to have stored anything, and nothing
+// is written to KV behind the owner's back.
+import {fail} from './_lib.js';
+import {sameOrigin, requireJson} from './_auth.js';
+
+const MAX_EVENTS = 20;
+const MAX_BODY = 16 * 1024;
+const NAME = /^[a-z][a-z0-9_]{1,39}$/;
+const MAX_STRING = 120;
+const FIELDS = [
+  'product_slug', 'product_name', 'source', 'cta_location', 'label', 'funnel_stage',
+  'category', 'filter', 'query_length', 'results', 'active', 'favorites_count',
+  'legacy_event', 'order_state', 'error_code', 'items', 'guide_slug', 'version',
+];
+const NUMERIC = new Set(['query_length', 'results', 'favorites_count', 'items']);
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/;
+const PHONE = /\+?[\d\u0660-\u0669\u06F0-\u06F9][\d\u0660-\u0669\u06F0-\u06F9\s\-()]{8,}/;
+
+/* Same rule as the browser: a value that looks like an email or a phone number is
+   dropped. The client already drops it; this is the server refusing to trust that. */
+function clean(value) {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'boolean') return value ? '1' : '0';
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+  const text = String(value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, MAX_STRING);
+  if (!text) return '';
+  if (EMAIL.test(text) || PHONE.test(text)) return '';
+  return text;
+}
+
+function normalise(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = String(raw.event || '');
+  if (!NAME.test(name)) return null;
+  const event = {event: name};
+  for (const key of FIELDS) {
+    if (raw[key] === undefined) continue;
+    const value = clean(raw[key]);
+    if (value !== '') event[key] = value;
+  }
+  for (const key of NUMERIC) {
+    if (event[key] === undefined) continue;
+    const number = Number(event[key]);
+    if (Number.isFinite(number)) event[key] = number; else delete event[key];
+  }
+  const value = Number(raw.value);
+  if (Number.isFinite(value) && value >= 0) { event.value = value; event.currency = 'EGP'; }
+  event.path = clean(raw.path);
+  event.landing_path = clean(raw.landing_path);
+  event.session_id = clean(raw.session_id).slice(0, 64);
+  event.ts = clean(raw.ts).slice(0, 32);
+  return event;
+}
+
+export async function onRequestPost({request, env}) {
+  if (!sameOrigin(request)) return fail('origin not allowed', 403);
+  if (!requireJson(request)) return fail('expected application/json', 415);
+  const body = await request.text();
+  if (!body || body.length > MAX_BODY) return fail('body too large', 413);
+  let payload;
+  try { payload = JSON.parse(body); } catch { return fail('invalid json'); }
+  const list = Array.isArray(payload?.events) ? payload.events : null;
+  if (!list || !list.length) return fail('no events');
+  if (list.length > MAX_EVENTS) return fail('too many events', 413);
+  const events = list.map(normalise).filter(Boolean);
+  if (!events.length) return fail('no valid events');
+
+  if (env?.ANALYTICS && typeof env.ANALYTICS.writeDataPoint === 'function') {
+    for (const event of events) {
+      env.ANALYTICS.writeDataPoint({
+        indexes: [event.event],
+        blobs: [
+          event.path || '', event.source || '', event.product_slug || '',
+          event.utm_source || '', event.utm_medium || '', event.utm_campaign || '',
+          event.cta_location || '', event.session_id || '', event.funnel_stage || '',
+        ],
+        doubles: [Number(event.value) || 0],
+      });
+    }
+    return new Response(null, {status: 204, headers: {'x-de-track': 'recorded'}});
+  }
+  return new Response(null, {status: 204, headers: {'x-de-track': 'unconfigured'}});
+}
+
+export async function onRequestGet() { return fail('use POST', 405); }
+export async function onRequestOptions() { return new Response(null, {status: 204}); }
