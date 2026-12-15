@@ -1,4 +1,4 @@
-import {json, fail} from '../_lib.js';
+import {json, fail, listAll} from '../_lib.js';
 import {adminGate} from '../_lib.js';
 import {normaliseEmail, validEmail, findUser, randomId, sha256, resetKey, sameOrigin, requireJson} from '../_auth.js';
 
@@ -28,7 +28,7 @@ export async function onRequestGet({request, env}) {
   const gate = await adminGate(env, request);
   if (!gate.ok) return fail(gate.message, gate.status);
   const rows = [];
-  for (const {name} of (await env.ORDERS.list({prefix: 'resetreq:'})).keys) {
+  for (const {name} of (await listAll(env, 'resetreq:')).slice(0, 900)) {
     const raw = await env.ORDERS.get(name);
     if (raw) rows.push(JSON.parse(raw));
   }

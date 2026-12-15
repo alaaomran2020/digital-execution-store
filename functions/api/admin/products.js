@@ -6,10 +6,24 @@
 // What it does is authoritative where it matters: the server refuses new orders
 // for a product the seller has switched off, and says why. The page catches up
 // on the next build.
-import {json, fail, loadCatalogue, libraryState} from '../_lib.js';
-import {adminGate} from '../_lib.js';
+//
+// Sales come from the compact row each order keeps in its key metadata: one page of
+// keys, not a read per order.
+import {json, fail, loadCatalogue, libraryState, adminGate, listOrderRows, listAll} from '../_lib.js';
 
 const overrideKey = (slug) => `productoff:${slug}`;
+
+/* A stored override that cannot be parsed still means "off": the key exists, so the
+   seller switched the product off. Reading it must never take the screen down. */
+const readOverride = (raw) => {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {available: false, note: ''};
+  } catch {
+    return {available: false, note: ''};
+  }
+};
 
 export async function onRequestGet({request, env}) {
   const gate = await adminGate(env, request);
@@ -19,37 +33,43 @@ export async function onRequestGet({request, env}) {
   const library = await libraryState(env, catalogue);
   const libraryBySlug = new Map(library.map((row) => [row.slug, row]));
 
-  const orders = [];
-  for (const {name} of (await env.ORDERS.list({prefix: 'order:'})).keys) {
-    const raw = await env.ORDERS.get(name);
-    if (raw) orders.push(JSON.parse(raw));
-  }
+  const {rows} = await listOrderRows(env);
   const downloads = {};
-  for (const {name} of (await env.ORDERS.list({prefix: 'stats:'})).keys) {
+  for (const {name} of await listAll(env, 'stats:')) {
     downloads[name.slice('stats:'.length)] = Number((await env.ORDERS.get(name)) || 0) || 0;
   }
 
-  const rows = [];
+  const products = [];
   for (const [slug, product] of catalogue) {
-    const off = await env.ORDERS.get(overrideKey(slug));
-    const mine = orders.filter((order) => (order.items || []).some((item) => item.slug === slug));
-    const confirmed = mine.filter((order) => order.state === 'paid' || order.state === 'delivered');
+    const off = readOverride(await env.ORDERS.get(overrideKey(slug)));
+    let orders = 0;
+    let confirmedOrders = 0;
+    let confirmedRevenue = 0;
+    for (const row of rows) {
+      const line = (row.i || []).find((item) => item[0] === slug);
+      if (!line) continue;
+      orders += 1;
+      if (row.s === 'paid' || row.s === 'delivered') {
+        confirmedOrders += 1;
+        confirmedRevenue += Number(line[2] || 0) * Number(line[1] || 0);
+      }
+    }
     const file = libraryBySlug.get(slug) || {ready: false, size: null, uploaded: null};
-    rows.push({
+    products.push({
       slug,
       name: product.name,
       price: Number(product.price),
       file: {ready: Boolean(file.ready), size: file.size ?? null, uploaded: file.uploaded ?? null},
-      orders: mine.length,
-      confirmedOrders: confirmed.length,
-      confirmedRevenue: confirmed.reduce((sum, order) => sum + Number(order.totals?.total || 0), 0),
+      orders,
+      confirmedOrders,
+      confirmedRevenue,
       downloads: downloads[slug] || 0,
       available: !off,
-      offReason: off ? (JSON.parse(off).note || '') : '',
+      offReason: off ? String(off.note || '') : '',
     });
   }
-  rows.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  return json({count: rows.length, products: rows}, 200, {'cache-control': 'no-store'});
+  products.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  return json({count: products.length, products}, 200, {'cache-control': 'no-store'});
 }
 
 export async function onRequestPut({request, env}) {

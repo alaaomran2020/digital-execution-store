@@ -26,11 +26,19 @@ const pagesFor = (options, slugs = publishedSlugs) => {
   return new Map([...files.entries()].filter(([file]) => wanted.has(file)));
 };
 
-/* ---------- backend off: nothing leads to a cart that is not deployed ---------- */
+/* ---------- backend off: the entry ships hidden, and the host decides ----------
+   The page carries the cart entry so a host that does have a backend can reveal it,
+   but it is hidden and /assets/commerce/entry.js only unhides it after the host
+   answers that /api/orders exists. On the static host the buyer sees what the site
+   shows today: the WhatsApp action, and nothing that leads to a checkout that is not
+   deployed. */
 const off = pagesFor({commerce: false});
 ok(off.size >= 10, `every published product page is rendered (${off.size})`);
 for (const [file, html] of off) {
-  ok(!html.includes('/cart/'), `${file}: no cart link while the backend is off`);
+  const slug = file.split('/')[1];
+  ok(html.includes(`href="/cart/?add=${slug}"`), `${file}: the entry names that product`);
+  ok(/data-commerce-entry hidden/.test(html), `${file}: and ships hidden until the host answers`);
+  ok(html.includes('/assets/commerce/entry.js'), `${file}: with the host probe that reveals it`);
   ok(html.includes('id="orderWhatsApp"'), `${file}: the WhatsApp action is still there`);
   ok(!html.includes('pf-free"'), `${file}: no free route on a paid product`);
 }
@@ -46,6 +54,7 @@ for (const [file, html] of on) {
   ok(hero.includes('/cart/?add='), `${file}: the cart entry sits in the hero action row`);
   ok(hero.includes('id="orderWhatsApp"'), `${file}: beside the WhatsApp action, not instead of it`);
   ok(/class="ds-btn ds-btn--ghost pf-cart"/.test(hero), `${file}: the cart entry is the secondary button`);
+  ok(!/data-commerce-entry/.test(hero), `${file}: and is visible when the build knows the backend is on`);
 }
 
 /* ---------- a free product takes its own route, never the cart ---------- */
@@ -58,7 +67,8 @@ eq(actions.cartHref, '/cart/?add=inventory-system', 'a paid product gets a cart 
 eq(actions.freeHref, null, 'a paid product gets no free route');
 
 actions = buyActions(paid, {commerce: false});
-eq(actions.cartHref, null, 'a paid product gets no cart link while the backend is off');
+eq(actions.cartHref, '/cart/?add=inventory-system', 'a paid product still names its cart entry while the build knows no backend is deployed');
+eq(actions.cartNeedsBackend, true, 'and marks it to ship hidden until the host answers');
 
 actions = buyActions(free, {commerce: true});
 eq(actions.cartHref, null, 'a free product never gets a cart link, backend on');

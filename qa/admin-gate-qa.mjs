@@ -40,7 +40,11 @@ const makeEnv = (kv = fakeKV()) => ({ORDERS: kv, ASSETS: assets, SELLER_PASSPHRA
 const req = (method, url, body, headers = {}) => new Request('https://store.example' + url, {method, headers: {'content-type': 'application/json', ...headers}, body: body ? JSON.stringify(body) : undefined});
 const seller = {'x-seller-passphrase': 'seller-secret'};
 
-/* ---------- ten wrong guesses, then the right one is refused too ---------- */
+/* ---------- ten wrong guesses close the door on guesses, never on the seller ----------
+   The counter exists to slow a guesser down. It must never be able to shut the owner
+   out of his own panel: sixty wrong passphrases a day from anywhere would then be a
+   cheaper attack than guessing, and the seller could not confirm a payment. So the
+   passphrase is compared first, and a correct one is always let in. */
 {
   const env = makeEnv();
   eq((await listOrders({request: req('GET', '/api/admin/orders', null, seller), env})).status, 200, 'the seller gets in with the passphrase');
@@ -49,12 +53,27 @@ const seller = {'x-seller-passphrase': 'seller-secret'};
     const attempt = await listOrders({request: req('GET', '/api/admin/orders', null, {'x-seller-passphrase': 'wrong', 'cf-connecting-ip': '203.0.113.9'}), env});
     eq(attempt.status, 401, `wrong passphrase ${i} is refused`);
   }
-  const blocked = await listOrders({request: req('GET', '/api/admin/orders', null, {...seller, 'cf-connecting-ip': '203.0.113.9'}), env});
-  eq(blocked.status, 429, 'after ten wrong guesses the right passphrase is refused too');
-  ok((await blocked.json()).error.includes('محاولات كتير'), 'and the refusal is explained in Arabic');
-  eq(blocked.headers.get('cache-control'), 'no-store', 'a 429 is not cached');
+  const stillIn = await listOrders({request: req('GET', '/api/admin/orders', null, {...seller, 'cf-connecting-ip': '203.0.113.9'}), env});
+  eq(stillIn.status, 200, 'the right passphrase still opens the door for that client after ten wrong guesses');
+  const guessAgain = await listOrders({request: req('GET', '/api/admin/orders', null, {'x-seller-passphrase': 'wrong', 'cf-connecting-ip': '203.0.113.9'}), env});
+  eq(guessAgain.status, 429, 'while another wrong guess from the same client meets the closed door');
+  ok((await guessAgain.json()).error.includes('محاولات كتير'), 'and the refusal is explained in Arabic');
+  eq(guessAgain.headers.get('cache-control'), 'no-store', 'a 429 is not cached');
 
   eq((await listOrders({request: req('GET', '/api/admin/orders', null, {...seller, 'cf-connecting-ip': '198.51.100.4'}), env})).status, 200, 'a different client is not punished for the attacker guesses');
+}
+
+/* ---------- sixty wrong guesses from sixty addresses do not lock the owner out ---------- */
+{
+  const env = makeEnv();
+  for (let i = 0; i < 60; i += 1) {
+    await listOrders({request: req('GET', '/api/admin/orders', null, {'x-seller-passphrase': 'wrong', 'cf-connecting-ip': `198.51.100.${i}`}), env});
+  }
+  const owner = await listOrders({request: req('GET', '/api/admin/orders', null, {...seller, 'cf-connecting-ip': '203.0.113.200'}), env});
+  eq(owner.status, 200, 'sixty wrong guesses from sixty addresses do not lock the owner out');
+  const guesser = await listOrders({request: req('GET', '/api/admin/orders', null, {'x-seller-passphrase': 'wrong', 'cf-connecting-ip': '203.0.113.201'}), env});
+  eq(guesser.status, 429, 'a guesser is still behind the closed door');
+  eq([...env.ORDERS.store.keys()].filter((key) => key.startsWith('rladm')).length, 1, 'and the whole day of guessing is still one record');
 }
 
 /* ---------- every admin route goes through the same gate ---------- */
@@ -86,4 +105,4 @@ const seller = {'x-seller-passphrase': 'seller-secret'};
   eq([...env.ORDERS.store.keys()].filter((key) => key.startsWith('rladm')).length, 0, 'and it is not counted as an attempt');
 }
 
-console.log(`PASS ${checks} admin-gate checks: ten wrong passphrases block that client, other clients unaffected, every admin route gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted`);
+console.log(`PASS ${checks} admin-gate checks: wrong passphrases are counted and blocked per client, the right passphrase always opens the door even after sixty guesses from sixty addresses, every admin route is gated, a broken counter never turns a 401 into a 500 or locks the seller out, an unconfigured passphrase is a 503 and is not counted`);

@@ -1,5 +1,6 @@
 import {json, fail} from '../_lib.js';
 import {hashPassword, normaliseEmail, validEmail, passwordProblem, userKey, findUser, createSession, sessionCookie, publicUser, randomId, sameOrigin, requireJson, tooManyAttempts, noteAttempt} from '../_auth.js';
+import {linkOrdersToAccount} from './_link.js';
 
 export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
@@ -30,6 +31,10 @@ export async function onRequestPost({request, env}) {
     createdAt: new Date().toISOString(),
   };
   await env.ORDERS.put(userKey(email), JSON.stringify(user));
+  /* An account made after the order should still see that order on «طلباتي» the
+     moment it exists, not after a second sign-in. This is the one scan an account
+     ever costs: every order placed after it is linked as it is created. */
+  await linkOrdersToAccount(env, user);
   const sid = await createSession(env, email);
   return json({user: publicUser(user)}, 201, {'set-cookie': sessionCookie(sid)});
 }

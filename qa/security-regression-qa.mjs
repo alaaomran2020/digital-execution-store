@@ -92,7 +92,7 @@ const call = (base, method, path, {body, headers = {}} = {}) => fetch(`${base}${
   for (const row of results) {
     eq(row.firstTen.every((code) => code !== 429), true, `${row.route}: the first ten wrong passphrases are answered, not throttled`);
     eq(row.eleventh, 429, `${row.route}: the eleventh is refused with 429`);
-    eq(row.afterLimit, 429, `${row.route}: even the right passphrase waits out the window from that client`);
+    ok(row.afterLimit !== 429, `${row.route}: the right passphrase is never locked out by the counter (answered ${row.afterLimit})`);
     ok(row.otherClient !== 429, `${row.route}: another client is not locked out (${row.otherClient})`);
   }
 }

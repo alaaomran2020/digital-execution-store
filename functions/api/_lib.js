@@ -63,8 +63,13 @@ export function validateCustomer(raw) {
   const phone = String(raw?.phone || '').replace(/\s/g, '');
   const email = String(raw?.email || '').trim();
   if (name.length < 3 || name.length > 80) return {error: 'invalid name'};
+  /* A name is a name: markup characters have no place in one. The panel escapes
+     every value it renders (that is the fix); refusing markup here is the second
+     wall, so a payload never even lands in the store. Apostrophes and quotes stay
+     allowed — they are real in names and harmless once escaped. */
+  if (/[<>\u0000-\u001f\u007f]/.test(name)) return {error: 'invalid name'};
   if (!/^0?1[0-9]{8,10}$/.test(phone)) return {error: 'invalid phone'};
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return {error: 'invalid email'};
+  if (email && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || /[<>"'\u0000-\u001f\u007f]/.test(email))) return {error: 'invalid email'};
   return {customer: {name, phone, email}};
 }
 
@@ -76,9 +81,79 @@ export async function readOrder(env, reference) {
   const raw = await env.ORDERS.get(orderKey(reference));
   return raw ? JSON.parse(raw) : null;
 }
+/* ---------- the order index ----------
+   Every order key carries a compact row in its KV metadata. A screen that needs
+   "all orders" — the summary, the export, the customer list, the product counts —
+   then reads one page of keys instead of one value per order. Cloudflare documents
+   metadata for exactly this job (1024 bytes per key), and the row is built to fit:
+   the reference, the state, the date, the total, the buyer's name and phone, the
+   email, the product slugs with quantities, and whether the order has its own file.
+   Product names are resolved from the catalogue when the row is read, so renaming
+   a product never needs a rewrite of any order. */
+const ROW_MAX_BYTES = 950;
+export function orderRow(order) {
+  const row = {
+    r: String(order?.reference || ''),
+    s: String(order?.state || ''),
+    c: String(order?.createdAt || ''),
+    t: Number(order?.totals?.total || 0),
+    n: String(order?.customer?.name || '').slice(0, 60),
+    ph: String(order?.customer?.phone || ''),
+    e: String(order?.customer?.email || '').slice(0, 80),
+    i: (order?.items || []).slice(0, 10).map((item) => [String(item.slug || ''), Number(item.qty || 0), Number(item.price || 0)]),
+    p: order?.payment?.confirmedAt || '',
+    f: order?.ownFile ? 1 : 0,
+  };
+  const size = () => JSON.stringify(row).length;
+  // A row that would not fit loses detail, never a number the money depends on.
+  if (size() > ROW_MAX_BYTES) delete row.i;
+  if (size() > ROW_MAX_BYTES) { row.e = ''; row.n = row.n.slice(0, 20); }
+  if (size() > ROW_MAX_BYTES) { row.p = ''; row.n = ''; }
+  return row;
+}
+
 export async function writeOrder(env, order) {
-  await env.ORDERS.put(orderKey(order.reference), JSON.stringify(order));
+  await env.ORDERS.put(orderKey(order.reference), JSON.stringify(order), {metadata: orderRow(order)});
   return order;
+}
+
+/* Every key under a prefix, following KV's cursor. One list call covers up to a
+   thousand keys, so this is the cheap half of any screen that needs them all. */
+export async function listAll(env, prefix, {maxPages = 50} = {}) {
+  const keys = [];
+  let cursor;
+  for (let page = 0; page < maxPages; page += 1) {
+    const result = await env.ORDERS.list({prefix, cursor});
+    keys.push(...result.keys);
+    if (result.list_complete !== false) break;
+    cursor = result.cursor;
+  }
+  return keys;
+}
+
+/* The rows for every order, from the key metadata. A key written before this row
+   existed has no metadata, so its order is read once; the number of those reads is
+   capped, and `partial` says so rather than reporting a total that is silently
+   short. */
+export const ROW_READ_LIMIT = 900;
+export async function listOrderRows(env) {
+  const rows = [];
+  let cursor;
+  let legacy = 0;
+  let partial = false;
+  for (let page = 0; page < 50; page += 1) {
+    const result = await env.ORDERS.list({prefix: 'order:', cursor});
+    for (const key of result.keys) {
+      if (key.metadata) { rows.push(key.metadata); continue; }
+      if (legacy >= ROW_READ_LIMIT) { partial = true; continue; }
+      const raw = await env.ORDERS.get(key.name);
+      legacy += 1;
+      if (raw) rows.push(orderRow(JSON.parse(raw)));
+    }
+    if (result.list_complete !== false) break;
+    cursor = result.cursor;
+  }
+  return {rows, partial};
 }
 
 export async function createOrder(env, {items, customer}) {
@@ -111,6 +186,115 @@ export async function orderForBuyer(env, reference, buyerToken) {
   return readOrder(env, reference);
 }
 
+/* ---------- how often a stranger may create an order ----------
+   An order puts a stranger's name in the seller's panel and costs KV writes (the
+   order, its buyer index, and this record). One record holds all of the counting —
+   the store's day, the caller's hour, and the last order that caller placed — so a
+   request costs one read before and one write after:
+
+     - 60 orders per hour per caller address: a throttle for a script, not a cap on a
+       neighbourhood. Mobile carriers put thousands of buyers behind one address
+       (CGNAT), so this number is deliberately loose — the per-phone limit below is
+       the one that describes a real person.
+     - 3 orders per hour per phone number, which is what a buyer actually is
+     - 200 orders a day for the store
+     - the same order again inside ten minutes returns the first one instead of
+       writing a second
+
+   A refused order costs a read and no write. A counter that cannot be written never
+   refuses an order: the door opens and the count is lost, because losing a count is
+   cheaper than losing a buyer. */
+const ORDER_GATE_KEY = 'rlord';
+const ORDER_CLIENT_LIMIT = 60;
+const ORDER_CLIENT_WINDOW = 3600e3;
+const ORDER_DAY_LIMIT = 200;
+const ORDER_DAY_WINDOW = 86400e3;
+const ORDER_DUPLICATE_WINDOW = 600e3;
+const ORDER_CLIENTS_TRACKED = 50;
+const ORDER_PHONE_LIMIT = 3;
+const ORDER_PHONE_WINDOW = 3600e3;
+const ORDER_PHONES_TRACKED = 50;
+const TOO_MANY_ORDERS = 'بعّتت طلبات كتير في وقت قصير. جرّب بعد ساعة أو كلّمنا على واتساب.';
+const TOO_MANY_FROM_PHONE = 'الرقم ده عمل طلبات كتير في وقت قصير. كلّمنا على واتساب لو محتاج أكتر.';
+const STORE_FULL = 'المتجر استقبل طلبات كتير النهاردة. جرّب تاني بعد شوية أو كلّمنا على واتساب.';
+
+const orderClient = (request) => String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim() || 'unknown';
+
+/* The same cart from the same person: the phone, the name and the lines with their
+   quantities. A double tap on the checkout button makes the same fingerprint. */
+export const orderFingerprint = async (items, customer) => sha256(JSON.stringify({
+  p: String(customer?.phone || ''),
+  n: String(customer?.name || ''),
+  i: (items || []).map((item) => [String(item.slug || ''), Number(item.qty || 0)]).sort(),
+}));
+
+export async function orderGate(env, request, fingerprint, phoneHash = '') {
+  if (!env.ORDERS) return {ok: true, record: null, client: 'unknown', phone: ''};
+  const now = Date.now();
+  const client = orderClient(request);
+  const phone = String(phoneHash || '').slice(0, 24);
+  let state = null;
+  try {
+    const raw = await env.ORDERS.get(ORDER_GATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        count: Number(parsed.count || 0),
+        resetAt: Number(parsed.resetAt || 0),
+        clients: parsed.clients && typeof parsed.clients === 'object' ? parsed.clients : {},
+        phones: parsed.phones && typeof parsed.phones === 'object' ? parsed.phones : {},
+        last: parsed.last || null,
+      };
+    }
+  } catch { state = null; }
+  if (!state) state = {count: 0, resetAt: now + ORDER_DAY_WINDOW, clients: {}, phones: {}, last: null};
+  if (now > state.resetAt) { state.count = 0; state.resetAt = now + ORDER_DAY_WINDOW; }
+
+  if (state.last && state.last.fp === fingerprint && now - Number(state.last.at || 0) < ORDER_DUPLICATE_WINDOW) {
+    return {ok: true, duplicate: {reference: state.last.ref, buyerToken: state.last.token || ''}, record: state, client, phone};
+  }
+  if (state.count >= ORDER_DAY_LIMIT) return {ok: false, status: 429, message: STORE_FULL, record: null, client, phone};
+  const own = state.clients[client] && Number(state.clients[client].resetAt || 0) > now
+    ? state.clients[client]
+    : {count: 0, resetAt: now + ORDER_CLIENT_WINDOW};
+  if (Number(own.count || 0) >= ORDER_CLIENT_LIMIT) return {ok: false, status: 429, message: TOO_MANY_ORDERS, record: null, client, phone};
+  const mine = phone && state.phones[phone] && Number(state.phones[phone].resetAt || 0) > now
+    ? state.phones[phone]
+    : {count: 0, resetAt: now + ORDER_PHONE_WINDOW};
+  if (Number(mine.count || 0) >= ORDER_PHONE_LIMIT) return {ok: false, status: 429, message: TOO_MANY_FROM_PHONE, record: null, client, phone};
+  state.clients[client] = own;
+  if (phone) state.phones[phone] = mine;
+  return {ok: true, record: state, client, phone};
+}
+
+export async function noteOrder(env, state, client, fingerprint, {reference, buyerToken}, phone = '') {
+  if (!env.ORDERS || !state) return;
+  try {
+    const now = Date.now();
+    state.count = Number(state.count || 0) + 1;
+    const own = state.clients[client] || {count: 0, resetAt: now + ORDER_CLIENT_WINDOW};
+    own.count = Number(own.count || 0) + 1;
+    own.resetAt = Number(own.resetAt || 0) > now ? own.resetAt : now + ORDER_CLIENT_WINDOW;
+    state.clients[client] = own;
+    state.clients = Object.fromEntries(Object.entries(state.clients)
+      .sort((a, b) => Number(b[1].resetAt || 0) - Number(a[1].resetAt || 0))
+      .slice(0, ORDER_CLIENTS_TRACKED));
+    if (phone) {
+      const mine = state.phones?.[phone] || {count: 0, resetAt: now + ORDER_PHONE_WINDOW};
+      mine.count = Number(mine.count || 0) + 1;
+      mine.resetAt = Number(mine.resetAt || 0) > now ? mine.resetAt : now + ORDER_PHONE_WINDOW;
+      state.phones = state.phones || {};
+      state.phones[phone] = mine;
+      state.phones = Object.fromEntries(Object.entries(state.phones)
+        .sort((a, b) => Number(b[1].resetAt || 0) - Number(a[1].resetAt || 0))
+        .slice(0, ORDER_PHONES_TRACKED));
+    }
+    state.last = {fp: fingerprint, ref: reference, token: buyerToken, at: now};
+    const ttl = Math.max(3600, Math.ceil((state.resetAt - now) / 1000));
+    await env.ORDERS.put(ORDER_GATE_KEY, JSON.stringify(state), {expirationTtl: ttl});
+  } catch { /* a counter that cannot be written never refuses an order */ }
+}
+
 /* ---------- seller gate ---------- */
 export function sellerGate(request, env) {
   const supplied = request.headers.get('x-seller-passphrase') || '';
@@ -125,8 +309,9 @@ export function sellerGate(request, env) {
 }
 
 /* ---------- the seller gate with a brute-force counter ----------
-   The passphrase is still the only thing that lets a caller in. The counter is a
-   second wall: a wrong passphrase is counted, and a caller over the limit is refused
+   The passphrase is still the only thing that lets a caller in, and a correct one is
+   always let in (adminGate compares it first). The counter is a second wall against
+   guessing: a wrong passphrase is counted, and a caller over the limit is refused
    before the comparison runs.
 
    What this costs, and why it is shaped this way. Every failed attempt used to write
@@ -171,21 +356,32 @@ async function readGate(env) {
 }
 
 export async function adminGate(env, request) {
+  /* The passphrase decides first, and nothing else may refuse it. A correct
+     passphrase is never turned away by a counter. The counters exist to slow a
+     guesser down, and a counter that could shut the owner out of his own panel is
+     a cheaper attack than guessing: sixty wrong passphrases a day from anywhere and
+     the seller cannot confirm a payment or issue a link. So a correct passphrase
+     returns here, before any counter is read — which also means the panel's own
+     calls now cost no gate operation at all.
+
+     A wrong passphrase is counted exactly as before: one record, one write per
+     failed attempt, a block that grows each time it is re-earned. */
+  const gate = sellerGate(request, env);
+  if (gate.ok || gate.status !== 401) return gate;
+
   const now = Date.now();
   const client = adminClient(request);
   let record = null;
   try { record = await readGate(env); } catch { record = null; }
+  if (!record) return gate;
 
   // A standing block costs a read and nothing else.
-  if (record && record.blockedUntil > now) {
+  if (record.blockedUntil > now) {
     return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد شوية'};
   }
-  if (record && record.clients?.[client]?.blockedUntil > now) {
+  if (record.clients?.[client]?.blockedUntil > now) {
     return {ok: false, status: 429, message: 'محاولات كتير على لوحة التحكم. جرّب بعد شوية'};
   }
-
-  const gate = sellerGate(request, env);
-  if (gate.ok || gate.status !== 401 || !record) return gate;
 
   // One failed attempt: one record, one write. The account counter runs over a day,
   // not fifteen minutes: with a short window the per-client block throttled a guesser
@@ -308,6 +504,21 @@ export async function resolveFile(env, order) {
   return {ready: false, reason: 'no file for this product yet', source: null, slug: slugs[0]};
 }
 
+/* The same answer as resolveFile, but a page of orders shares one cache of product
+   files, and an order whose row says it has no package of its own skips the read. */
+export async function fileStateForOrder(env, order, cache, hasOwnFile = null) {
+  if (fileStoreKind(env) === 'none') return {ready: false, reason: 'file storage is not configured'};
+  const ownKnown = hasOwnFile === false ? null : await fileInfo(env, fileKey(order.reference));
+  if (ownKnown) return {ready: true, source: 'order', key: fileKey(order.reference), size: ownKnown.size ?? null, uploaded: ownKnown.uploaded || null};
+  const slugs = orderSlugs(order);
+  if (slugs.length !== 1) return {ready: false, reason: slugs.length ? 'multi-product order needs its own file' : 'no product in this order', source: null};
+  const key = productFileKey(slugs[0]);
+  if (!cache.has(key)) cache.set(key, await fileInfo(env, key));
+  const product = cache.get(key);
+  if (product) return {ready: true, source: 'product', slug: slugs[0], key, size: product.size ?? null, uploaded: product.uploaded || null};
+  return {ready: false, reason: 'no file for this product yet', source: null, slug: slugs[0]};
+}
+
 // Kept for callers that only have a reference (upload status, older tests).
 export async function fileState(env, reference) {
   const order = await readOrder(env, reference);
@@ -321,7 +532,11 @@ export async function putFile(env, reference, body, contentType = 'application/z
   if (!order) return {error: 'not found', status: 404};
   const stored = await storeFile(env, fileKey(reference), body, contentType);
   if (stored.error) return stored;
-  return {key: stored.key, state: await resolveFile(env, order)};
+  const state = await resolveFile(env, order);
+  /* The order now has a package of its own. That fact goes into the order's index
+     row, so the panel can tell without a read per order. */
+  if (state.ready && state.source === 'order') await writeOrder(env, {...order, ownFile: {size: state.size ?? null, uploaded: state.uploaded || null}});
+  return {key: stored.key, state};
 }
 
 export async function putProductFile(env, slug, body, contentType = 'application/zip') {

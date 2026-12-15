@@ -120,12 +120,17 @@ document.getElementById('checkoutForm').addEventListener('submit',async(event)=>
   }catch(err){
     button.disabled=false;
     button.textContent='أنشئ الطلب واعرض طريقة الدفع';
-    track('order_create_failed',{source:'cart',error_code:String(err.status||'')});
-    // Every failure gets the sentence that says what to do next. A generic
-    // "try again" on a product the seller switched off sends the buyer round a
-    // loop with no exit, and a failed checkout with no other route is a lost sale.
-    if(err.status===400) return fail('الطلب مرفوض: '+err.message);
-    if(err.status===409){ fail(err.message||'المنتج ده مش متاح للطلب دلوقتي.'); return offerWhatsApp(error); }
+    // Two things at once, and neither may be dropped: the server's own refusal
+    // (its code and message, shown exactly as it came) and this branch's
+    // measurement of the failure plus a way out when the checkout cannot finish.
+    track('order_create_failed',{source:'cart',error_code:String(err.code||err.status||'')});
+    if(err.code){
+      fail('الطلب مرفوض: '+err.message);
+      // 409: the seller switched the product off. 5xx: the store is down.
+      // Either way the buyer keeps a way to buy instead of a dead end.
+      if(err.status===409||err.status>=500) offerWhatsApp(error);
+      return;
+    }
     if(err.status===429) return fail('محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.');
     if(err.status===413||err.status===415) return fail('الطلب مش مقبول بالشكل ده. حدّث الصفحة وجرّب تاني.');
     if(!err.status) return fail('مفيش اتصال بالسيرفر. اتأكد من النت وجرّب تاني.');

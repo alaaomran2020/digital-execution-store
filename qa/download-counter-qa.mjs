@@ -59,7 +59,7 @@ async function paidOrder(env, slug = 'restock-desk', bytes = 'PAID-ZIP-BYTES') {
   const response = await download({request: req('GET', link.pathname + link.search), env});
   eq(response.status, 200, 'a download still succeeds when the counter cannot be written');
   eq(await response.text(), 'PAID-ZIP-BYTES', 'and the buyer gets the exact bytes');
-  eq(response.headers.get('content-disposition'), 'attachment; filename="package.zip"', 'and the file is still an attachment');
+  eq(response.headers.get('content-disposition'), 'attachment; filename="restock-desk-package.zip"', 'and the file is still an attachment, named after the product');
   eq(kv.store.has('stats:restock-desk'), false, 'the counter really did fail, so this test is not passing by accident');
 }
 
