@@ -144,6 +144,7 @@ export const apiSellerOrders = (passphrase, {limit, cursor} = {}) => {
 export const apiSellerConfirm = (passphrase, reference) => call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase});
 export const apiSellerIssue = (passphrase, reference, hours = 72) => call('/api/admin/delivery', {method: 'POST', body: {reference, hours}, passphrase});
 export const apiSellerRevoke = (passphrase, reference) => call('/api/admin/delivery', {method: 'DELETE', body: {reference}, passphrase});
+export const apiSellerCancel = (passphrase, reference, downloads) => call('/api/admin/cancel', {method: 'POST', body: downloads === undefined ? {reference} : {reference, downloads}, passphrase});
 export async function apiSellerUpload(passphrase, reference, file) {
   const response = await fetch(`/api/admin/upload?ref=${encodeURIComponent(reference)}`, {
     method: 'PUT',

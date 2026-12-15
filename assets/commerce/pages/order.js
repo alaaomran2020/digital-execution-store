@@ -17,6 +17,8 @@ let timer=null;
 // The page refreshes itself every 15 seconds while the seller has not confirmed
 // yet; each state is counted once so the funnel does not grow on every refresh.
 const seenStates=new Set();
+// the store's own WhatsApp line, the same number the order pages already use
+const STORE_WHATSAPP='201011673107';
 
 function notice(title,detail){
   body.innerHTML=`<div class="cx-card"><p class="cx-warn">${title}</p><p class="cx-muted">${detail||''}</p><p><a class="ds-btn" href="/cart/">ارجع للسلة</a></p></div>`;
@@ -31,12 +33,21 @@ function render(order){
     if(!paid) track('payment_instructions_view',{source:'order',order_state:order.state});
   }
   const download=order.download||null;
+  /* The seller can pull a link back. Then there is no download to show, and the
+     page must say so instead of still claiming the link is ready. */
+  const withdrawn=!download&&paid&&Boolean(order.delivery?.revokedAt);
+  const label=withdrawn?'مدفوع — الرابط اتسحب':(LABELS[order.state]||order.state);
   body.innerHTML=`
   <div class="cx-card">
-    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${LABELS[order.state]||order.state}</span></div>
+    <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${label}</span></div>
     ${order.items.map((i)=>`<div class="cx-row"><div><strong>${i.name}</strong><br><small>${i.qty} × ${money(i.price)}</small></div><strong>${money(i.price*i.qty)}</strong></div>`).join('')}
     <div class="cx-total"><span>الإجمالي</span><strong>${money(order.totals.total)}</strong></div>
   </div>
+  ${withdrawn?`<div class="cx-card" id="withdrawnCard">
+    <h2>رابط التحميل اتسحب</h2>
+    <p class="cx-muted">الرابط اللي كان معاك اتوقف. طلبك ${order.reference} لسه مسجل عند المتجر — ابعتلنا على واتساب ونبعته تاني.</p>
+    <div class="cx-actions"><a class="ds-btn ds-btn--primary" id="withdrawnWhatsApp" target="_blank" rel="noopener noreferrer">كلّم المتجر على واتساب</a></div>
+  </div>`:''}
   ${download?`<div class="cx-card" id="downloadCard">
     <h2>${download.ready?'الملفات جاهزة':'الملف بيتجهز'}</h2>
     ${download.ready
@@ -57,6 +68,12 @@ function render(order){
   </div>`}
   <p class="cx-muted">مراحل الطلب: ${STATES.map((s)=>LABELS[s]||s).join(' ← ')}</p>
   <p class="cx-muted"><button class="ds-btn" type="button" id="refresh">حدّث الحالة</button> <span id="autoNote"></span></p>`;
+  const withdrawnBtn=document.getElementById('withdrawnWhatsApp');
+  if(withdrawnBtn){
+    const text=encodeURIComponent(`مرحبًا، رابط التحميل لطلب ${order.reference} وقف. ممكن تبعتهولي تاني؟`);
+    withdrawnBtn.href=`https://wa.me/${STORE_WHATSAPP}?text=${text}`;
+    withdrawnBtn.addEventListener('click',()=>track('delivery_withdrawn_contact',{source:'order'}));
+  }
   const downloadBtn=document.getElementById('downloadBtn');
   if(downloadBtn){downloadBtn.href=download.link;downloadBtn.addEventListener('click',()=>track('download_click',{source:'order',cta_location:'delivery'}));}
   const pageBtn=document.getElementById('downloadPageBtn');
