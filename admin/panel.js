@@ -190,6 +190,7 @@ function bind(){
         if(act==='revoke') lastLinks.delete(ref);
         if(act==='cancel') lastLinks.delete(ref);
         if(act==='confirm'&&res.warning) out.textContent='اتأكد الدفع، بس الرابط مش اتعمل: '+res.warning;
+        else if(act==='confirm'&&res.alreadyConfirmed) out.textContent='الطلب كان متأكد بالفعل — نفس النتيجة، ومفيش تغيير.';
         setTimeout(load,400);
       }catch(err){ out.textContent='مرفوض: '+err.message; }
     };

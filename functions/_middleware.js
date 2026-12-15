@@ -1,30 +1,63 @@
-// www → apex, decided in code.
+// Two decisions, made in code, in front of every route this manifest routes.
 //
-// Why this file exists: Cloudflare Pages does not support host-level rules in
-// _redirects (a rule for https://www.digital-execution.cc/* was tried and had no
-// effect), so the only place the Host header can be read is a Function. This
-// middleware runs in front of the page routes (see _routes.json) and does one
-// thing: a request whose host is www.digital-execution.cc gets a 301 to the same
-// path and query string on digital-execution.cc.
+// 1. www → apex. Cloudflare Pages does not support host-level rules in
+//    _redirects (a rule for https://www.digital-execution.cc/* was tried and had
+//    no effect), so the only place the Host header can be read is a Function. A
+//    request whose host is www.digital-execution.cc gets a 301 to the same path
+//    and query string on digital-execution.cc.
 //
-// It stays out of the way of everything else:
-//  - the apex is never redirected, so there is no loop;
-//  - it returns context.next() untouched for every other host, so /api/* keeps
-//    hitting functions/api/_middleware.js and the handlers exactly as before,
-//    and static assets keep their own headers from _headers;
-//  - it does no fetch, no KV read and no string parsing beyond the URL, so the
-//    cost of a pass-through request is one URL parse.
+// 2. The seller's surface answers on the canonical apex only. The panel and the
+//    admin API are protected by two things on the apex: Cloudflare Access in
+//    front of them, and the seller passphrase inside the code. On the
+//    *.pages.dev hostnames Access is not in the path at all, so before this file
+//    existed the only gate there was the passphrase — a page anyone could reach
+//    and a login anyone could hammer. A request to /admin or /api/admin whose
+//    Host is not the canonical apex is now answered with a bare 404: the same
+//    answer a stranger gets for any path that does not exist, which says nothing
+//    about what is behind it.
+//
+// The one exception is a preview deployment. A preview is a different hostname
+// (the branch alias or the deployment hash), it carries no buyer traffic, and it
+// binds its own KV namespace, so it is the surface the QA journey runs on. The
+// production deployment reports CF_PAGES_BRANCH = 'production' and is therefore
+// refused on every host except the apex. To make the rule absolute, delete the
+// `isPreviewDeployment` clause below; nothing else depends on it.
+//
+// Everything else passes through untouched: no fetch, no KV read, one URL parse.
 
 const WWW_HOST = 'www.digital-execution.cc';
-const CANONICAL_ORIGIN = 'https://digital-execution.cc';
+const CANONICAL_HOST = 'digital-execution.cc';
+const CANONICAL_ORIGIN = `https://${CANONICAL_HOST}`;
+
+// /admin, /admin/…, /api/admin, /api/admin/…
+const ADMIN_PATH = /^\/(?:admin(?:\/|$)|api\/admin(?:\/|$))/;
+
+const isPreviewDeployment = (env) => {
+  const branch = String(env?.CF_PAGES_BRANCH || '');
+  return branch !== '' && branch !== 'production';
+};
+
+const notFound = () => new Response('Not Found', {
+  status: 404,
+  headers: {
+    'content-type': 'text/plain; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-robots-tag': 'noindex',
+  },
+});
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (url.hostname !== WWW_HOST) return context.next();
   // pathname always starts with "/", so the two pieces cannot produce "//" or
   // drop the slash before the query string.
-  return new Response(null, {
-    status: 301,
-    headers: {location: CANONICAL_ORIGIN + url.pathname + url.search},
-  });
+  if (url.hostname === WWW_HOST) {
+    return new Response(null, {
+      status: 301,
+      headers: {location: CANONICAL_ORIGIN + url.pathname + url.search},
+    });
+  }
+  if (ADMIN_PATH.test(url.pathname) && url.hostname !== CANONICAL_HOST && !isPreviewDeployment(context.env)) {
+    return notFound();
+  }
+  return context.next();
 }

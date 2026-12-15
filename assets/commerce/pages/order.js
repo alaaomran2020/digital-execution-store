@@ -56,11 +56,19 @@ function render(order){
      page must say so instead of still claiming the link is ready. */
   const withdrawn=!download&&paid&&Boolean(order.delivery?.revokedAt);
   const label=withdrawn?'مدفوع — الرابط اتسحب':(LABELS[order.state]||order.state);
+  /* A cancelled or expired order shows what it was for, never a number that reads
+     like money owed. The card above says nothing is due, so the totals block has to
+     say the same thing: the amount is the price the order carried, struck through,
+     and what the buyer owes is a separate, explicit zero. */
+  const totalsHtml=closed
+    ? `<div class="cx-total"><span>قيمة الطلب ${isCancelled?'(اتلغى)':'(انتهت صلاحيته)'}</span><strong style="text-decoration:line-through">${money(order.totals.total)}</strong></div>
+       <div class="cx-total"><span>المستحق عليك</span><strong>0 جنيه</strong></div>`
+    : `<div class="cx-total"><span>الإجمالي</span><strong>${money(order.totals.total)}</strong></div>`;
   body.innerHTML=`
   <div class="cx-card">
     <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${label}</span></div>
     ${order.items.map((i)=>`<div class="cx-row"><div><strong>${i.name}</strong><br><small>${i.qty} × ${money(i.price)}</small></div><strong>${money(i.price*i.qty)}</strong></div>`).join('')}
-    <div class="cx-total"><span>الإجمالي</span><strong>${money(order.totals.total)}</strong></div>
+    ${totalsHtml}
   </div>
   ${withdrawn?`<div class="cx-card" id="withdrawnCard">
     <h2>رابط التحميل اتسحب</h2>

@@ -58,8 +58,15 @@ for (const page of ['/admin/', '/admin/index.html', '/admin']) {
   eq(headers['cache-control'], 'no-store', `${page}: Cache-Control is no-store`);
   ok(Boolean(headers['permissions-policy']), `${page}: a Permissions-Policy is set`);
 }
-// the rest of the site is untouched by this rule set
-eq(Object.keys(resolved('/products/restock-desk/')).length, 0, 'product pages keep the headers they had (no rule matches them)');
+/* The base /* rule applies to every page, by design (it is the site's CSP). What
+   must not leak onto a product page is the panel's stricter set: a page a buyer
+   reads has to stay cacheable and has to keep the analytics origin and the
+   measuring referrer policy. */
+const productPage = resolved('/products/restock-desk/');
+ok(!productPage['cache-control'], 'a product page stays cacheable (the panel’s no-store rule does not reach it)');
+ok(productPage['referrer-policy'] !== 'no-referrer', 'a product page keeps the measuring referrer policy, not the panel’s no-referrer');
+ok(String(productPage['content-security-policy'] || '').includes('cloudflareinsights.com'), 'a product page keeps the analytics origin in its CSP');
+ok(!String(productPage['content-security-policy'] || '').includes("script-src 'self';"), 'a product page does not get the panel’s script-src-only policy');
 
 /* ---------- 2. the local server sends them, and the panel works under them ---------- */
 const PASS = 'headers-pass';
@@ -80,10 +87,13 @@ ok(!/<script(?![^>]*\bsrc=)/.test(html), 'the page has no inline script');
 eq((await fetch(`${BASE}/admin/panel.js`)).status, 200, 'the panel script is served from its own file');
 eq((await fetch(`${BASE}/admin/panel.css`)).status, 200, 'the panel stylesheet is served from its own file');
 
-const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT + 1}`, `--user-data-dir=/tmp/admhdr-${Date.now()}`], {stdio: ['ignore', 'ignore', 'pipe']});
+const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT + 1}`, `--user-data-dir=/tmp/admhdr-${Date.now()}`, 'about:blank'], {stdio: ['ignore', 'ignore', 'pipe']});
 let wsUrl = null;
 chrome.stderr.on('data', (d) => { const m = String(d).match(/ws:\/\/\S+/); if (m && !wsUrl) wsUrl = m[0]; });
 for (let i = 0; i < 200 && !wsUrl; i += 1) await sleep(100);
+// Without this the suite waited on a socket that was never opened and hung for ever
+// instead of failing: the same guard qa/csp-qa.mjs already had.
+if (!wsUrl) { chrome.kill('SIGKILL'); server.close(); throw new Error('chrome did not start'); }
 const ws = new WebSocket(wsUrl);
 await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
 let id = 0;

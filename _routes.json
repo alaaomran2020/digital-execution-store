@@ -1,5 +1,37 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": []
+  "exclude": [
+    "/assets/*",
+    "/favicon/*",
+    "/downloads/*",
+    "/qa/*",
+    "/dist/*",
+    "/test-evidence/*",
+    "/*.css",
+    "/*.js",
+    "/*.mjs",
+    "/*.json",
+    "/*.txt",
+    "/*.xml",
+    "/*.ico",
+    "/*.png",
+    "/*.webp",
+    "/*.jpg",
+    "/*.jpeg",
+    "/*.svg",
+    "/*.woff",
+    "/*.woff2",
+    "/*.md",
+    "/*.csv",
+    "/*.yml",
+    "/*.py",
+    "/*.tpl",
+    "/*.log",
+    "/*.exit",
+    "/*.sha256",
+    "/*.example",
+    "/*.nojekyll",
+    "/*.gitignore"
+  ]
 }
