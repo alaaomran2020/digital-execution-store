@@ -7,8 +7,9 @@ import {
 } from '../assets/commerce/commerce.js';
 
 let checks = 0;
-const ok = (value, message) => { assert.ok(value, message); checks += 1; };
-const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; };
+const VERBOSE = process.env.TEST_VERBOSE === '1';
+const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
+const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 
 /* ---------- totals ---------- */
 eq(computeTotals([]), {count: 0, subtotal: 0, total: 0, currency: 'EGP'}, 'empty cart totals');
@@ -36,9 +37,9 @@ ok(canTransition('paid', 'delivered'), 'paid can be delivered');
 ok(!canTransition('awaiting_payment', 'delivered'), 'cannot deliver before payment');
 ok(!canTransition('delivered', 'paid'), 'delivered is terminal');
 ok(!canTransition('cancelled', 'paid'), 'cancelled cannot be paid');
-assert.throws(() => transition(fixed, 'paid', 'buyer'), /only the seller/, 'buyer cannot mark paid'); checks += 1;
-assert.throws(() => transition(fixed, 'delivered', 'seller'), /illegal transition/, 'no delivery before payment'); checks += 1;
-assert.throws(() => assertTransition('awaiting_payment', 'paid', 'system'), /only the seller/, 'no system actor'); checks += 1;
+assert.throws(() => transition(fixed, 'paid', 'buyer'), /only the seller/, 'buyer cannot mark paid'); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} buyer cannot mark paid`);
+assert.throws(() => transition(fixed, 'delivered', 'seller'), /illegal transition/, 'no delivery before payment'); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} no delivery before payment`);
+assert.throws(() => assertTransition('awaiting_payment', 'paid', 'system'), /only the seller/, 'no system actor'); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} no system actor`);
 const paid = transition(fixed, 'paid', 'seller', new Date('2026-12-12T11:00:00Z'));
 eq(paid.state, 'paid', 'seller marks paid');
 eq(paid.payment.confirmedBy, 'seller', 'payment records who confirmed');

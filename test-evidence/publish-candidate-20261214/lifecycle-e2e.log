@@ -1,0 +1,76 @@
+## lifecycle-e2e-qa  (2026-12-14T21:47:25+02:00)
+
+(node:28128) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/auth/register.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+
+
+
+
+
+PASS 37 فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي
+--- كل الفحوص:
+
+=== 1) تسجيل حساب جديد
+(node:28432) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/auth/register.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok     1 التسجيل يرجع 201
+ok     2 الجلسة تُسلَّم في كوكي de_session
+ok     3 الرد لا يعيد كلمة السر
+ok     4 الكوكي مقروء للخطوة التالية
+
+=== 2) تأكيد الحساب والجلسة
+ok     5 الجلسة تعمل: /api/auth/me يرجع 200
+ok     6 نفس البريد المسجَّل
+ok     7 الحساب الجديد بلا طلبات
+
+=== 3) السلة وإتمام الطلب من صفحة الشراء
+ok     8 متصفح headless اشتغل
+ok     9 المنتج دخل السلة (منتج واحد)
+ok    10 نفس المنتج المطلوب
+ok    11 السلة تعرض الإجمالي
+ok    12 الطلب اتسجل ووصلنا لصفحة الطلب
+ok    13 مرجع الطلب صالح: DE-261214-JUCZ
+ok    14 صفحة الطلب تعرض المبلغ: 499 جنيه
+
+=== 4) قبل تأكيد الدفع: لا تنزيل
+ok    15 زر التنزيل مخفي في صفحة الطلب
+ok    16 الطلب موجود في قائمة البائع
+   row: {"schema":1,"reference":"DE-261214-JUCZ","state":"awaiting_payment","createdAt":"2026-12-14T19:47:36.041Z","items":[{"slug":"business-os-unified","name":"باكدج إدارة الأعمال الموحّد","price":499,"qty":1}],"totals":{"count":1,"subtotal":499,"total":499,"currency":"EGP"},"payment":{"method":"Vodafone Cash","number":"01011673107","note":"DE-261214-JUCZ","confirmedBy":null,"confirmedAt":null},"delivery":{"tokenId":null,"token":null,"issuedAt":null,"expiresAt":null,"revokedAt":null},"history":[{"state":"draft","at":"2026-12-14T19:47:36.041Z","actor":"buyer"},{"state":"awaiting_payment","at":"2026-12-14T19:47:36.041Z","actor":"buyer"}]}
+ok    17 الطلب غير مؤكد قبل الدفع (لا confirmedAt ولا paid ولا downloadToken)
+ok    18 رابط مُلفَّق مرفوض (400)
+ok    19 حتى فحص الرابط يرفض المُلفَّق
+
+=== 5) تأكيد الدفع (محاكاة مزوّد: بوابة البائع)
+ok    20 تأكيد بلا كلمة البائع مرفوض 401
+ok    21 كلمة بائع خاطئة مرفوضة 401
+ok    22 البائع أكّد الدفع: 200
+ok    23 ملف الطلب اترفع: 200
+
+=== 6) بعد الدفع: الرابط والتنزيل
+ok    24 صفحة الطلب تعرض رابط التنزيل بعد التأكيد
+ok    25 التنزيل يرجع 200
+ok    26 البايتات المتنزلة هي الملف المرفوع نفسه
+ok    27 فحص الرابط الصحيح يرجع 200
+ok    28 نفس الرابط مرفوض لطلب آخر: 403
+
+=== 7) التنزيل المتكرر والعدّاد
+ok    29 خمس تنزيلات متتالية كلها 200 بنفس البايتات (مفيش سقف يمنع المشتري)
+ok    30 العدّاد مقروء من /api/stats?slug= ({"slug":"business-os-unified","downloads":6})
+ok    31 العدّاد زاد 6 بالضبط (0 ← 6): تنزيل واحد + خمسة متكررة، ولا تنزيل مرفوض دخل العدّاد
+
+=== 8) الطلب في حساب المشتري
+ok    32 الجلسة لسه شغالة
+ok    33 الطلب ظهر في طلباتي بعد الشراء
+ok    34 الطلب في الحساب معلَّم مدفوع
+ok    35 الملف جاهز من ناحية الحساب
+ok    36 الحساب يشوف رابط التنزيل بعد الدفع
+ok    37 الرابط الموجود في الحساب ينزّل فعلاً
+
+PASS 37 فحصًا في دورة كاملة: تسجيل → جلسة → سلة → طلب → منع التنزيل قبل الدفع → تأكيد البائع → تنزيل البايتات → 5 تنزيلات متكررة → العدّاد → طلباتي

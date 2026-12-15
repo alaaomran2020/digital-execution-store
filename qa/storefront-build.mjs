@@ -58,7 +58,25 @@ const pauseNotice = () => read('qa/templates/pause-notice.tpl');
 const productUnavailable = (product) => read('qa/templates/product-unavailable.tpl').replaceAll('{{NAME}}', esc(product.name));
 
 /* ---------- product page ---------- */
-function productPage(product) {
+// The one place that decides how a product page lets a buyer in.
+// Paid -> a cart entry, which the page reveals only where a checkout can run: the
+// entry ships hidden and /assets/commerce/entry.js unhides it after asking the host
+// whether /api/orders answers. On the static host that serves the live domain there
+// is no function, so the entry stays hidden and the buyer sees exactly what the site
+// shows today (the WhatsApp action). Free -> its own route, never the cart.
+export function buyActions(product, {commerce = mode.commerceBackend === true} = {}) {
+  const isFree = !Number(product.price) || Number(product.price) <= 0;
+  return {
+    isFree,
+    cartHref: !isFree ? `/cart/?add=${encodeURIComponent(product.slug)}` : null,
+    // true when the build itself knows there is no backend: the entry ships hidden
+    // and is revealed by the host check at runtime.
+    cartNeedsBackend: !commerce,
+    freeHref: isFree ? (product.access_url || product.download_url || '/tools/') : null,
+  };
+}
+
+function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const name = esc(product.name);
   const line = esc(product.short_description || product.offer?.outcome || '');
   const url = `${SITE}/${product.product_url}`;
@@ -85,6 +103,17 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
   // Real screenshots of the product itself, as a swipe strip the buyer can step
   // through on a phone. Each image is a crop of the actual file (workbook sheet or
   // app screen), so what the buyer sees is what they get. Tapping opens it full size.
+  // Phase 2 entry points, decided in buyActions() so the rule is testable on its
+  // own: a paid product goes to the cart, and only once the commerce backend is
+  // deployed (data/storefront-mode.json -> commerceBackend); a free product never
+  // goes through the cart, it has its own route.
+  const {isFree, cartHref, cartNeedsBackend, freeHref} = buyActions(product, {commerce});
+  const cartAction = cartHref
+    ? `<a class="ds-btn ds-btn--ghost pf-cart" href="${cartHref}"${cartNeedsBackend ? ' data-commerce-entry hidden' : ''} data-track="add_to_cart" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">أضف للسلة</a>`
+    : '';
+  const freeAction = isFree
+    ? `<a class="ds-btn ds-btn--primary pf-free" href="${esc(freeHref)}" data-track="free_download" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">حمّله مجانًا</a>`
+    : '';
   const gallery = previews.length > 1
     ? `<div class="pf-shots" data-shots="${previews.length}"><div class="pf-shots-track" id="pfShots" tabindex="0" aria-label="صور من المنتج">${previews.map((shot, index) => `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"></button>`).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
     : '';
@@ -154,6 +183,11 @@ ${STATS_META}
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  {'@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/`},
+  {'@type': 'ListItem', position: 2, name: 'المنتجات', item: `${SITE}/products/`},
+  {'@type': 'ListItem', position: 3, name: name, item: url},
+]})}</script>
 </head><body class="ds-page" data-page="product" data-product-slug="${esc(product.slug)}" data-product-name="${name}" data-product-version="${esc(product.version)}" data-product-price="${price}" data-product-currency="${esc(product.currency)}" data-list-price="${esc(list ?? '')}" data-savings="${esc(savings ?? '')}" data-product-status="${esc(product.status)}" data-published-version="${esc(product.lifecycle?.published_version)}" data-last-updated="${esc(product.last_updated)}">
 ${header}
 <main id="main">
@@ -166,7 +200,7 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 <p class="pf-hero-lead">${line}</p>
 ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
-<div class="ds-actions pf-hero-actions"><a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
+<div class="ds-actions pf-hero-actions">${cartAction}${freeAction}<a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 <div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، والملفات توصلك بعد تأكيد التحويل.</li></ol></div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div>
@@ -196,6 +230,7 @@ ${relatedBlock}
 ${lightbox}
 <footer></footer>
 <script src="../../script.js?v=20261212-pf" defer></script>
+${commerce ? '' : '<script type="module" src="/assets/commerce/entry.js?v=20261215"></script>'}
 <script src="/footer.js?v=20261020-premium" defer></script>
 </body></html>
 `, product, product.slug !== 'business-bundle');
@@ -333,13 +368,13 @@ function sitemap(xml) {
 }
 
 /* ---------- render ---------- */
-export function renderStorefront() {
+export function renderStorefront({commerce = mode.commerceBackend === true} = {}) {
   const files = new Map();
   for (const product of products) {
     // Only products with a real route get a page; registry rows without one keep no route.
     if (product.product_url !== `products/${product.slug}/`) continue;
     if (!visible && !fs.existsSync(path.join(root, `products/${product.slug}/index.html`))) continue;
-    files.set(`products/${product.slug}/index.html`, !visible ? pauseNotice() : product.status === 'published' ? productPage(product) : productUnavailable(product));
+    files.set(`products/${product.slug}/index.html`, !visible ? pauseNotice() : product.status === 'published' ? productPage(product, {commerce}) : productUnavailable(product));
   }
   files.set('products/index.html', visible ? catalogPage(published) : pauseNotice());
   files.set('index.html', homepage(read('index.html')));

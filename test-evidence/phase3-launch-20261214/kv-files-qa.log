@@ -1,0 +1,24 @@
+ok     1 a package uploads with no R2 binding at all
+ok     2 the bytes are in KV under the product key
+ok     3 a size record is written beside it, because KV cannot report a size
+ok     4 and the record carries the real size
+ok     5 the library lists the product as ready
+ok     6 with the size read from the record, not from the bytes
+ok     7 the order is created with a reference and a buyer token
+ok     8 confirming payment reports the file ready
+ok     9 the download answers 200
+ok    10 and the bytes are byte-for-byte the package
+ok    11 with the content type it was uploaded as
+ok    12 and a file name
+ok    13 a second download in the same second is still a 200
+ok    14 download 1 survives the counter write being refused
+ok    15 download 2 survives the counter write being refused
+ok    16 and the counter kept the one write it was allowed
+ok    17 a 26 MB package is refused with 413, not a failed KV write
+ok    18 and the message names the limit
+ok    19 nothing was written for the refused upload
+ok    20 a token used on another order is refused with 403
+ok    21 the seller revokes the link with a DELETE
+ok    22 a revoked link answers 410
+ok    23 re-confirming an already confirmed order is refused, not crashed
+PASS 23 KV-file checks: a package uploads, lists, confirms and downloads byte-for-byte with no R2 binding, survives a refused counter write, refuses 26 MB with a 413 that names the limit, and keeps the 403/410 answers on a bad link

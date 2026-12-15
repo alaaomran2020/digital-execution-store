@@ -1,0 +1,17 @@
+HEAD: a072ca60d02a97e3fbb2f6dbd5b141774b2885d6
+Storefront drift: 0 files (products visible)
+PASS 6 paused products carry neutral reasons, keep their routes and are not offered anywhere
+SKIP sales-price guard: operations/sales-system.md is not part of this repository
+
+Store QA failed:
+ - restock-desk: product hero carries 83 words; a buyer must understand it in seconds
+ - freelancer-business-os: product hero carries 77 words; a buyer must understand it in seconds
+ - social-seller-ecommerce-os: product hero carries 78 words; a buyer must understand it in seconds
+ - professional-services-office-os: product hero carries 82 words; a buyer must understand it in seconds
+ - utility-billing-system: product hero carries 78 words; a buyer must understand it in seconds
+ - inventory-system: product hero carries 74 words; a buyer must understand it in seconds
+ - sales-invoicing-system: product hero carries 69 words; a buyer must understand it in seconds
+ - expenses-profit-system: product hero carries 67 words; a buyer must understand it in seconds
+ - wholesale-accounts-system: product hero carries 72 words; a buyer must understand it in seconds
+ - business-excel-bundle: product hero carries 73 words; a buyer must understand it in seconds
+EXIT=1

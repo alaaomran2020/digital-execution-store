@@ -1,0 +1,9 @@
+ok     1 an order posted as text/plain is refused, so a cross-site form cannot send one
+ok     2 an order from another origin is refused
+ok     3 an order from the site itself is accepted
+ok     4 a request with no origin header (a test, or a server) is accepted
+ok     5 an empty cart is still a 400 (400)
+ok     6 the account-wide counter closes the door after 60 attempts however the caller labels itself
+ok     7 and it stays closed
+ok     8 a fresh client with the right passphrase waits out the window too, because the account-wide counter is what closed
+PASS 8 abuse-guard checks: orders are JSON-only and same-origin, and the seller gate's account-wide counter holds even when a caller sets its own address header

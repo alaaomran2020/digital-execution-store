@@ -1,0 +1,13 @@
+ok     1 a confirmed order carries a download link
+ok     2 a download still succeeds when the counter cannot be written
+ok     3 and the buyer gets the exact bytes
+ok     4 and the file is still an attachment
+ok     5 the counter really did fail, so this test is not passing by accident
+ok     6 the response is sent before the count runs
+ok     7 the count was handed to waitUntil
+ok     8 a failed post-response count settles without an unhandled rejection
+ok     9 two real downloads are still counted twice
+ok    10 a two-product order downloads when one counter fails
+ok    11 the counter that could be written still moved
+ok    12 and the one that failed did not stop the other
+PASS 12 download-counter checks: a paid download survives a failed counter (awaited and via waitUntil), a two-product order keeps the counter that worked, and a healthy counter still counts every real download

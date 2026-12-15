@@ -1,0 +1,5 @@
+(node:10977) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/auth/register.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS 50 account checks: hashed passwords, session cookie flags, no account enumeration, orders in the account before and after sign-up, logout revokes, one-time reset that ends sessions, rate limiting

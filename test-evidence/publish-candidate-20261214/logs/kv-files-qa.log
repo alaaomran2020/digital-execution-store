@@ -1,0 +1,5 @@
+(node:12366) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///tmp/des/functions/api/admin/upload.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /tmp/des/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS 23 KV-file checks: a package uploads, lists, confirms and downloads byte-for-byte with no R2 binding, survives a refused counter write, refuses 26 MB with a 413 that names the limit, and keeps the 403/410 answers on a bad link

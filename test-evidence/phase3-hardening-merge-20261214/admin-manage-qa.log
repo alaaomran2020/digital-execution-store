@@ -1,0 +1,40 @@
+ok     1 the product list is seller-only
+ok     2 switching a product is seller-only
+ok     3 the seller reads the product list
+ok     4 it lists every published product
+ok     5 a known product is in the list
+ok     6 no file uploaded yet
+ok     7 and it is available
+ok     8 the row carries nothing private
+ok     9 after the upload the file shows as ready
+ok    10 an unknown slug is refused
+ok    11 a malformed slug is refused
+ok    12 the seller switches a product off
+ok    13 and the answer says so
+ok    14 an order for that product is refused
+ok    15 with a message a buyer can act on
+ok    16 another product still orders fine
+ok    17 the panel keeps the reason
+ok    18 switching it back on works
+ok    19 and ordering works again
+ok    20 the customer list is seller-only
+ok    21 the seller reads the customer list
+ok    22 a registered buyer is marked as an account
+ok    23 with the number of orders
+ok    24 a buyer with no account still appears, marked as a guest
+ok    25 no password field or hash is in the customer list
+ok    26 and no hashing record either
+ok    27 the search narrows to one row
+ok    28 the export is seller-only
+ok    29 the seller gets the file
+ok    30 it is served as CSV
+ok    31 as a download
+ok    32 the file starts with a UTF-8 BOM so Excel reads the Arabic
+ok    33 the header names the columns
+ok    34 every order is a row
+ok    35 each row carries its reference
+ok    36 an order with awkward text is accepted
+ok    37 commas and quotes are escaped properly
+ok    38 an order whose name starts with = is accepted
+ok    39 a value that starts like a formula is prefixed so Excel treats it as text
+PASS 39 admin management checks: seller gates, product list with file state, switching a product off blocks orders, customer list without any password data, CSV with BOM, escaping and formula protection

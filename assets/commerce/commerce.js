@@ -98,6 +98,24 @@ export function saveTicket(reference, buyerToken) {
 }
 export function ticketFor(reference) { return loadTickets()[reference] || ''; }
 
+/* ---------- is there a backend on this host? ----------
+   The same pages ship to two hosts: GitHub Pages serves files and nothing else,
+   Cloudflare Pages also runs functions/. A missing route answers 404 on the
+   static host, while the function answers 400/405 when it is there. Every page
+   asks this once and explains itself instead of showing a form that cannot work. */
+export async function backendAvailable() {
+  try {
+    // /api/auth/me answers 401 when the function exists and 404 when the host
+    // only serves files, so the two hosts cannot be confused.
+    const response = await fetch('/api/auth/me', {method: 'GET', cache: 'no-store'});
+    return response.status !== 404;
+  } catch {
+    return false;
+  }
+}
+
+export const STATIC_NOTICE = 'الخدمة دي محتاجة سيرفر، والنسخة اللي بتتفرج عليها ثابتة. تقدر تطلب على واتساب من صفحة المنتج، والطلب والحساب بيشتغلوا أول ما المتجر يشتغل بالسيرفر.';
+
 /* ---------- API ---------- */
 async function call(path, {method = 'GET', body, passphrase} = {}) {
   const headers = {};
@@ -117,7 +135,12 @@ async function call(path, {method = 'GET', body, passphrase} = {}) {
 
 export const apiCreateOrder = (items, customer) => call('/api/orders', {method: 'POST', body: {items, customer}});
 export const apiGetOrder = (reference, buyerToken) => call(`/api/orders?ref=${encodeURIComponent(reference)}&token=${encodeURIComponent(buyerToken)}`);
-export const apiSellerOrders = (passphrase) => call('/api/admin/orders', {passphrase});
+export const apiSellerOrders = (passphrase, {limit, cursor} = {}) => {
+  const query = new URLSearchParams();
+  if (limit) query.set('limit', String(limit));
+  if (cursor) query.set('cursor', String(cursor));
+  return call('/api/admin/orders' + (query.toString() ? `?${query}` : ''), {passphrase});
+};
 export const apiSellerConfirm = (passphrase, reference) => call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase});
 export const apiSellerIssue = (passphrase, reference, hours = 72) => call('/api/admin/delivery', {method: 'POST', body: {reference, hours}, passphrase});
 export const apiSellerRevoke = (passphrase, reference) => call('/api/admin/delivery', {method: 'DELETE', body: {reference}, passphrase});

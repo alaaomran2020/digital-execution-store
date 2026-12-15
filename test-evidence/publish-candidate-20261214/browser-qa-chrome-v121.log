@@ -1,0 +1,3 @@
+# 2026-12-14T21:45:33+02:00  playwright 1.66.0 (npm i playwright) + CHROMIUM_PATH=/usr/bin/google-chrome
+## chrome-v121-local-check
+{"result":"PASS","chrome":true,"records":2,"xlsxBytes":5359,"pdfBytes":61739,"jsonBytes":813,"errors":[],"dir":"/tmp/calc-free-v121-oeaCa9"}

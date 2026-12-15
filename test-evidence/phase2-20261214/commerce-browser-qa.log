@@ -1,0 +1,36 @@
+ok     1 an empty cart says so
+ok     2 the add link puts one product in the cart
+ok     3 the quantity from the link is kept
+ok     4 the add link is cleaned out of the address bar
+ok     5 the cart shows the product name
+ok     6 a second product is added
+ok     7 the total line is rendered
+ok     8 the total shows a number
+ok     9 an unknown product is not added
+ok    10 a bad phone number is refused in the page
+ok    11 a refused form stays on the cart
+ok    12 a valid form goes to the order page
+ok    13 the order page carries a reference
+ok    14 the order page shows the Vodafone Cash number
+ok    15 the order page shows its reference
+ok    16 an unpaid order offers no download
+ok    17 without a signed token the delivery page refuses instead of guessing
+ok    18 no download link exists before payment
+ok    19 the seller confirms the payment
+ok    20 the seller uploads the package for that order
+ok    21 after confirmation the order page shows the download link
+ok    22 the delivery page accepts the signed link and shows the hand-off
+ok    23 the delivery page offers the file
+ok    24 the download link works
+ok    25 the download is the uploaded file
+ok    26 the same link still works inside its window
+ok    27 the admin page asks for the passphrase
+ok    28 a wrong passphrase does not open the panel
+ok    29 the right passphrase opens the panel
+ok    30 the panel lists the order it just took
+ok    31 /cart/ has no horizontal overflow at 390px (0px)
+ok    32 /order/?ref=DE-261214-SZFT has no horizontal overflow at 390px (0px)
+ok    33 /delivery/?ref=DE-261214-SZFT&t=btaZ7JsfRUXq71fue6fiAXGL.9hth6FZMHgPwkQUDKlO7dkyfFnu3oxkBmrjvYoiMb10 has no horizontal overflow at 390px (0px)
+ok    34 /admin/ has no horizontal overflow at 390px (0px)
+ok    35 no console errors on any page: 
+PASS 35 browser checks: cart add/qty/unknown product, checkout validation, order reference and payment instruction, no link before payment, confirm and upload, download link and bytes, admin gate and order list, 390px layout, no console errors

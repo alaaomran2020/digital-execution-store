@@ -1,0 +1,90 @@
+ok     1 every published product page is rendered (10)
+ok     2 products/restock-desk/index.html: no cart link while the backend is off
+ok     3 products/restock-desk/index.html: the WhatsApp action is still there
+ok     4 products/restock-desk/index.html: no free route on a paid product
+ok     5 products/freelancer-business-os/index.html: no cart link while the backend is off
+ok     6 products/freelancer-business-os/index.html: the WhatsApp action is still there
+ok     7 products/freelancer-business-os/index.html: no free route on a paid product
+ok     8 products/social-seller-ecommerce-os/index.html: no cart link while the backend is off
+ok     9 products/social-seller-ecommerce-os/index.html: the WhatsApp action is still there
+ok    10 products/social-seller-ecommerce-os/index.html: no free route on a paid product
+ok    11 products/professional-services-office-os/index.html: no cart link while the backend is off
+ok    12 products/professional-services-office-os/index.html: the WhatsApp action is still there
+ok    13 products/professional-services-office-os/index.html: no free route on a paid product
+ok    14 products/utility-billing-system/index.html: no cart link while the backend is off
+ok    15 products/utility-billing-system/index.html: the WhatsApp action is still there
+ok    16 products/utility-billing-system/index.html: no free route on a paid product
+ok    17 products/inventory-system/index.html: no cart link while the backend is off
+ok    18 products/inventory-system/index.html: the WhatsApp action is still there
+ok    19 products/inventory-system/index.html: no free route on a paid product
+ok    20 products/sales-invoicing-system/index.html: no cart link while the backend is off
+ok    21 products/sales-invoicing-system/index.html: the WhatsApp action is still there
+ok    22 products/sales-invoicing-system/index.html: no free route on a paid product
+ok    23 products/expenses-profit-system/index.html: no cart link while the backend is off
+ok    24 products/expenses-profit-system/index.html: the WhatsApp action is still there
+ok    25 products/expenses-profit-system/index.html: no free route on a paid product
+ok    26 products/wholesale-accounts-system/index.html: no cart link while the backend is off
+ok    27 products/wholesale-accounts-system/index.html: the WhatsApp action is still there
+ok    28 products/wholesale-accounts-system/index.html: no free route on a paid product
+ok    29 products/business-excel-bundle/index.html: no cart link while the backend is off
+ok    30 products/business-excel-bundle/index.html: the WhatsApp action is still there
+ok    31 products/business-excel-bundle/index.html: no free route on a paid product
+ok    32 products/restock-desk/index.html: exactly one cart entry
+ok    33 products/restock-desk/index.html: the cart entry carries that product's slug
+ok    34 products/restock-desk/index.html: the cart entry sits in the hero action row
+ok    35 products/restock-desk/index.html: beside the WhatsApp action, not instead of it
+ok    36 products/restock-desk/index.html: the cart entry is the secondary button
+ok    37 products/freelancer-business-os/index.html: exactly one cart entry
+ok    38 products/freelancer-business-os/index.html: the cart entry carries that product's slug
+ok    39 products/freelancer-business-os/index.html: the cart entry sits in the hero action row
+ok    40 products/freelancer-business-os/index.html: beside the WhatsApp action, not instead of it
+ok    41 products/freelancer-business-os/index.html: the cart entry is the secondary button
+ok    42 products/social-seller-ecommerce-os/index.html: exactly one cart entry
+ok    43 products/social-seller-ecommerce-os/index.html: the cart entry carries that product's slug
+ok    44 products/social-seller-ecommerce-os/index.html: the cart entry sits in the hero action row
+ok    45 products/social-seller-ecommerce-os/index.html: beside the WhatsApp action, not instead of it
+ok    46 products/social-seller-ecommerce-os/index.html: the cart entry is the secondary button
+ok    47 products/professional-services-office-os/index.html: exactly one cart entry
+ok    48 products/professional-services-office-os/index.html: the cart entry carries that product's slug
+ok    49 products/professional-services-office-os/index.html: the cart entry sits in the hero action row
+ok    50 products/professional-services-office-os/index.html: beside the WhatsApp action, not instead of it
+ok    51 products/professional-services-office-os/index.html: the cart entry is the secondary button
+ok    52 products/utility-billing-system/index.html: exactly one cart entry
+ok    53 products/utility-billing-system/index.html: the cart entry carries that product's slug
+ok    54 products/utility-billing-system/index.html: the cart entry sits in the hero action row
+ok    55 products/utility-billing-system/index.html: beside the WhatsApp action, not instead of it
+ok    56 products/utility-billing-system/index.html: the cart entry is the secondary button
+ok    57 products/inventory-system/index.html: exactly one cart entry
+ok    58 products/inventory-system/index.html: the cart entry carries that product's slug
+ok    59 products/inventory-system/index.html: the cart entry sits in the hero action row
+ok    60 products/inventory-system/index.html: beside the WhatsApp action, not instead of it
+ok    61 products/inventory-system/index.html: the cart entry is the secondary button
+ok    62 products/sales-invoicing-system/index.html: exactly one cart entry
+ok    63 products/sales-invoicing-system/index.html: the cart entry carries that product's slug
+ok    64 products/sales-invoicing-system/index.html: the cart entry sits in the hero action row
+ok    65 products/sales-invoicing-system/index.html: beside the WhatsApp action, not instead of it
+ok    66 products/sales-invoicing-system/index.html: the cart entry is the secondary button
+ok    67 products/expenses-profit-system/index.html: exactly one cart entry
+ok    68 products/expenses-profit-system/index.html: the cart entry carries that product's slug
+ok    69 products/expenses-profit-system/index.html: the cart entry sits in the hero action row
+ok    70 products/expenses-profit-system/index.html: beside the WhatsApp action, not instead of it
+ok    71 products/expenses-profit-system/index.html: the cart entry is the secondary button
+ok    72 products/wholesale-accounts-system/index.html: exactly one cart entry
+ok    73 products/wholesale-accounts-system/index.html: the cart entry carries that product's slug
+ok    74 products/wholesale-accounts-system/index.html: the cart entry sits in the hero action row
+ok    75 products/wholesale-accounts-system/index.html: beside the WhatsApp action, not instead of it
+ok    76 products/wholesale-accounts-system/index.html: the cart entry is the secondary button
+ok    77 products/business-excel-bundle/index.html: exactly one cart entry
+ok    78 products/business-excel-bundle/index.html: the cart entry carries that product's slug
+ok    79 products/business-excel-bundle/index.html: the cart entry sits in the hero action row
+ok    80 products/business-excel-bundle/index.html: beside the WhatsApp action, not instead of it
+ok    81 products/business-excel-bundle/index.html: the cart entry is the secondary button
+ok    82 a paid product gets a cart link when the backend is on
+ok    83 a paid product gets no free route
+ok    84 a paid product gets no cart link while the backend is off
+ok    85 a free product never gets a cart link, backend on
+ok    86 a free product uses its own route
+ok    87 a zero price is a free product
+ok    88 a free product without its own url falls back to the free tools
+ok    89 and still never enters the cart
+PASS 89 commerce entry checks: no cart while the backend is off, one cart entry per paid product beside the WhatsApp action when it is on, free products routed away from the cart

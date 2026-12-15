@@ -1,0 +1,26 @@
+route                          status   p50ms  p95ms  cpuMs  kvOps  flag
+POST /api/auth/login           200       39.68  42.12  40.11   57.0  OVER 10ms
+POST /api/auth/register        201       39.68  43.70  40.02    6.0  OVER 10ms
+POST /api/orders               201        1.95   4.88   2.53    4.0  
+GET /api/admin/products        200        1.53   7.58   2.34   64.0  
+GET /api/stats                 200        1.67   4.38   2.18    1.0  
+GET /api/admin/library         200        1.15   4.14   1.65    2.0  
+PUT /api/admin/products        200        1.24   3.43   1.52    3.0  
+POST /api/auth/reset-request   200        1.01   4.87   1.37    4.0  
+GET /api/admin/orders          200        1.09   2.62   1.29   53.0  
+GET /api/admin/export          200        0.90   2.48   1.11   53.0  
+POST /api/auth/reset-complete  410        0.73   3.29   1.07    1.0  
+GET /api/admin/customers       200        0.87   2.59   1.05   55.0  
+GET /api/admin/summary         200        0.80   2.37   1.02   56.0  
+GET /api/orders (buyer)        404        0.72   3.16   1.01    0.0  
+POST /api/admin/confirm        200        0.81   1.65   1.01    5.0  
+GET /api/auth/me               200        0.64   2.11   0.90    3.0  
+POST /api/admin/resets         200        0.62   1.46   0.76    5.0  
+POST /api/admin/delivery       409        0.59   2.15   0.76    3.0  
+POST /api/auth/logout          200        0.47   2.88   0.70    1.0  
+PUT /api/admin/upload          200        0.56   1.44   0.68    2.0  
+GET /api/admin/upload (state)  200        0.40   1.24   0.59    3.0  
+GET /api/admin/resets          200        0.42   1.78   0.58    3.0  
+BENCH 22 routes x 100 requests on a store with 50 orders: over10ms=2 near10ms=0
+over: POST /api/auth/login 40.1ms | POST /api/auth/register 40.0ms
+most KV operations per request: GET /api/admin/products 64.0 | POST /api/auth/login 57.0 | GET /api/admin/summary 56.0 | GET /api/admin/customers 55.0 | GET /api/admin/orders 53.0

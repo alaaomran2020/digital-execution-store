@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8faff"><meta name="robots" content="noindex,nofollow">
+<title>لوحة المتجر | Digital Execution</title>
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/design-system/tokens.css">
+<link rel="stylesheet" href="/design-system/components.css">
+<link rel="stylesheet" href="/assets/commerce/commerce.css">
+<link rel="stylesheet" href="/admin/panel.css">
+</head><body class="ds-page">
+<main id="main"><div class="commerce-page">
+<header class="admin-head">
+<h1>لوحة المتجر</h1>
+<p class="commerce-lede">كل طلب هنا بيتقري من السيرفر. الصفحة دي مفيش فيها أي كلمة سر: كل نداء للسيرفر لازم ياخد كلمة سر المتجر، والسيرفر بيرفض أي نداء من غيرها.</p>
+</header>
+
+<div class="cx-card" id="gateCard">
+  <h2>دخول المتجر</h2>
+  <form class="cx-form" id="gateForm" onsubmit="return false">
+    <div><label for="pass">كلمة سر المتجر</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="ds-btn ds-btn--primary" type="submit" id="gateSubmit" disabled>دخول</button>
+    <p class="cx-warn" id="gateError" role="alert" hidden></p>
+  </form>
+  <p class="cx-muted">الكلمة بتتخزن في تاب المتصفح بس (sessionStorage) وبتتبعت مع كل طلب. محدش يقدر يشوفها من الصفحة، والسيرفر هو اللي بيرفض أو يقبل.</p>
+</div>
+
+<div id="panel" hidden>
+  <div class="cx-card" id="summaryCard">
+    <div id="summaryCards" class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:0"></div>
+  </div>
+  <section id="ordersSection">
+    <div class="cx-row"><h2>الطلبات</h2><button class="ds-btn" type="button" id="reload">تحديث</button><button class="ds-btn" type="button" id="moreOrders" hidden></button></div>
+    <div id="orders"></div>
+    <p class="cx-muted" id="summary"></p>
+    <p class="cx-muted">تأكيد الدفع بيعمل حاجتين مرة واحدة: الطلب يتحول "مدفوع"، ورابط التحميل يظهر عند العميل في صفحته لوحده. اللي باقي عليك إنك ترفع ملف الطلب وتضغط زر واتساب.</p>
+  </section>
+  <div class="cx-card" id="customersCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">العملاء</h3>
+    <div class="cx-search" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px">
+      <input id="customerQuery" placeholder="ابحث بالبريد أو الاسم أو الموبايل" style="flex:1 1 200px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+      <button class="ds-btn" type="button" id="customerSearch">بحث</button>
+    </div>
+    <div id="customerRows"></div>
+  </div>
+  <div class="cx-card" id="exportCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">تصدير الطلبات</h3>
+    <p class="cx-muted" style="margin:0 0 10px">ملف CSV بكل الطلبات، بترميز يقرأه إكسل العربي.</p>
+    <button class="ds-btn" type="button" id="exportBtn">نزّل CSV</button>
+    <p id="exportOut" class="cx-muted" style="margin:8px 0 0" hidden></p>
+  </div>
+  <div class="cx-card" id="productsCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">المنتجات الرقمية</h3>
+    <p class="cx-muted" style="margin:0 0 10px">الملف وحالته والمبيعات. لو وقفت منتج، السيرفر بيرفض أي طلب جديد عليه لحد ما ترجّعه (الصفحة الثابتة بتتحدّث في البناء اللي بعده).</p>
+    <div id="productReport"></div>
+    <div id="productRows"></div>
+  </div>
+  <div class="cx-card" id="resetCard" style="margin-top:12px">
+    <h3 style="margin:0 0 8px">رابط استرجاع كلمة سر</h3>
+    <p class="cx-muted" style="margin:0 0 10px">اكتب بريد العميل، هيطلعلك رابط صالح ٣٠ دقيقة وبيشتغل مرة واحدة. ابعتهوله على واتساب — الرابط مش بيتخزن عندنا، فلو ضاع اطلب واحد جديد.</p>
+    <form id="resetForm" style="display:flex;gap:8px;flex-wrap:wrap" onsubmit="return false">
+      <input id="resetEmail" type="email" placeholder="بريد العميل" style="flex:1 1 220px;padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+      <button class="ds-btn ds-btn--primary" type="submit">اطلب رابط</button>
+    </form>
+    <p id="resetOut" role="status" style="margin:10px 0 0" hidden></p>
+  </div>
+  <p class="cx-muted"><a href="/products/">المنتجات</a> · <a href="/">الرئيسية</a></p>
+</div>
+</div></main>
+<script type="module" src="/admin/panel.js"></script>
+</body></html>

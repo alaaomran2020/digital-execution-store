@@ -1,0 +1,73 @@
+ok     1 /cart/ is served from the repo
+ok     2 /cart/ carries noindex
+ok     3 /order/ is served from the repo
+ok     4 /order/ carries noindex
+ok     5 /delivery/ is served from the repo
+ok     6 /delivery/ carries noindex
+ok     7 /admin/ is served from the repo
+ok     8 /admin/ carries noindex
+ok     9 /account/ is served from the repo
+ok    10 /account/ carries noindex
+ok    11 /reset/ is served from the repo
+ok    12 /reset/ carries noindex
+ok    13 / does not link to a parked commerce page
+ok    14 /products/ does not link to a parked commerce page
+ok    15 /products/restock-desk/ does not link to a parked commerce page
+ok    16 /products/social-seller-ecommerce-os/ does not link to a parked commerce page
+ok    17 sitemap does not advertise /cart/
+ok    18 sitemap does not advertise /order/
+ok    19 sitemap does not advertise /delivery/
+ok    20 sitemap does not advertise /admin/
+ok    21 sitemap does not advertise /account/
+ok    22 sitemap does not advertise /reset/
+ok    23 the product route still serves
+ok    24 empty cart refused over HTTP
+ok    25 order created
+ok    26 price came from the registry, not the request
+ok    27 wrong buyer token refused
+ok    28 missing buyer token refused
+ok    29 buyer reads own order
+ok    30 starts awaiting payment
+ok    31 an unconfirmed order exposes no download
+ok    32 the buyer read is uncacheable
+ok    33 confirm refused without passphrase
+ok    34 issue refused without passphrase
+ok    35 wrong passphrase refused
+ok    36 order list refused without passphrase
+ok    37 link refused before payment
+ok    38 seller sees the order
+ok    39 seller confirms
+ok    40 order is paid
+ok    41 the link exists but the file is not uploaded yet
+ok    42 confirming twice refused
+ok    43 the buyer sees the link and that the file is being prepared
+ok    44 the buyer link is the delivery page
+ok    45 seller uploads the package
+ok    46 upload reports ready
+ok    47 file status reports the size
+ok    48 the same buyer link is now ready with no extra step
+ok    49 link downloads
+ok    50 download returns the uploaded bytes
+ok    51 link refused for another order
+ok    52 tampered link refused
+ok    53 malformed link refused
+ok    54 the delivery page probe works
+ok    55 seller revokes
+ok    56 revoked link refused
+ok    57 a revoked link disappears from the buyer page
+ok    58 expired link refused
+ok    59 the library answers the seller
+ok    60 the library lists the published products
+ok    61 the library is refused without the passphrase
+ok    62 one product upload
+ok    63 the library reports the product as ready
+ok    64 first order is ready with no per-order upload
+ok    65 first order uses the product library
+ok    66 first order downloads the product package
+ok    67 second order is ready with no per-order upload
+ok    68 second order uses the product library
+ok    69 second order downloads the product package
+ok    70 unknown order refused
+ok    71 with no file store at all the download is refused, not faked
+ok    72 with no file store at all the upload is refused
+PASS 72 end-to-end HTTP checks: no page depends on the API, order create, buyer read, seller gate, confirm-and-mint, upload, download, wrong order, tampered, revoked, expired, missing binding, product library reuse

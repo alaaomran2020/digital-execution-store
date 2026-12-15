@@ -1,0 +1,65 @@
+ok     1 all 24 route+method pairs carry the four headers and no-store: 
+ok     2 GET /api/admin/orders: the first ten wrong passphrases are answered, not throttled
+ok     3 GET /api/admin/orders: the eleventh is refused with 429
+ok     4 GET /api/admin/orders: even the right passphrase waits out the window from that client
+ok     5 GET /api/admin/orders: another client is not locked out (200)
+ok     6 POST /api/admin/confirm: the first ten wrong passphrases are answered, not throttled
+ok     7 POST /api/admin/confirm: the eleventh is refused with 429
+ok     8 POST /api/admin/confirm: even the right passphrase waits out the window from that client
+ok     9 POST /api/admin/confirm: another client is not locked out (404)
+ok    10 POST /api/admin/delivery: the first ten wrong passphrases are answered, not throttled
+ok    11 POST /api/admin/delivery: the eleventh is refused with 429
+ok    12 POST /api/admin/delivery: even the right passphrase waits out the window from that client
+ok    13 POST /api/admin/delivery: another client is not locked out (404)
+ok    14 DELETE /api/admin/delivery: the first ten wrong passphrases are answered, not throttled
+ok    15 DELETE /api/admin/delivery: the eleventh is refused with 429
+ok    16 DELETE /api/admin/delivery: even the right passphrase waits out the window from that client
+ok    17 DELETE /api/admin/delivery: another client is not locked out (400)
+ok    18 PUT /api/admin/upload: the first ten wrong passphrases are answered, not throttled
+ok    19 PUT /api/admin/upload: the eleventh is refused with 429
+ok    20 PUT /api/admin/upload: even the right passphrase waits out the window from that client
+ok    21 PUT /api/admin/upload: another client is not locked out (404)
+ok    22 GET /api/admin/upload: the first ten wrong passphrases are answered, not throttled
+ok    23 GET /api/admin/upload: the eleventh is refused with 429
+ok    24 GET /api/admin/upload: even the right passphrase waits out the window from that client
+ok    25 GET /api/admin/upload: another client is not locked out (200)
+ok    26 GET /api/admin/library: the first ten wrong passphrases are answered, not throttled
+ok    27 GET /api/admin/library: the eleventh is refused with 429
+ok    28 GET /api/admin/library: even the right passphrase waits out the window from that client
+ok    29 GET /api/admin/library: another client is not locked out (200)
+ok    30 POST /api/admin/resets: the first ten wrong passphrases are answered, not throttled
+ok    31 POST /api/admin/resets: the eleventh is refused with 429
+ok    32 POST /api/admin/resets: even the right passphrase waits out the window from that client
+ok    33 POST /api/admin/resets: another client is not locked out (400)
+ok    34 GET /api/admin/resets: the first ten wrong passphrases are answered, not throttled
+ok    35 GET /api/admin/resets: the eleventh is refused with 429
+ok    36 GET /api/admin/resets: even the right passphrase waits out the window from that client
+ok    37 GET /api/admin/resets: another client is not locked out (200)
+ok    38 GET /api/admin/summary: the first ten wrong passphrases are answered, not throttled
+ok    39 GET /api/admin/summary: the eleventh is refused with 429
+ok    40 GET /api/admin/summary: even the right passphrase waits out the window from that client
+ok    41 GET /api/admin/summary: another client is not locked out (200)
+ok    42 GET /api/admin/products: the first ten wrong passphrases are answered, not throttled
+ok    43 GET /api/admin/products: the eleventh is refused with 429
+ok    44 GET /api/admin/products: even the right passphrase waits out the window from that client
+ok    45 GET /api/admin/products: another client is not locked out (200)
+ok    46 PUT /api/admin/products: the first ten wrong passphrases are answered, not throttled
+ok    47 PUT /api/admin/products: the eleventh is refused with 429
+ok    48 PUT /api/admin/products: even the right passphrase waits out the window from that client
+ok    49 PUT /api/admin/products: another client is not locked out (400)
+ok    50 GET /api/admin/customers: the first ten wrong passphrases are answered, not throttled
+ok    51 GET /api/admin/customers: the eleventh is refused with 429
+ok    52 GET /api/admin/customers: even the right passphrase waits out the window from that client
+ok    53 GET /api/admin/customers: another client is not locked out (200)
+ok    54 GET /api/admin/export: the first ten wrong passphrases are answered, not throttled
+ok    55 GET /api/admin/export: the eleventh is refused with 429
+ok    56 GET /api/admin/export: even the right passphrase waits out the window from that client
+ok    57 GET /api/admin/export: another client is not locked out (200)
+ok    58 the product file is uploaded
+ok    59 the buyer still gets a 200 when the counter cannot be written
+ok    60 and the bytes are exactly the file he paid for
+ok    61 with the file name still attached
+ok    62 and the security headers on the stream itself
+ok    63 no counter was written, so nothing was silently half-counted
+ok    64 a healthy store counts the download once
+PASS 64 security regression checks: headers on all 24 API route pairs, a 429 on all 14 admin route pairs after ten guesses, and a paid download that survives a refused counter while a healthy one still counts

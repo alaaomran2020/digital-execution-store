@@ -1,0 +1,5 @@
+PASS layout: 320px, 45 routes
+PASS layout: 390px, 16 routes
+PASS layout: 768px, 16 routes
+PASS layout: 1440px, 45 routes
+PASS functional checks; total assertions=536

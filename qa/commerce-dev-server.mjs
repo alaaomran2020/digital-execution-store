@@ -14,6 +14,31 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/* ---------- response headers from _headers ----------
+   The same file Cloudflare Pages reads for the static site. The dev server applies
+   it too, so a browser check here runs under the real Content-Security-Policy
+   instead of a relaxed local one. Rules are merged in file order; later wins. */
+const headerRules = (() => {
+  const file = path.join(root, '_headers');
+  if (!fs.existsSync(file)) return [];
+  const rules = [];
+  for (const rawLine of fs.readFileSync(file, 'utf8').split('\n')) {
+    const line = rawLine.replace(/\r$/, '');
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { rules.push({pattern: line.trim(), headers: {}}); continue; }
+    const [name, ...rest] = line.trim().split(':');
+    if (!name || !rest.length || !rules.length) continue;
+    rules[rules.length - 1].headers[name.trim().toLowerCase()] = rest.join(':').trim();
+  }
+  return rules;
+})();
+const patternToRegExp = (pattern) => new RegExp('^' + pattern.split('*').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+const headersFor = (pathname) => {
+  const out = {};
+  for (const rule of headerRules) if (patternToRegExp(rule.pattern).test(pathname)) Object.assign(out, rule.headers);
+  return out;
+};
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
@@ -23,12 +48,33 @@ const TYPES = {
 
 export function memoryKV() {
   const store = new Map();
+  // KV keeps up to 1024 bytes of metadata beside a key; the order index lives there,
+  // so the stand-in has to keep it too or a test would pass on a shape the real
+  // store cannot serve.
+  const meta = new Map();
+  const puts = [];   // every write, so a suite can count what an action costs
   return {
     store,
+    meta,
+    puts,
     async get(key) { return store.has(key) ? store.get(key) : null; },
-    async put(key, value) { store.set(key, value); },
-    async list({prefix = ''} = {}) {
-      return {keys: [...store.keys()].filter((key) => key.startsWith(prefix)).sort().map((name) => ({name}))};
+    async put(key, value, options = {}) {
+      puts.push({key, options});
+      store.set(key, value);
+      if (options && options.metadata) meta.set(key, options.metadata);
+      else meta.delete(key);
+    },
+    async delete(key) { store.delete(key); meta.delete(key); },
+    async list({prefix = '', limit = 1000, cursor} = {}) {
+      const names = [...store.keys()].filter((key) => key.startsWith(prefix)).sort();
+      const start = cursor ? Number(cursor) || 0 : 0;
+      const page = names.slice(start, start + Math.min(limit, 1000));
+      const next = start + page.length;
+      return {
+        keys: page.map((name) => ({name, metadata: meta.get(name)})),
+        list_complete: next >= names.length,
+        cursor: String(next),
+      };
     },
   };
 }
@@ -95,6 +141,17 @@ export function createServer(env = {}) {
       '/api/admin/upload': ['admin/upload.js', {PUT: 'onRequestPut', GET: 'onRequestGet'}],
       '/api/admin/library': ['admin/library.js', {GET: 'onRequestGet'}],
       '/api/stats': ['stats.js', {GET: 'onRequestGet'}],
+      '/api/auth/register': ['auth/register.js', {POST: 'onRequestPost'}],
+      '/api/auth/login': ['auth/login.js', {POST: 'onRequestPost'}],
+      '/api/auth/logout': ['auth/logout.js', {POST: 'onRequestPost'}],
+      '/api/auth/me': ['auth/me.js', {GET: 'onRequestGet'}],
+      '/api/auth/reset-request': ['auth/reset-request.js', {POST: 'onRequestPost'}],
+      '/api/auth/reset-complete': ['auth/reset-complete.js', {POST: 'onRequestPost'}],
+      '/api/admin/resets': ['admin/resets.js', {POST: 'onRequestPost', GET: 'onRequestGet'}],
+      '/api/admin/summary': ['admin/summary.js', {GET: 'onRequestGet'}],
+      '/api/admin/products': ['admin/products.js', {GET: 'onRequestGet', PUT: 'onRequestPut'}],
+      '/api/admin/customers': ['admin/customers.js', {GET: 'onRequestGet'}],
+      '/api/admin/export': ['admin/export.js', {GET: 'onRequestGet'}],
       '/api/download': ['download.js', {GET: 'onRequestGet'}],
     }[url.pathname];
     if (!route) return json(res, {error: 'not found'}, 404);
@@ -102,7 +159,12 @@ export function createServer(env = {}) {
     const handlerName = methods[req.method];
     if (!handlerName) return json(res, {error: 'method not allowed'}, 405);
     const module = await load(file);
-    const response = await module[handlerName]({request, env: fullEnv, params: {}});
+    const middleware = await load('_middleware.js');
+    const deferred = [];
+    const context = {request, env: fullEnv, params: {}, waitUntil: (promise) => deferred.push(promise)};
+    context.next = () => module[handlerName](context);
+    const response = await middleware.onRequest(context);
+    if (deferred.length) await Promise.all(deferred.map((promise) => Promise.resolve(promise).catch(() => {})));
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   }
@@ -117,11 +179,12 @@ export function createServer(env = {}) {
     let target = decodeURIComponent(pathname);
     if (target.endsWith('/')) target += 'index.html';
     const file = path.join(root, target);
+    const extra = headersFor(pathname);
     if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       const notFound = path.join(root, '404.html');
-      return new Response(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'not found', {status: 404, headers: {'content-type': 'text/html; charset=utf-8'}});
+      return new Response(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'not found', {status: 404, headers: {'content-type': 'text/html; charset=utf-8', ...extra}});
     }
-    return new Response(fs.readFileSync(file), {status: 200, headers: {'content-type': TYPES[path.extname(file)] || 'application/octet-stream'}});
+    return new Response(fs.readFileSync(file), {status: 200, headers: {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', ...extra}});
   }
 
   return {server, env: fullEnv};

@@ -1,0 +1,29 @@
+ok     1 the stats answer is still a 200
+ok     2 a JSON response carries x-content-type-options
+ok     3 a JSON response carries referrer-policy
+ok     4 a JSON response carries x-frame-options
+ok     5 a JSON response carries cross-origin-resource-policy
+ok     6 a JSON response carries permissions-policy
+ok     7 a JSON response carries content-security-policy
+ok     8 and is never cached
+ok     9 and is still JSON
+ok    10 a missing slug is still a 400
+ok    11 an error carries the headers too
+ok    12 including the policy
+ok    13 the streamed response keeps its status
+ok    14 and its body
+ok    15 and its own content type
+ok    16 and its content disposition
+ok    17 a streamed response carries x-content-type-options
+ok    18 a streamed response carries referrer-policy
+ok    19 a streamed response carries x-frame-options
+ok    20 a streamed response carries cross-origin-resource-policy
+ok    21 a streamed response carries permissions-policy
+ok    22 a streamed response carries content-security-policy
+ok    23 the middleware adds no-store where the handler set none
+ok    24 the real preflight stays a 204
+ok    25 and gets the headers too
+ok    26 a header the handler set itself is kept
+ok    27 for every header it set
+ok    28 and the ones it did not set are still added
+PASS 28 api-header checks: JSON, errors, streamed files and the preflight all carry the security headers and no-store, and a header a handler set itself is never overwritten

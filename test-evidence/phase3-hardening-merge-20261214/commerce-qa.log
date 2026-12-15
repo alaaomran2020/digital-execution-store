@@ -1,0 +1,39 @@
+ok     1 empty cart totals
+ok     2 two copies
+ok     3 mixed quantities
+ok     4 float totals stay exact to 2dp
+ok     5 reference shape
+ok     6 deterministic reference
+ok     7 nothing is confirmed on creation
+ok     8 six states
+ok     9 awaiting_payment can be paid
+ok    10 paid can be delivered
+ok    11 cannot deliver before payment
+ok    12 delivered is terminal
+ok    13 cancelled cannot be paid
+ok    14 buyer cannot mark paid
+ok    15 no delivery before payment
+ok    16 no system actor
+ok    17 seller marks paid
+ok    18 payment records who confirmed
+ok    19 history records every step
+ok    20 instruction carries the amount
+ok    21 instruction carries the reference as the note
+ok    22 instruction carries the Vodafone number
+ok    23 instruction never asks for a PIN
+ok    24 WhatsApp handoff target
+ok    25 handoff carries the reference
+ok    26 local mobile to international
+ok    27 already international, spaces ignored
+ok    28 double zero stripped
+ok    29 too short is refused
+ok    30 the message carries the order reference
+ok    31 the message carries the product name
+ok    32 the message carries the buyer download link
+ok    33 the buyer handoff targets the buyer number
+ok    34 the buyer handoff is not the store number
+ok    35 no link for an unusable number
+ok    36 no browser-side token signer
+ok    37 no browser-side token verifier
+ok    38 orders are created by the server only
+PASS 38 commerce checks: totals, references, state machine, payment instruction, no browser-side signing

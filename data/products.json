@@ -1036,7 +1036,7 @@
   "short_description": "نظام عربي للعملاء وطلبات الخدمة وعروض الأسعار وملفات الخدمة والمهام والمواعيد والمستندات والتسليمات والتحصيل والربحية.",
   "price": 299,
   "currency": "EGP",
-  "version": "1.0.0",
+  "version": "8.2.0",
   "source_type": "Original",
   "license_type": "Professional Use",
   "resell_allowed": false,
@@ -1145,7 +1145,7 @@
   },
   "lifecycle": {
    "stage": "PUBLISHED",
-   "published_version": "1.0.0"
+   "published_version": "8.2.0"
   },
   "image": "assets/social/product-professional-services-office-os-20260926.png"
  },
@@ -1727,5 +1727,121 @@
    "published_version": "2.17.1"
   },
   "segment": "business"
+ },
+ {
+  "schema_version": 3,
+  "slug": "business-os-unified",
+  "name": "باكدج إدارة الأعمال الموحّد",
+  "category": "إدارة الأعمال",
+  "segment": "business",
+  "short_description": "نظام عربي محلي واحد بتلات إعدادات ونواة مشتركة للعملاء والفواتير والتحصيل.",
+  "price": 499,
+  "currency": "EGP",
+  "version": "1.0.0",
+  "source_type": "Original",
+  "license_type": "Professional Use",
+  "resell_allowed": false,
+  "editable": true,
+  "brandable": false,
+  "delivery_type": "Manual",
+  "lifetime_updates": true,
+  "product_url": "products/business-os-unified/",
+  "featured": true,
+  "last_updated": "2026-12-14",
+  "status": "published",
+  "identity": {
+   "product_type": "business_os_unified",
+   "edition": "Unified Edition",
+   "brand": "Digital Execution"
+  },
+  "market": {
+   "audience": [
+    "المستقلين وأصحاب العمل الحر",
+    "البائعين على السوشيال ميديا والمتاجر الصغيرة",
+    "مكاتب الخدمات الإدارية والاستشارية الصغيرة"
+   ],
+   "problem": "كل شغل البيزنس متوزع بين ملفات ومحادثات: عملاء، عروض، فواتير، تحصيل، ومخزون، ومش عارف كل حاجة واقفة فين ولا كسبت كام.",
+   "alternatives": [
+    "جداول منفصلة لكل وظيفة",
+    "أدوات باشتراكات شهرية",
+    "أكتر من برنامج لنفس الشغل"
+   ],
+   "differentiation": [
+    "تلات إعدادات في نظام واحد",
+    "نواة واحدة بلا تكرار",
+    "من العميل للتحصيل والربحية"
+   ]
+  },
+  "offer": {
+   "outcome": "تدير شغلك من أول عميل محتمل لحد التحصيل، وتعرف كل مشروع أو طلب أو ملف كسبك كام، من نظام واحد.",
+   "mechanism": "نواة مشتركة للعملاء والعروض والفواتير والمدفوعات والمصروفات، وفوقها بلوك تشغيل حسب إعدادك: فريلانسر أو بيع أونلاين أو مكاتب خدمات.",
+   "contents": [
+    "لوحة التحكم",
+    "العملاء",
+    "عروض الأسعار",
+    "الفواتير",
+    "المدفوعات",
+    "المصروفات",
+    "تقارير الربحية",
+    "حاسبة التسعير",
+    "الأرشيف",
+    "Backup / Restore",
+    "بلوك فريلانسر: Leads، Briefs، مشاريع، مهام، تسليمات",
+    "بلوك بيع أونلاين: منتجات ومخزون، حركة مخزون، طلبات، مرتجعات",
+    "بلوك مكاتب خدمات: طلبات خدمة، ملفات خدمة، مواعيد، مستندات وتسليمات",
+    "دليل التشغيل",
+    "الترخيص",
+    "CHANGELOG",
+    "QA Report"
+   ],
+   "limitations": [
+    "أداة تنظيم وإدارة وليست نظام فوترة ضريبية معتمدًا",
+    "البيانات محفوظة محليًا ويُنصح بعمل Backup دوري",
+    "لا تشمل تنفيذ الخدمات أو التوصيل نيابة عن المستخدم"
+   ],
+   "first_10_minutes": [
+    "تختار الإعداد اللي يشبه شغلك من فوق.",
+    "تضيف أول عميل وعرض سعر.",
+    "تسجّل الفاتورة والدفعة وتشوف الربح في التقارير."
+   ]
+  },
+  "commerce": {
+   "price": 499,
+   "currency": "EGP",
+   "billing": "one_time",
+   "bundle": "Business OS Unified",
+   "upgrade": null,
+   "payment_method": "Vodafone Cash"
+  },
+  "trust": {
+   "preview_type": "real_product_screenshots",
+   "previews": [
+    "assets/previews/business-os-unified-1-preview.webp",
+    "assets/previews/business-os-unified-2-preview.webp",
+    "assets/previews/business-os-unified-3-preview.webp",
+    "assets/previews/business-os-unified-4-preview.webp"
+   ],
+   "license": {
+    "type": "Professional Use",
+    "resell_allowed": false,
+    "transferable": false
+   },
+   "support_policy": "استخدام ذاتي مع دليل تشغيل؛ لا يشمل إدارة العملاء أو الطلبات نيابة عن المستخدم."
+  },
+  "delivery": {
+   "method": "manual_after_payment_verification",
+   "channel": "WhatsApp",
+   "includes_updates": true,
+   "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
+  },
+  "analytics": {
+   "product_slug": "business-os-unified",
+   "trackable": true
+  },
+  "lifecycle": {
+   "stage": "PUBLISHED",
+   "published_version": "1.0.0"
+  },
+  "image": "assets/social/product-business-os-unified-20261214.png"
  }
 ]

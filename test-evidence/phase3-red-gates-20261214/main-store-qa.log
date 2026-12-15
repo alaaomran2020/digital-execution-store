@@ -1,0 +1,4 @@
+Storefront drift: 0 files (products visible)
+PASS 1 paused products carry neutral reasons, keep their routes and are not offered anywhere
+SKIP sales-price guard: operations/sales-system.md is not part of this repository
+Store QA passed: 10 registry entries, 65 HTML files checked.

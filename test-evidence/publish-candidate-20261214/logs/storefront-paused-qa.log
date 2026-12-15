@@ -1,0 +1,1 @@
+SKIP paused-mode checks: the storefront is open (productsVisible: true). This suite applies only when products are hidden.

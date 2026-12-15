@@ -1,0 +1,4 @@
+SKIP paused-storefront assertions: the catalogue is public by the owner's decision of 2026-12-12 (productsVisible: true).
+SKIP the free-promotion link rule: the catalogue is public, so the home page links it by design.
+PASS 31 free-download safety and packaging checks; the storefront is open by the owner's decision
+PASS Free v1.2.1: large finite pricing and break-even results survive reload and JSON restore
