@@ -173,8 +173,8 @@ eq(errors.length, 0, `checkout: no script error${errors.length ? ' — ' + error
 
 /* ---------- the www redirect rule is well formed ---------- */
 const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8');
-const rule = redirects.split('\n').find((line) => line.trim() && !line.trim().startsWith('#'));
-ok(/^https:\/\/www\.digital-execution\.cc\/\* https:\/\/digital-execution\.cc\/:splat 301$/.test(rule.trim()), 'the www rule is a 301 to the apex with the path preserved');
+const rules = redirects.split('\n').filter((line) => line.trim() && !line.trim().startsWith('#'));
+eq(rules.length, 0, 'the repo carries no redirect rule: Pages does not support host-level redirects, so www is handled in Cloudflare');
 
 ws.close();
 chrome.kill('SIGKILL');
