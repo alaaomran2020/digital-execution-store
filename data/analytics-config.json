@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "note": "Every sink is off as committed. Turning one on is a decision about where a visitor's data goes, so it is the owner's, not a default. See .github/internal/analytics/measurement-system-20261215.md for the exact switch and what it sends.",
+  "note": "First-party measurement is on: events go to /api/track only, no cookies, no third party. See .github/internal/analytics/measurement-system-20261215.md for what each sink sends.",
   "firstParty": {
-    "enabled": false,
+    "enabled": true,
     "endpoint": "/api/track"
   },
   "ga4": {
