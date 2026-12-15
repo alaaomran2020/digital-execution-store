@@ -1,8 +1,7 @@
-# www is a second name for the same store, never a second store. Every request to
-# it is a permanent redirect to the apex, with the path and the query preserved
-# (:splat carries the path, Pages keeps the query string).
+# No redirect rules here.
 #
-# This file only takes effect for a hostname the Pages project serves, so it goes
-# live once www.digital-execution.cc is added to the project. The DNS record is
-# the owner's change, not this repo's.
-https://www.digital-execution.cc/* https://digital-execution.cc/:splat 301
+# A host-level redirect was tried and removed: Cloudflare Pages does not support
+# domain-level redirects in _redirects (their documentation lists it as
+# unsupported and points to Bulk Redirects instead), so a rule like
+# "https://www.digital-execution.cc/* https://digital-execution.cc/:splat 301"
+# has no effect here. www is handled in Cloudflare, not in this repo.
