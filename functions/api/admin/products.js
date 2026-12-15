@@ -48,7 +48,10 @@ export async function onRequestGet({request, env}) {
     for (const row of rows) {
       const line = (row.i || []).find((item) => item[0] === slug);
       if (!line) continue;
-      orders += 1;
+      // A cancelled order is history, not a sale: counting it here made a product
+      // card read "1 order" for an order that was cancelled. The summary still
+      // counts every order, cancelled included.
+      if (row.s !== 'cancelled') orders += 1;
       if (row.s === 'paid' || row.s === 'delivered') {
         confirmedOrders += 1;
         confirmedRevenue += Number(line[2] || 0) * Number(line[1] || 0);
