@@ -137,6 +137,8 @@ export function createServer(env = {}) {
       '/api/orders': ['orders.js', {GET: 'onRequestGet', POST: 'onRequestPost'}],
       '/api/admin/orders': ['admin/orders.js', {GET: 'onRequestGet'}],
       '/api/admin/confirm': ['admin/confirm.js', {POST: 'onRequestPost'}],
+      '/api/admin/cancel': ['admin/cancel.js', {POST: 'onRequestPost'}],
+      '/api/admin/events': ['admin/events.js', {GET: 'onRequestGet'}],
       '/api/admin/delivery': ['admin/delivery.js', {POST: 'onRequestPost', DELETE: 'onRequestDelete'}],
       '/api/admin/upload': ['admin/upload.js', {PUT: 'onRequestPut', GET: 'onRequestGet'}],
       '/api/admin/library': ['admin/library.js', {GET: 'onRequestGet'}],
