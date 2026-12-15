@@ -146,7 +146,12 @@ export function media(product, prefix, size) {
   const src = `${prefix}${esc(product.image)}`;
   const blank = imageIsBlank(product.image);
   const small = optimized(product, size);
-  const img = `<img src="${src}" alt="${esc(product.name)}"${size === 'hero' ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" width="1200" height="750">`;
+  // The real pixel size of this cover, so the box is the right shape before the
+  // file arrives. A fixed 1200x750 told the browser a ratio three products do not
+  // have (1920x954 and 1536x1024), which is a layout shift on every load.
+  const meta = imageMeta(product.image);
+  const dims = meta && meta.width && meta.height ? ` width="${meta.width}" height="${meta.height}"` : '';
+  const img = `<img src="${src}" alt="${esc(product.name)}"${size === 'hero' ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${dims}>`;
   const picture = small && !blank ? `<picture><source type="image/webp" srcset="${prefix}${small}">${img}</picture>` : img;
   // On a card the title right below already says the name, so the cover carries
   // the field instead of repeating it. The product page hero keeps the name.
@@ -208,6 +213,48 @@ const attributes = (product) => ({
 });
 const attrs = (product) => Object.entries(attributes(product)).map(([key, value]) => `${key}="${esc(value)}"`).join(' ');
 
+/* ---------- Arabic counts ----------
+   Arabic agrees the counted noun with the number: one, two (dual), three to ten
+   (plural), eleven and up (singular accusative). A card that prints "5 جزء"
+   reads as a machine translation, so every count goes through here. */
+export const arabicCount = (count, {one, two, few, many}) => {
+  const n = Number(count) || 0;
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+};
+const partsLabel = (count) => arabicCount(count, {one: 'جزء واحد', two: 'جزئين', few: 'أجزاء', many: 'جزءًا'});
+
+/* ---------- related guides ----------
+   The guides answer the question a buyer has before paying; the product is the
+   ready-made answer. Each published product names the guides that belong to it,
+   and each of those guides links back. Only guides whose product is on sale are
+   paired, so a paused product is never advertised from an article. */
+export const RELATED_GUIDES = {
+  'restock-desk': ['reorder-point', 'stockout-prevention', 'inventory-management-small-shops'],
+  'inventory-system': ['inventory-tracking-template', 'inventory-counting', 'slow-moving-inventory'],
+  'sales-invoicing-system': ['accounting-workflow-small-business'],
+  'expenses-profit-system': ['accounting-workflow-small-business'],
+  'wholesale-accounts-system': ['accounting-workflow-small-business'],
+  'business-excel-bundle': ['accounting-workflow-small-business', 'inventory-management-small-shops'],
+  'freelancer-business-os': ['freelancer-management'],
+  'social-seller-ecommerce-os': ['online-orders-inventory'],
+  'professional-services-office-os': ['professional-services-office-workflow'],
+  'business-os-unified': ['freelancer-management', 'online-orders-inventory', 'professional-services-office-workflow'],
+};
+// The guide's own headline, read from the page that owns it, so a product page
+// never carries a second copy of a title that could drift.
+export const guideTitle = (slug) => {
+  try {
+    const html = fs.readFileSync(path.join(root, 'guides', slug, 'index.html'), 'utf8');
+    const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '';
+    return h1.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  } catch {
+    return '';
+  }
+};
+
 // The card answers five things from the registry and nothing else: what it
 // solves, who it is for, what is inside, the price, one action. A line with no
 // registry data behind it is left out rather than filled with a guess.
@@ -218,7 +265,7 @@ export function catalogCard(product, prefix = '../') {
   const audience = (product.market?.audience || []).filter(Boolean).slice(0, 2);
   const parts = (product.offer?.contents || []).length;
   const trust = [
-    parts ? `جواه ${parts} جزء` : '',
+    parts ? `جواه ${partsLabel(parts)}` : '',
     product.delivery?.update_policy ? 'تحديثات مجانية' : '',
     product.demo_url ? 'ديمو متاح' : '',
     'التسليم على واتساب',

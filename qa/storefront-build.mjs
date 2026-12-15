@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
-import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl} from './storefront-parts.mjs';
+import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl,arabicCount,RELATED_GUIDES,guideTitle,imageMeta} from './storefront-parts.mjs';
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -38,9 +38,13 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261212n';
+const ASSET_V = '20261215a';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
+// The Arabic body and display faces are the two that move every headline on a
+// product page when they swap in (CLS 0.23 measured on the live product page).
+// Preloading them means the swap happens before the first paint instead of after.
+const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/alexandria-arabic-700-normal.woff2">';
 const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
@@ -92,8 +96,13 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const problem = product.market?.problem || '';
   const insideList = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const firstSteps = (product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  // Who the product is for comes from the registry audience, printed in the same
+  // column as the problem it solves: a buyer decides "this is me" before reading
+  // the contents.
+  const audience = (product.market?.audience || []).filter(Boolean);
+  const who = audience.length ? `<p class="pf-who"><strong>لمين:</strong> ${audience.map((item) => esc(item)).join(' · ')}</p>` : '';
   const whyBlock = (problem || insideList || firstSteps) ? `<section class="ds-section pf-why" id="why"><div class="ds-container pf-why-grid">
-${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p></div>` : ''}
+${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}</div>` : ''}
 ${insideList ? `<div class="pf-why-col"><h2>إيه اللي جواه</h2><ul class="pf-why-list">${insideList}</ul></div>` : ''}
 ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
 </div></section>` : '';
@@ -115,7 +124,13 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
     ? `<a class="ds-btn ds-btn--primary pf-free" href="${esc(freeHref)}" data-track="free_download" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">حمّله مجانًا</a>`
     : '';
   const gallery = previews.length > 1
-    ? `<div class="pf-shots" data-shots="${previews.length}"><div class="pf-shots-track" id="pfShots" tabindex="0" aria-label="صور من المنتج">${previews.map((shot, index) => `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"></button>`).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
+    ? `<div class="pf-shots" data-shots="${previews.length}"><div class="pf-shots-track" id="pfShots" tabindex="0" aria-label="صور من المنتج">${previews.map((shot, index) => {
+      // The screenshot's own pixel size: the slides have four different aspect
+      // ratios, so without it the strip jumps as each one decodes.
+      const meta = imageMeta(shot);
+      const dims = meta && meta.width && meta.height ? ` width="${meta.width}" height="${meta.height}"` : '';
+      return `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"${dims}></button>`;
+    }).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
     : '';
   const lightbox = previews.length > 1
     ? `<div class="pf-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="تكبير صورة المنتج"><button class="pf-lightbox-close" id="lightboxClose" type="button" aria-label="إغلاق الصورة">×</button><img id="lightboxImage" alt="" loading="lazy" src="../../${esc(previews[0])}"></div>`
@@ -156,6 +171,10 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
     .filter((item) => item.slug !== product.slug)
     .sort((a, b) => Number(familyOf(b).key === familyOf(product).key) - Number(familyOf(a).key === familyOf(product).key))
     .slice(0, 4);
+  const guides = (RELATED_GUIDES[product.slug] || []).map((slug) => ({slug, title: guideTitle(slug)})).filter((guide) => guide.title);
+  const guidesBlock = guides.length
+    ? `<section class="ds-section pf-guides" id="guides"><div class="ds-container"><div class="ds-section-head"><h2 id="guides-title">اقرا قبل ما تشتري</h2><a class="ds-section-link" href="/guides/">كل الأدلة ←</a></div><ul class="pf-guides-list">${guides.map((guide) => `<li><a href="/guides/${guide.slug}/">${esc(guide.title)}</a></li>`).join('')}</ul></div></section>`
+    : '';
   const relatedBlock = related.length
     ? `<section class="pf-related" aria-labelledby="related-title"><div class="ds-container"><div class="ds-section-head"><h2 id="related-title">منتجات تانية</h2><a class="ds-section-link" href="/products/">كل المنتجات ←</a></div><div class="pf-grid">${related.map((item) => catalogCard(item, '/')).join('')}</div></div></section>`
     : '';
@@ -168,6 +187,7 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
 ${STATS_META}
 <meta name="author" content="Digital Execution">
 <link rel="icon" type="image/svg+xml" href="../../favicon/favicon.svg">
+${FONT_PRELOAD}
 <title>${name} | Digital Execution</title>
 <meta name="description" content="${line}">
 <link rel="canonical" href="${url}">
@@ -224,6 +244,7 @@ ${limits || product.trust?.support_policy ? `<details class="pf-details"><summar
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
 ${faq.length ? `<details class="pf-details"><summary>أسئلة بتتكرر</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
 </div></section>
+${guidesBlock}
 ${relatedBlock}
 </main>
 <div class="pf-mobilebar"><div><small>${name}</small><strong>${price} جنيه</strong></div><a href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="mobile_sticky">اطلب على واتساب</a></div>
@@ -252,7 +273,7 @@ function catalogPage(list) {
     ...groups.map(({family, items}) => `<button class="pf-filter" type="button" data-catalog-filter="${family.key}" aria-pressed="false">${esc(family.label)} <b>${items.length}</b></button>`),
   ].join('');
   const sections = groups.map(({family, items}) => `<section class="pf-section" data-catalog-section="${family.key}" aria-labelledby="section-${family.key}">
-<div class="pf-section-head"><h2 id="section-${family.key}">${esc(family.label)}</h2><span>${items.length} ${items.length === 1 ? 'منتج' : 'منتجات'} · ${[...new Set(items.map((item) => fieldOf(item).label))].join(' · ')}</span></div>
+<div class="pf-section-head"><h2 id="section-${family.key}">${esc(family.label)}</h2><span>${arabicCount(items.length, {one: 'منتج واحد', two: 'منتجين', few: 'منتجات', many: 'منتجًا'})} · ${[...new Set(items.map((item) => fieldOf(item).label))].join(' · ')}</span></div>
 <div class="pf-grid">
 ${items.map((product) => catalogCard(product, '../')).join('\n')}
 </div></section>`).join('\n');
@@ -267,6 +288,7 @@ ${items.map((product) => catalogCard(product, '../')).join('\n')}
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="author" content="Digital Execution">
 <link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
+${FONT_PRELOAD}
 <title>المنتجات | Digital Execution</title>
 ${STATS_META}
 <meta name="description" content="كل منتجات Digital Execution في صفحة واحدة: أنظمة إدارة وباكجات مهنية بسعر واضح، والدفع مرة واحدة.">

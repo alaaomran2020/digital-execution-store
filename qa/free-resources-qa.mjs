@@ -63,10 +63,19 @@ for(const [name,source] of [["Hub HTML",directory],["Hub CSS",directoryCss],["Pr
 }
 assert.ok(directory.includes('href="/guides/"'),"Must link to the existing guides directory instead of duplicating it");
 assert.equal((directory.match(/href="#guides"/g)||[]).length,1,"Guide navigation must appear once");
+// The storefront is open now, so a free guide may point at the product that
+// answers the same question. What must never happen is a guide selling a product
+// that is not on sale: every commercial link in a free resource has to resolve to
+// a published slug in the registry.
+const publishedSlugs=new Set(JSON.parse(read("data/products.json")).filter(product=>product.status==="published").map(product=>product.slug));
 for(const target of expected.filter(path=>path.startsWith("/guides/"))){
   const html=read(target.slice(1)+"index.html");
-  assert.ok(!/(?:href|action)\s*=\s*["'][^"']*\/(?:products|checkout|after-purchase)(?:\/|[?#"'])/i.test(html),"Guide still has hidden commercial links: "+target);
-  assert.ok(!/data-guide-product|data-product-slug|guide_product_click/i.test(html),"Guide has paused-product tracking: "+target);
+  const commercialLinks=[...html.matchAll(/(?:href|action)\s*=\s*["']([^"']*\/(?:products|checkout|after-purchase)(?:\/[^?#"']*)?)/gi)].map(match=>match[1]);
+  for(const link of commercialLinks){
+    const slug=(link.match(/\/products\/([^\/?#"']+)/)||[])[1];
+    assert.ok(slug&&publishedSlugs.has(slug),"Free guide links to a product that is not on sale: "+target+" -> "+link);
+  }
+  assert.ok(!/data-guide-product|guide_product_click/i.test(html),"Guide has stale commercial tracking: "+target);
 }
 assert.ok(!/<script\b/i.test(directory),"Free directory must render without JavaScript");
 assert.ok(!directory.includes("data-product-card"),"Paid catalogue card may not appear in free resources");
