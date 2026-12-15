@@ -17,6 +17,16 @@
 const API_BASE = (process.env.CF_API_BASE || "https://api.cloudflare.com/client/v4").replace(/\/$/, "");
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
 const SECRET_TYPES = new Set(["secret_text"]);
+const PLAIN_TYPES = new Set(["plain_text"]);
+const KNOWN_TYPES = new Set([...SECRET_TYPES, ...PLAIN_TYPES]);
+const ALLOWED_FLAGS = {
+  status: new Set(["account", "project", "help"]),
+  set: new Set(["account", "project", "environment", "help"]),
+  delete: new Set(["account", "project", "environment", "confirm", "help"]),
+};
+// Anything we were handed that must never reach a log, an error message or a report.
+const sensitive = [];
+const redact = (text) => sensitive.reduce((current, secret) => (secret ? current.split(secret).join("[redacted]") : current), String(text));
 
 class Refused extends Error {
   constructor(message, code = 2) { super(message); this.code = code; }
@@ -52,10 +62,18 @@ async function api(method, path, body) {
   });
   const text = await response.text();
   let payload = null;
-  try { payload = text ? JSON.parse(text) : null; } catch { payload = {raw: text}; }
-  if (!response.ok || payload?.success === false) {
-    const reason = payload?.errors?.map((error) => error.message).join("; ") || `HTTP ${response.status}`;
-    throw new Refused(`${method} ${path} failed: ${reason}`, 3);
+  let readable = true;
+  try { payload = text ? JSON.parse(text) : null; } catch { readable = false; }
+  // An unreadable body is an unknown state, and an unknown state never gets to write.
+  if (!readable) {
+    throw new Refused(`${method} ${path} answered with a body this tool cannot read (HTTP ${response.status}); nothing was written`, 3);
+  }
+  if (!response.ok || payload?.success !== true) {
+    const reason = (Array.isArray(payload?.errors) ? payload.errors.map((error) => String(error?.message ?? "")).join("; ") : "") || `HTTP ${response.status}`;
+    throw new Refused(`${method} ${path} failed: ${reason.slice(0, 200)}; nothing was written`, 3);
+  }
+  if (!payload.result || typeof payload.result !== "object" || Array.isArray(payload.result)) {
+    throw new Refused(`${method} ${path} answered without a result this tool understands; nothing was written`, 4);
   }
   return payload;
 }
@@ -70,10 +88,27 @@ function projectPath(args) {
 // value is never usable for a secret. We keep the descriptor, never the value.
 async function readEnvVars(args) {
   const payload = await api("GET", projectPath(args));
-  const configs = payload?.result?.deployment_configs || {};
+  const configs = payload.result.deployment_configs;
+  if (!configs || typeof configs !== "object" || Array.isArray(configs)) {
+    throw new Refused("the project answered without deployment_configs, so what is configured is unknown; refusing to guess, nothing was written", 4);
+  }
   const envVars = {};
   for (const [environment, config] of Object.entries(configs)) {
-    envVars[environment] = {...(config?.env_vars || {})};
+    const vars = config?.env_vars;
+    // A missing map is not "nothing configured": it is a shape this tool does not know,
+    // and guessing there is how a secret gets wiped.
+    if (vars === null || vars === undefined || typeof vars !== "object" || Array.isArray(vars)) {
+      throw new Refused(`the ${environment} environment answered without a readable env_vars map; refusing to guess, nothing was written`, 4);
+    }
+    for (const [name, descriptor] of Object.entries(vars)) {
+      if (!descriptor || typeof descriptor !== "object" || Array.isArray(descriptor)) {
+        throw new Refused(`the variable ${environment}/${name} answered in a shape this tool does not understand; nothing was written`, 4);
+      }
+      if (!KNOWN_TYPES.has(String(descriptor.type))) {
+        throw new Refused(`the variable ${environment}/${name} has a type this tool does not know (${String(descriptor.type)}); refusing to treat it as safe, nothing was written`, 4);
+      }
+    }
+    envVars[environment] = {...vars};
   }
   return envVars;
 }
@@ -157,6 +192,7 @@ async function commandSet(args) {
     process.stdin.on("end", () => resolve(data.replace(/\n$/, "")));
   });
   if (!value) throw new Refused("no value on stdin", 64);
+  sensitive.push(value);
 
   const before = await readEnvVars(args);
   const secrets = secretsIn(before);
@@ -217,14 +253,22 @@ async function main() {
   }
   const run = COMMANDS[command];
   if (!run) throw new Refused(`unknown command ${command}`, 64);
+  const allowed = ALLOWED_FLAGS[command];
+  for (const flag of Object.keys(args)) {
+    if (flag === "_" || allowed.has(flag)) continue;
+    if (["reveal", "show", "print", "dump", "values", "debug"].includes(flag)) {
+      throw new Refused(`this tool never reveals a value, so --${flag} is refused`, 4);
+    }
+    throw new Refused(`unknown option --${flag} for ${command}; refusing to guess what it means`, 64);
+  }
   await run(args);
 }
 
 main().catch((error) => {
   if (error instanceof Refused) {
-    console.error(`REFUSED ${error.message}`);
+    console.error(redact(`REFUSED ${error.message}`));
     process.exit(error.code);
   }
-  console.error(`ERROR ${error.message}`);
+  console.error(redact(`ERROR ${error.message}`));
   process.exit(1);
 });

@@ -9,6 +9,7 @@ import path from "node:path";
 const SECRETS = {SELLER_PASSPHRASE: "correct-horse-battery-staple", DOWNLOAD_SECRET: "sign-me-please"};
 let state;
 const requests = [];
+const outputs = [];
 let failures = 0;
 let checks = 0;
 const ok = (condition, label) => { checks += 1; if (!condition) { failures += 1; console.error("FAIL " + label); } };
@@ -60,6 +61,23 @@ const server = http.createServer((request, response) => {
     const match = request.url.match(/\/projects\/([^/?]+)/);
     const project = match ? decodeURIComponent(match[1]) : "digital-execution-store";
     if (request.method === "GET") {
+      // Projects named shape-* answer the way a changed or broken API might.
+      const shapes = {
+        "shape-missing": {success: true, result: {name: project}},
+        "shape-noenv": {success: true, result: {name: project, deployment_configs: {production: {}}}},
+        "shape-notresult": {success: true},
+        "shape-weird": {success: true, result: {name: project, deployment_configs: {production: {env_vars: {ODD: {type: "mystery", value: "x"}}}}}},
+      };
+      if (shapes[project]) {
+        response.writeHead(200, {"content-type": "application/json"});
+        response.end(JSON.stringify(shapes[project]));
+        return;
+      }
+      if (project === "shape-html") {
+        response.writeHead(200, {"content-type": "text/html"});
+        response.end("<!doctype html><html><body>not json</body></html>");
+        return;
+      }
       response.writeHead(200, {"content-type": "application/json"});
       response.end(JSON.stringify({success: true, result: {name: project, deployment_configs: state[project]}}));
       return;
@@ -77,16 +95,16 @@ const server = http.createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-function run(args, {stdin = "", project = "digital-execution-store"} = {}) {
+function run(args, {stdin = "", project = "digital-execution-store", base: baseOverride = base} = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, ["scripts/cloudflare-env.mjs", ...args, "--account", "acc", "--project", project], {
       cwd: process.cwd(),
-      env: {...process.env, CF_API_BASE: base, CLOUDFLARE_API_TOKEN: "test-token"},
+      env: {...process.env, CF_API_BASE: baseOverride, CLOUDFLARE_API_TOKEN: "test-token"},
     });
     let stdout = "", stderr = "";
     child.stdout.on("data", (chunk) => { stdout += chunk; });
     child.stderr.on("data", (chunk) => { stderr += chunk; });
-    child.on("close", (code) => resolve({code, stdout, stderr}));
+    child.on("close", (code) => { const result = {code, stdout, stderr}; outputs.push(result); resolve(result); });
     if (stdin) child.stdin.end(stdin); else child.stdin.end();
   });
 }
@@ -160,6 +178,41 @@ ok(reveal.code !== 0, `a reveal attempt is refused (exit ${reveal.code})`);
 const unknown = await run(["reveal", "SELLER_PASSPHRASE"]);
 ok(unknown.code !== 0 && !unknown.stdout.includes(SECRETS.SELLER_PASSPHRASE), "there is no command that reveals a value");
 ok(!secretValueLeaked(), "no request body ever carried a secret value");
+
+// 8. Fail closed: an answer this tool cannot read is never a green light to write.
+state = freshState();
+for (const project of ["shape-missing", "shape-noenv", "shape-notresult", "shape-html", "shape-weird"]) {
+  requests.length = 0;
+  const result = await run(["set", "NEW_FLAG"], {stdin: "yes\n", project});
+  ok(result.code !== 0, `${project}: an unknown answer stops the write (exit ${result.code})`);
+  ok(/REFUSED/.test(result.stderr), `${project}: the stop is reported as a refusal`);
+  ok(patched().length === 0, `${project}: nothing was written`);
+  ok(!/at .*\.mjs:\d+/.test(result.stderr), `${project}: no stack trace leaks internals`);
+}
+
+// 9. A network that is not there is a refusal, not a write.
+const closed = http.createServer(() => {});
+await new Promise((resolve) => closed.listen(0, "127.0.0.1", resolve));
+const deadBase = `http://127.0.0.1:${closed.address().port}`;
+await new Promise((resolve) => closed.close(resolve));
+requests.length = 0;
+const offline = await run(["set", "NEW_FLAG"], {stdin: "yes\n", base: deadBase});
+ok(offline.code !== 0 && /REFUSED|ERROR/.test(offline.stderr), `an unreachable API stops the write (exit ${offline.code})`);
+ok(patched().length === 0, "nothing was written while the API was unreachable");
+
+// 10. An option the tool does not know is refused, not ignored.
+requests.length = 0;
+const unknownFlag = await run(["set", "NEW_FLAG", "--dump"], {stdin: "yes\n"});
+ok(unknownFlag.code !== 0, `an unknown option is refused (exit ${unknownFlag.code})`);
+ok(patched().length === 0, "an unknown option writes nothing");
+
+// 11. Nothing that left the tool ever carried a secret value.
+const everything = outputs.map((entry) => entry.stdout + entry.stderr).join("\n");
+ok(!Object.values(SECRETS).some((value) => everything.includes(value)), "no run printed a secret value");
+ok(!/\b(correct-horse|sign-me-please)\b/.test(everything), "no run printed any part of a secret value");
+const source = (await import("node:fs")).readFileSync(path.join(process.cwd(), "scripts/cloudflare-env.mjs"), "utf8");
+const printingLines = source.split("\n").filter((line) => /console\.(log|error)/.test(line));
+ok(printingLines.every((line) => !/descriptor\.value|\.stored|JSON\.stringify\(envVars|String\(value\)/.test(line)), "no log line in the tool prints a value");
 
 server.close();
 if (failures) {
