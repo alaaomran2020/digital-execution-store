@@ -1,16 +1,17 @@
 // POST /api/track — the first-party collector for the funnel events the browser
 // already produces (see assets/analytics/measure.js).
 //
-// Where the numbers go, and why it is not KV:
-//   Analytics Engine is the one Cloudflare product built for this: one write per
-//   event, no read-modify-write, and the data is queryable later. KV has no atomic
-//   increment, so counting events there would mean one read plus one write per
-//   event and a lost increment every time two visitors land together — the exact
-//   cost this store spent P1 removing.
+// Where the numbers go, in order of preference:
+//   1. Analytics Engine (env.ANALYTICS) when the binding exists: one write per
+//      event, no read-modify-write, queryable later.
+//   2. KV (env.ORDERS) as an exact fallback: one key per event, never a counter.
+//      KV has no atomic increment, so counting events by incrementing a number
+//      would lose one every time two visitors land together. One key per event
+//      cannot lose an increment; the count is a key list, and the event name
+//      lives in the key's metadata so counting costs no value reads.
 //
-// With no ANALYTICS binding the endpoint still answers 204 and says so in the
-// `x-de-track` header. It does not pretend to have stored anything, and nothing
-// is written to KV behind the owner's back.
+// With neither binding the endpoint still answers 204 and says so in the
+// `x-de-track` header. It does not pretend to have stored anything.
 import {fail} from './_lib.js';
 import {sameOrigin, requireJson} from './_auth.js';
 
@@ -26,6 +27,8 @@ const FIELDS = [
 const NUMERIC = new Set(['query_length', 'results', 'favorites_count', 'items']);
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/;
 const PHONE = /\+?[\d\u0660-\u0669\u06F0-\u06F9][\d\u0660-\u0669\u06F0-\u06F9\s\-()]{8,}/;
+// Events are kept for 90 days, then they expire on their own.
+const RETENTION_SECONDS = 90 * 24 * 60 * 60;
 
 /* Same rule as the browser: a value that looks like an email or a phone number is
    dropped. The client already drops it; this is the server refusing to trust that. */
@@ -63,6 +66,28 @@ function normalise(raw) {
   return event;
 }
 
+/* One key per event, under evt:<yyyymmdd>:<time>:<random>. The event name and
+   session live in the metadata so /api/admin/events can count a window from the
+   key list alone, without reading a single value. */
+async function writeKv(env, events) {
+  const day = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+  let written = 0;
+  for (const event of events) {
+    const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+    const key = `evt:${day}:${Date.now().toString(36)}:${id}`;
+    try {
+      await env.ORDERS.put(key, JSON.stringify(event), {
+        expirationTtl: RETENTION_SECONDS,
+        metadata: {e: event.event, p: event.product_slug || '', s: event.session_id || '', t: event.ts || ''},
+      });
+      written += 1;
+    } catch { /* a measurement that cannot be written never breaks the page */ }
+  }
+  return written;
+}
+
 export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
@@ -90,6 +115,12 @@ export async function onRequestPost({request, env}) {
     }
     return new Response(null, {status: 204, headers: {'x-de-track': 'recorded'}});
   }
+
+  if (env?.ORDERS && typeof env.ORDERS.put === 'function') {
+    const written = await writeKv(env, events);
+    return new Response(null, {status: 204, headers: {'x-de-track': `recorded-kv:${written}`}});
+  }
+
   return new Response(null, {status: 204, headers: {'x-de-track': 'unconfigured'}});
 }
 
