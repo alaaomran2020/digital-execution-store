@@ -159,6 +159,7 @@ function card(o){
       <button class="ds-btn" data-act="upload">ارفع الملف</button>
       <button class="ds-btn" data-act="issue" ${paid?'':'disabled'}>إصدار رابط جديد</button>
       <button class="ds-btn" data-act="revoke" ${o.delivery?.token?'':'disabled'}>إلغاء الرابط</button>
+      <button class="ds-btn" data-act="cancel" ${o.state==='cancelled'?'disabled':''}>إلغاء الطلب</button>
     </div>
     <p class="cx-muted" data-file-state>${esc(fileLine)}</p>
     <div class="cx-muted" data-out style="overflow-wrap:anywhere">${linkBlock}</div>
@@ -195,7 +196,8 @@ function bind(){
     el.querySelector('[data-act="confirm"]').onclick=()=>run('confirm',()=>apiSellerConfirm(secret,ref));
     el.querySelector('[data-act="issue"]').onclick=()=>run('issue',()=>apiSellerIssue(secret,ref,72));
     el.querySelector('[data-act="revoke"]').onclick=()=>run('revoke',()=>apiSellerRevoke(secret,ref));
-    el.querySelector('[data-act="cancel"]').onclick=()=>{
+    const cancelBtn=el.querySelector('[data-act="cancel"]');
+    if(cancelBtn) cancelBtn.onclick=()=>{
       if(!window.confirm('تلغي الطلب ده؟ الرابط بيتوقف والعدّادات بترجع.')) return;
       run('cancel',()=>apiSellerCancel(secret,ref));
     };
