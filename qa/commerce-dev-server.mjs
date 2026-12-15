@@ -105,6 +105,10 @@ export function createServer(env = {}) {
     ORDERS: memoryKV(),
     ASSETS: {fetch: async (request) => serveStatic(new URL(request.url).pathname)},
     SELLER_PASSPHRASE: env.SELLER_PASSPHRASE ?? 'local-seller-pass',
+    // The account routes are opt-in on a real deployment; the harness opens them so
+    // the account code keeps its coverage. qa/accounts-closed-qa.mjs checks the
+    // default a deployment actually gets.
+    ACCOUNTS_OPEN: env.ACCOUNTS_OPEN ?? '1',
     DOWNLOAD_SECRET: env.DOWNLOAD_SECRET ?? 'local-download-secret',
     FILES: memoryBucket(),
     ...env,

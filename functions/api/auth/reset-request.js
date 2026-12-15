@@ -1,5 +1,5 @@
 import {json, fail} from '../_lib.js';
-import {normaliseEmail, validEmail, findUser, randomId, sha256, resetKey, sameOrigin, requireJson, tooManyAttempts, noteAttempt} from '../_auth.js';
+import {normaliseEmail, validEmail, findUser, randomId, sha256, resetKey, sameOrigin, requireJson, tooManyAttempts, noteAttempt, accountsOpen, ACCOUNTS_CLOSED} from '../_auth.js';
 
 const TTL_MINUTES = 30;
 
@@ -11,6 +11,7 @@ export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
   if (!env.ORDERS) return fail('accounts are not configured', 503);
+  if (!accountsOpen(env)) return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status);
   const body = await request.json().catch(() => null);
   const email = normaliseEmail(body?.email);
   if (!validEmail(email)) return fail('اكتب بريد إلكتروني صحيح', 400);
