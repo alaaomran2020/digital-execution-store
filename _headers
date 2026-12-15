@@ -5,13 +5,19 @@
 # 'unsafe-inline' because the pages use inline style attributes; a style cannot
 # run script, so that is the one written-down exception.
 #
+# Cloudflare injects its own Web Analytics beacon (static.cloudflareinsights.com)
+# into HTML at the edge. Blocking it would log a CSP violation on every page and
+# delete the only real traffic measurement the store has, so those two origins are
+# named explicitly: the script from static.cloudflareinsights.com and the endpoint
+# it reports to, cloudflareinsights.com. Nothing else third-party is allowed.
+#
 # Referrer-Policy is strict-origin-when-cross-origin, not no-referrer: the store
 # measures traffic sources (Phase 7), and no-referrer blanks document.referrer on
 # every inbound link, which would silently delete that measurement. This policy
 # sends the origin only, never the path, on cross-site requests.
 
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
