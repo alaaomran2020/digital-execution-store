@@ -44,6 +44,8 @@ const headers = blockHeaders('_headers', '/*');
 ok(headers['content-security-policy'], 'the /* block carries a Content-Security-Policy');
 ok(headers['content-security-policy'].includes("script-src 'self'"), 'script-src is self only');
 ok(!headers['content-security-policy'].includes("script-src 'self' 'unsafe-inline'"), 'script-src does not allow unsafe-inline');
+ok(headers['content-security-policy'].includes('https://static.cloudflareinsights.com'), 'the Cloudflare RUM beacon the edge injects is allowed, not blocked');
+ok(headers['content-security-policy'].includes("connect-src 'self' https://cloudflareinsights.com"), 'and the endpoint it reports to is allowed');
 eq(headers['x-frame-options'], 'DENY', 'X-Frame-Options is DENY');
 eq(headers['x-content-type-options'], 'nosniff', 'X-Content-Type-Options is nosniff');
 ok(Boolean(headers['referrer-policy']), 'a Referrer-Policy is set');
