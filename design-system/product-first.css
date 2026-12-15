@@ -128,6 +128,17 @@ h2.pf-more-title{margin-bottom:var(--ds-space-3);font-size:var(--ds-h3)}
 .pf-next{display:flex;justify-content:center}
 
 /* Related products */
+/* Who the product is for: sits under the problem it solves, so a buyer decides
+   "this is me" before reading what is inside. */
+.pf-who{margin:10px 0 0;font-size:13.5px;color:var(--ds-muted);line-height:1.65}
+/* The guides that answer the buyer's question before paying, linked from the
+   product page so the article and the product are one path instead of two. */
+.pf-guides{padding-block:var(--ds-space-6);border-top:1px solid var(--ds-border)}
+.pf-guides-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media(min-width:760px){.pf-guides-list{grid-template-columns:1fr 1fr}}
+.pf-guides-list a{display:block;padding:12px 14px;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);background:var(--ds-surface);color:var(--ds-ink);font-weight:600;line-height:1.55;text-decoration:none}
+.pf-guides-list a:hover,.pf-guides-list a:focus-visible{border-color:var(--ds-primary);color:var(--ds-primary)}
+
 .pf-related{padding-block:var(--ds-space-6);border-top:1px solid var(--ds-border);background:var(--ds-surface-2)}
 
 /* Sticky mobile buy bar */
@@ -249,7 +260,10 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
 .pf-shots-hint{margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ds-muted,#6b6f76)}
 @media(min-width:760px){
   .pf-shots-track{gap:12px}
-  .pf-shot{flex-basis:32%}
+  /* One screenshot at a readable size, with the next one peeking in: three
+     across in a 500px hero column left every shot 172x86, which showed a buyer
+     nothing. */
+  .pf-shot{flex-basis:64%}
   .pf-shot img{max-height:46vh}
 }
 .pf-how{margin:var(--ds-space-4) 0 0}
