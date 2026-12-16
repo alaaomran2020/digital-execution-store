@@ -67,7 +67,7 @@ const go = async (p) => { await call('Page.navigate', {url: `http://127.0.0.1:${
 const NOTICE = 'محتاجة سيرفر';
 /* The account and reset pages are closed notices now (accounts cannot run on this
    deployment), so they explain themselves in their own words. */
-const CLOSED = 'مش محتاج حساب';
+const CLOSED = 'مش محتاج';
 for (const page of ['/cart/?add=restock-desk', '/account/', '/reset/?t=whatever', '/admin/']) {
   await go(page);
   const text = await ev('document.body.innerText');

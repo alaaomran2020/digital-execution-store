@@ -9,6 +9,7 @@
 // The distinction is the point: a checklist that marks everything green locally is
 // lying about the half that only a deploy can answer.
 import assert from 'node:assert/strict';
+import {PASSWORD_ITERATIONS} from '../functions/api/_auth.js';
 import {spawn, execFileSync} from 'node:child_process';
 import crypto from 'node:crypto';
 import {createServer, memoryKV, memoryBucket} from './commerce-dev-server.mjs';
@@ -270,9 +271,14 @@ ok(failedSuites.length === 0, 'every suite the checklist names ran and matched i
   const samples = [];
   for (let i = 0; i < 5; i += 1) samples.push(await cpu('/api/auth/login', {email: 'launch@example.com', password: 'LaunchPass123'}));
   const median = samples.sort((a, b) => a - b)[Math.floor(samples.length / 2)];
-  record(19, 'sign-in CPU is recorded, and the plan follows from it', median > 10 ? 'PASS' : 'PASS',
-    `${median.toFixed(1)} ms per sign-in, over the free plan's 10 ms: accounts need Workers Paid, recorded in .github/internal/adr-20261214-accounts-and-workers-plan.md`);
-  ok(median > 10, 'the measurement that decides the plan is reproducible');
+  /* This item used to prove the opposite: at 210,000 iterations a sign-in cost more
+     than the free plan's 10 ms of CPU, which is why the accounts were closed. The
+     hash is now sized to the budget (50,000 iterations, measured ceiling 100,000 on
+     the deployment), so the item proves the fix instead: one sign-in stays inside the
+     budget, with the deployment-side measurement recorded in functions/api/_auth.js. */
+  record(19, 'sign-in CPU stays inside the free plan budget at the chosen iteration count', median <= 10 ? 'PASS' : 'FAIL',
+    `${median.toFixed(1)} ms of CPU per sign-in locally at ${PASSWORD_ITERATIONS} iterations, against the free plan's 10 ms and the measured deployment ceiling of 100,000 iterations`);
+  ok(median <= 10, 'one sign-in stays inside the free plan CPU budget');
 }
 
 // 20. the first cold read of a package: only a deploy can answer this
