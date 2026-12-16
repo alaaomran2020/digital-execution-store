@@ -33,11 +33,18 @@ export const sha256 = async (text) => b64url(await crypto.subtle.digest('SHA-256
    double it: POST /api/auth/register could never finish, which is the 500 every
    sign-up hit.
 
-   The hash gets half of that ceiling, not all of it: a sign-up also reads the user
-   key, writes the user, creates a session and links the buyer's earlier orders, and
-   those must fit in the same request. 50,000 iterations leaves 50% headroom under
-   the measured ceiling. The real register route was then exercised end to end on the
-   preview: twenty sign-ups and twenty sign-ins, all 201 and 200, no 1101.
+   Two more measurements on the real sign-up route, not the bare one:
+     - at 95,000 iterations the full register route still answers 201 ten times out of
+       ten, so the rest of the request (user read, user write, session, linking the
+       buyer's earlier orders) costs well under the 5,000-iteration gap to the ceiling;
+     - at 50,000 the route answered 201 twenty times out of twenty and sign-in 200
+       twenty times out of twenty, with no 1101.
+
+   The hash gets half of the ceiling, not all of it, and the reason is growth: the
+   account scan at sign-in reads one metadata row per order in the store, so its CPU
+   cost rises with the store while the hash's stays fixed. 50,000 leaves about 47%
+   headroom under the register route's own measured ceiling (95,000+) for that growth
+   and for CPU jitter.
 
    What this costs in strength, said plainly: OWASP's current guidance for
    PBKDF2-SHA256 is 600,000 iterations, so this is twelve times cheaper than the
