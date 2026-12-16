@@ -581,7 +581,7 @@ function renderPurchaseFacts(product){
     ["المحتويات",product.offer?.contents||[],"list"],
     ["الدعم",product.trust?.support_policy||"راجع صفحة المنتج وسياسة الدعم.","text"],
     ["الحدود",product.offer?.limitations||[],"list"],
-    ["التسليم والتحديثات",[product.delivery?.method==="manual_after_payment_verification"?"التسليم بعد التحقق من الدفع عبر واتساب.":"راجع طريقة التسليم الموضحة في صفحة المنتج.",product.delivery?.update_policy].filter(Boolean),"list"]
+    ["التسليم والتحديثات",[product.delivery?.method==="manual_after_payment_verification"?"التسليم بعد التحقق من الدفع: رابط تحميل بيظهر في صفحة طلبك.":"راجع طريقة التسليم الموضحة في صفحة المنتج.",product.delivery?.update_policy].filter(Boolean),"list"]
   ];
   for(const [label,value,type] of facts){
     const card=document.createElement("div");card.className="purchase-fact";

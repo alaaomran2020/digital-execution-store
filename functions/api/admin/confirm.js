@@ -16,6 +16,7 @@ export async function onRequestPost({request, env}) {
     state: result.order.state,
     payment: result.order.payment,
     download,
+    alreadyConfirmed: Boolean(result.alreadyConfirmed),
     warning: result.warning || null,
   });
 }

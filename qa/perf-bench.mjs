@@ -49,7 +49,9 @@ const api = async (method, path, {body, headers = {}} = {}) => {
 
 /* ---------- seed a store the size of a working one ---------- */
 await fetch(`${BASE}/api/admin/upload?slug=restock-desk`, {method: 'PUT', headers: {'x-seller-passphrase': PASS, 'content-type': 'application/zip'}, body: Buffer.from('PK-bench')});
-const slugs = ['restock-desk', 'business-excel-bundle', 'sales-invoicing-system'];
+// Three published products: a paused one refuses the order, and a seed that
+// silently fails would bench an empty store.
+const slugs = ['restock-desk', 'freelancer-business-os', 'social-seller-ecommerce-os'];
 for (let i = 0; i < SEED_ORDERS; i += 1) {
   await api('POST', '/api/orders', {body: {items: [{slug: slugs[i % slugs.length], qty: 1}], customer: {name: `عميل ${i}`, phone: `0100000${String(i).padStart(4, '0')}`, email: `buyer${i}@example.com`}}});
 }

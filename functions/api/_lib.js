@@ -112,8 +112,29 @@ export function orderRow(order) {
   return row;
 }
 
+/* A write that matters is retried before it is reported as failed: KV answers a
+   transient error under load, and an order that exists but says it does not is
+   worse than a slow answer. Three attempts, then the caller is told. */
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export async function putWithRetry(env, key, value, options = {}, attempts = 3) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await env.ORDERS.put(key, value, options);
+      return {ok: true, attempts: attempt};
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts) await sleep(40 * attempt);
+    }
+  }
+  return {ok: false, attempts, error: lastError};
+}
+
 export async function writeOrder(env, order) {
-  await env.ORDERS.put(orderKey(order.reference), JSON.stringify(order), {metadata: orderRow(order)});
+  const written = await putWithRetry(env, orderKey(order.reference), JSON.stringify(order), {metadata: orderRow(order)});
+  /* The order record is the record of a buyer's money: a caller is never told an
+     order was created, paid or cancelled when the write did not land. */
+  if (!written.ok) throw new Error(`order write failed: ${order.reference}`);
   return order;
 }
 
@@ -594,7 +615,8 @@ async function mintDelivery(env, order, hours) {
   const tokenId = randomToken(18);
   const expiresAt = new Date(Date.now() + clampHours(hours) * 3600e3).toISOString();
   const record = {reference: order.reference, expiresAt, revokedAt: null, createdAt: new Date().toISOString()};
-  await env.ORDERS.put(`dl:${tokenId}`, JSON.stringify(record), {expiration: Math.floor(Date.parse(expiresAt) / 1000)});
+  const stored = await putWithRetry(env, `dl:${tokenId}`, JSON.stringify(record), {expiration: Math.floor(Date.parse(expiresAt) / 1000)});
+  if (!stored.ok) return {error: 'تعذر تجهيز رابط التحميل، جرّب تاني', status: 503, retryable: true};
   const signature = await crypto.subtle.sign('HMAC', await signKey(env.DOWNLOAD_SECRET), enc.encode(`${tokenId}.${order.reference}`));
   return {tokenId, token: `${tokenId}.${b64url(signature)}`, expiresAt};
 }
@@ -602,20 +624,77 @@ async function mintDelivery(env, order, hours) {
 /* ---------- state changes ---------- */
 // Confirming payment also mints the buyer's link, so the buyer's own order page
 // has a download the moment payment is confirmed — no extra step for the seller.
+/*
+   Confirming is the one action that moves a buyer's money to "paid", and it has to
+   survive being repeated. Three things follow from that:
+
+   1. Idempotent. A confirm whose response was lost (a dropped connection, a
+      closed tab, a retried request) must not tell the seller it failed. If the
+      order is already paid or delivered, the answer is the same success the first
+      call would have returned, with the link the buyer already holds. Only an
+      order that genuinely cannot be paid is refused, and a terminal state other
+      than paid/delivered is still a 409.
+
+   2. Completing, not just repeating. If the first attempt recorded the payment
+      but the link never landed (the KV write failed), the repeat finishes the job
+      and mints the link, because "paid with no link" is exactly the half-complete
+      state this is here to prevent. A link the seller deliberately revoked is
+      never resurrected: that is a decision, not a failure.
+
+   3. Ordered writes. The delivery token record is written before the order that
+      points at it, so the order write is the commit point. A failure before it
+      leaves the order exactly as it was and the seller's retry starts clean; a
+      token that landed without an order naming it is unreachable and harmless.
+*/
 export async function confirmPayment(env, reference, hours) {
   const order = await readOrder(env, reference);
   if (!order) return {error: 'not found', status: 404};
+
+  if (order.state === 'paid' || order.state === 'delivered') {
+    const live = liveDelivery(order);
+    if (live) {
+      return {order, delivery: {token: live.token, expiresAt: live.expiresAt}, alreadyConfirmed: true};
+    }
+    if (order.delivery?.revokedAt) {
+      return {
+        order,
+        delivery: null,
+        alreadyConfirmed: true,
+        warning: 'الطلب مدفوع بالفعل، ورابط التحميل اتسحب. اعمل رابط جديد من «روابط التحميل» لو محتاج.',
+      };
+    }
+    // Paid, but the link never landed or has expired: finish the confirmation.
+    const minted = await mintDelivery(env, order, hours);
+    if (minted.error) return {order, delivery: null, alreadyConfirmed: true, warning: minted.error};
+    const now = new Date().toISOString();
+    const repaired = {...order, delivery: {tokenId: minted.tokenId, token: minted.token, issuedAt: now, expiresAt: minted.expiresAt, revokedAt: null}};
+    try {
+      await writeOrder(env, repaired);
+    } catch {
+      return {error: 'تعذر تسجيل رابط التحميل، جرّب تاني', status: 503, retryable: true};
+    }
+    return {order: repaired, delivery: {token: minted.token, expiresAt: minted.expiresAt}, alreadyConfirmed: true};
+  }
+
   if (!canTransition(order.state, 'paid')) return {error: `cannot pay from ${order.state}`, status: 409};
   const now = new Date().toISOString();
   let next = {...order, state: 'paid', payment: {...order.payment, confirmedBy: 'seller', confirmedAt: now}, history: [...order.history, {state: 'paid', at: now, actor: 'seller'}]};
   const minted = await mintDelivery(env, next, hours);
   if (minted.error) {
-    // Payment is still recorded; the link is missing and the reason is reported.
-    await writeOrder(env, next);
+    /* No token landed, so nothing is half-done: the order is written as paid with
+       the reason attached, and the repeat of this call mints the link. */
+    try { await writeOrder(env, next); }
+    catch { return {error: 'تعذر تسجيل تأكيد الدفع، جرّب تاني', status: 503, retryable: true}; }
     return {order: next, delivery: null, warning: minted.error};
   }
   next = {...next, delivery: {tokenId: minted.tokenId, token: minted.token, issuedAt: now, expiresAt: minted.expiresAt, revokedAt: null}};
-  await writeOrder(env, next);
+  try {
+    await writeOrder(env, next);
+  } catch {
+    /* The order never moved to paid, so the seller sees a retryable failure and
+       the next attempt starts from awaiting_payment exactly as before. */
+    return {error: 'تعذر تسجيل تأكيد الدفع، جرّب تاني', status: 503, retryable: true};
+  }
   return {order: next, delivery: {token: minted.token, expiresAt: minted.expiresAt}};
 }
 

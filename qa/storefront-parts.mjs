@@ -268,7 +268,7 @@ export function catalogCard(product, prefix = '../') {
     parts ? `جواه ${partsLabel(parts)}` : '',
     product.delivery?.update_policy ? 'تحديثات مجانية' : '',
     product.demo_url ? 'ديمو متاح' : '',
-    'التسليم على واتساب',
+    'رابط تحميل بعد تأكيد التحويل',
   ].filter(Boolean).map((label) => `<li>${esc(label)}</li>`).join('');
   const blankCover = imageIsBlank(product.image);
   return `<article class="pf-card" data-product-card data-cover="${blankCover ? 'blank' : 'photo'}" data-family="${familyOf(product).key}" data-field="${fieldOf(product).key}" data-search="${esc(search)}" ${attrs(product)}>

@@ -59,7 +59,13 @@ eq(res.status, 409, 'the same email cannot register twice');
 /* ---------- the password is stored hashed ---------- */
 const stored = JSON.parse(await env.ORDERS.get(`user:${email}`));
 eq(stored.password.algo, 'pbkdf2-sha256', 'the stored password uses PBKDF2-SHA256');
-eq(stored.password.iterations >= 200000, true, 'the iteration count is not a toy number');
+/* The count is bounded from both sides now. The upper bound is measured, not a
+   preference: on this deployment a single PBKDF2-SHA256 hash fails with error
+   1101 above 100,000 iterations, so anything above that can never work however
+   much stronger it looks on paper. The lower bound keeps it from drifting down
+   to a token value. See functions/api/_auth.js for the measurements. */
+ok(stored.password.iterations >= 50000 && stored.password.iterations <= 100000,
+  `the iteration count fits the measured CPU ceiling (${stored.password.iterations})`);
 ok(!JSON.stringify(stored).includes(password), 'the plain password appears nowhere in storage');
 ok(stored.password.salt.length >= 20 && stored.password.hash.length >= 40, 'salt and hash are both stored');
 
@@ -103,7 +109,7 @@ eq(await file.text(), 'ACCOUNT-FILE', 'and it is the right file');
 
 /* ---------- an order placed before the account existed ---------- */
 const secondEmail = `late${Date.now()}@example.com`;
-await call('/api/orders', {method: 'POST', body: {items: [{slug: 'inventory-system', qty: 1}], customer: {name: 'عميل تاني', phone: '01000000002', email: secondEmail}}});
+await call('/api/orders', {method: 'POST', body: {items: [{slug: 'freelancer-business-os', qty: 1}], customer: {name: 'عميل تاني', phone: '01000000002', email: secondEmail}}});
 res = await call('/api/auth/register', {method: 'POST', body: {email: secondEmail, password}});
 const lateCookie = res.cookie;
 res = await call('/api/auth/login', {method: 'POST', body: {email: secondEmail, password}});

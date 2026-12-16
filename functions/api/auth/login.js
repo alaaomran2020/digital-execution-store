@@ -1,11 +1,12 @@
 import {json, fail} from '../_lib.js';
-import {verifyPassword, normaliseEmail, validEmail, findUser, createSession, sessionCookie, publicUser, sameOrigin, requireJson, tooManyAttempts, noteAttempt, userKey} from '../_auth.js';
+import {verifyPassword, normaliseEmail, validEmail, findUser, createSession, sessionCookie, publicUser, sameOrigin, requireJson, tooManyAttempts, noteAttempt, userKey, accountsOpen, ACCOUNTS_CLOSED} from '../_auth.js';
 import {linkOrdersToAccount} from './_link.js';
 
 export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
   if (!env.ORDERS) return fail('accounts are not configured', 503);
+  if (!accountsOpen(env)) return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status);
   const body = await request.json().catch(() => null);
   if (!body) return fail('invalid body', 400);
   const email = normaliseEmail(body.email);
@@ -15,7 +16,11 @@ export async function onRequestPost({request, env}) {
   const user = await findUser(env, email);
   // Same answer for "no such account" and "wrong password": never confirm which.
   const stored = user ? JSON.parse(await env.ORDERS.get(userKey(email))) : null;
-  const ok = stored ? await verifyPassword(password, stored.password) : false;
+  let ok = false;
+  if (stored) {
+    try { ok = await verifyPassword(password, stored.password); }
+    catch { return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status); }
+  }
   if (!ok) {
     await noteAttempt(env, 'login', email);
     return fail('البريد أو كلمة السر غلط', 401);

@@ -1,10 +1,21 @@
 // GET /api/admin/events?days=7&limit=50
 //
-// The read path for the first-party measurement the store already collects:
-// page views, product views, add to cart, checkout submits, order created,
-// downloads, and the rest of the funnel. Counts come from the key metadata
-// /api/track writes (evt:<day>:<time>:<id>), so a window of events costs a key
-// list and no value reads; only the small sample at the end reads values.
+// The read path for the first-party measurement the store collects: page views,
+// product views, add to cart, checkout submits, order created, downloads, and the
+// rest of the funnel.
+//
+// Where the numbers come from: /api/track keeps one aggregated record per day
+// (`trk:<yyyymmdd>`) with a counter per event type, a counter per product and the
+// sessions it saw, because one key per event could exhaust the day's KV write
+// quota and stop ordering. This endpoint reads those daily records — a window of
+// seven days is seven reads — and reports the counters as they are.
+//
+// Two honest details:
+//   - above 40 writes a day the collector samples one request in four and weights
+//     it by four, so a day's totals are a fair estimate rather than an exact count.
+//     `sampling` says when that applies; nothing here inflates a number.
+//   - events written by the previous collector (`evt:<day>:…`, one key per event)
+//     are still counted until they expire, so the change does not blank the panel.
 //
 // Orders, revenue and downloads are NOT recounted here. They live in
 // /api/admin/summary and /api/stats, which count them from the order store and
@@ -39,47 +50,79 @@ export async function onRequestGet({request, env}) {
   const now = new Date();
   const from = dayKey(new Date(now.getTime() - (days - 1) * 86400000));
   const to = dayKey(now);
-
-  const keys = (await listAll(env, 'evt:', {maxPages: 20}))
-    .filter((key) => {
-      const day = key.name.slice('evt:'.length, 'evt:'.length + 8);
-      return day >= from && day <= to;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const inWindow = (day) => day >= from && day <= to;
 
   const counts = {};
-  const sessions = new Set();
   const perDay = {};
   const products = {};
-  for (const key of keys) {
+  const samples = [];
+  let total = 0;
+  let sessions = 0;
+  let approximate = false;
+  let legacy = 0;
+
+  /* ---------- the aggregated daily records ---------- */
+  const dailyKeys = (await listAll(env, 'trk:', {maxPages: 20}))
+    .filter((key) => inWindow(key.name.slice('trk:'.length, 'trk:'.length + 8)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const key of dailyKeys) {
+    const raw = await env.ORDERS.get(key.name);
+    if (!raw) continue;
+    let record;
+    try { record = JSON.parse(raw); } catch { continue; }
+    const day = key.name.slice('trk:'.length, 'trk:'.length + 8);
+    const events = Number(record.events || 0);
+    total += events;
+    perDay[day] = (perDay[day] || 0) + events;
+    if (Number(record.stride || 1) > 1) approximate = true;
+    for (const [name, value] of Object.entries(record.byEvent || {})) counts[name] = (counts[name] || 0) + Number(value || 0);
+    for (const [slug, value] of Object.entries(record.byProduct || {})) products[slug] = (products[slug] || 0) + Number(value || 0);
+    sessions += Object.keys(record.sessions || {}).length;
+    for (const event of (record.ring || [])) samples.push({day, ...event});
+  }
+
+  /* ---------- events the previous collector wrote, until they expire ---------- */
+  const legacyKeys = (await listAll(env, 'evt:', {maxPages: 20}))
+    .filter((key) => inWindow(key.name.slice('evt:'.length, 'evt:'.length + 8)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const key of legacyKeys) {
     const meta = key.metadata || {};
     const name = meta.e || 'unknown';
     counts[name] = (counts[name] || 0) + 1;
-    if (meta.s) sessions.add(meta.s);
     if (meta.p) products[meta.p] = (products[meta.p] || 0) + 1;
     const day = key.name.slice('evt:'.length, 'evt:'.length + 8);
     perDay[day] = (perDay[day] || 0) + 1;
+    total += 1;
+    legacy += 1;
   }
+  if (legacy) sessions += new Set(legacyKeys.map((key) => key.metadata?.s).filter(Boolean)).size;
 
   const sample = [];
-  for (const key of keys.slice(-limit)) {
+  for (const key of legacyKeys.slice(-limit)) {
     const raw = await env.ORDERS.get(key.name);
     if (!raw) continue;
     try { sample.push(JSON.parse(raw)); } catch { /* a broken record is no record */ }
   }
+  sample.push(...samples.slice(-Math.max(0, limit - sample.length)));
 
   const funnel = {};
   for (const [event, label] of FUNNEL) funnel[event] = {label, count: counts[event] || 0};
 
   return json({
     window: {days, from, to},
-    total: keys.length,
-    uniqueSessions: sessions.size,
+    total,
+    uniqueSessions: sessions,
     counts,
     funnel,
     perDay,
     products,
     sample,
+    sampling: {
+      approximate,
+      note: approximate
+        ? 'above 40 recorded requests a day the collector counts one request in four and weights it by four: treat these as estimates'
+        : 'exact: every recorded request was counted',
+    },
     sources: {
       orders: '/api/admin/summary',
       downloads: '/api/stats?slug=<slug>',

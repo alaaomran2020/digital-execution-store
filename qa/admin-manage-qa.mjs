@@ -51,7 +51,7 @@ eq(res.body.available, false, 'and the answer says so');
 let order = await call('/api/orders', {method: 'POST', body: {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل', phone: '01000000001'}}});
 eq(order.status, 409, 'an order for that product is refused');
 ok(String(order.body.error).includes('مش متاح'), 'with a message a buyer can act on');
-order = await call('/api/orders', {method: 'POST', body: {items: [{slug: 'inventory-system', qty: 1}], customer: {name: 'عميل', phone: '01000000001'}}});
+order = await call('/api/orders', {method: 'POST', body: {items: [{slug: 'freelancer-business-os', qty: 1}], customer: {name: 'عميل', phone: '01000000001'}}});
 eq(order.status, 201, 'another product still orders fine');
 res = await call('/api/admin/products', {passphrase: PASS});
 eq(res.body.products.find((row) => row.slug === 'restock-desk').offReason, 'مراجعة', 'the panel keeps the reason');

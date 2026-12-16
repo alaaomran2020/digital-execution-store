@@ -65,10 +65,14 @@ const ev = async (expression) => {
 const go = async (p) => { await call('Page.navigate', {url: `http://127.0.0.1:${PORT}${p}`}); await sleep(900); };
 
 const NOTICE = 'محتاجة سيرفر';
+/* The account and reset pages are closed notices now (accounts cannot run on this
+   deployment), so they explain themselves in their own words. */
+const CLOSED = 'مش محتاج';
 for (const page of ['/cart/?add=restock-desk', '/account/', '/reset/?t=whatever', '/admin/']) {
   await go(page);
   const text = await ev('document.body.innerText');
-  ok(text.includes(NOTICE), `${page} explains that the service needs a server`);
+  const expected = page === '/account/' || page.startsWith('/reset/') ? CLOSED : NOTICE;
+  ok(text.includes(expected), `${page} explains itself instead of failing (${expected})`);
   ok(!text.includes('500') && !text.includes('Failed to fetch'), `${page} shows no raw error text`);
   const overflow = await ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
   ok(overflow <= 1, `${page} has no horizontal overflow at 390px`);

@@ -77,7 +77,13 @@ eq(confirmedBody.state, 'paid', 'order is paid after confirmation');
 ok(confirmedBody.download?.page?.includes('/delivery/?ref='), 'confirmation returns the buyer page link');
 ok(confirmedBody.download?.link?.includes('/api/download?ref='), 'confirmation returns the direct download link');
 eq(confirmedBody.download.ready, false, 'the link reports the file is not uploaded yet');
-eq((await confirm({request: req('POST', '/api/admin/confirm', {reference: ref}, seller), env: e})).status, 409, 'double confirmation refused');
+/* A repeat confirm is the same success, not a refusal: a lost response must not
+   tell the seller the payment failed. The order still moves to paid once. */
+const reconfirmResponse = await confirm({request: req('POST', '/api/admin/confirm', {reference: ref}, seller), env: e});
+eq(reconfirmResponse.status, 200, 'a repeated confirmation answers 200');
+const reconfirmBody = await reconfirmResponse.json();
+eq(reconfirmBody?.state, 'paid', 'and the order is paid, once');
+eq(reconfirmBody?.alreadyConfirmed, true, 'and the repeat is marked as the same confirmation');
 
 const afterPay = await (await readOrder({request: req('GET', `/api/orders?ref=${ref}&token=${payload.buyerToken}`), env: e})).json();
 eq(afterPay.state, 'paid', 'the buyer page sees the paid state with the same link');
@@ -119,8 +125,16 @@ eq((await download({request: req('GET', `/api/download?ref=${ref}&t=${encodeURIC
 /* ---------- unconfigured bindings fail loudly ---------- */
 const bare = {...env(), SELLER_PASSPHRASE: '', DOWNLOAD_SECRET: '', FILES: null};
 eq((await listOrders({request: req('GET', '/api/admin/orders', null, seller), env: bare})).status, 503, 'missing passphrase binding is reported');
-const noSecret = await confirm({request: req('POST', '/api/admin/confirm', {reference: ref}, seller), env: {...e, DOWNLOAD_SECRET: '', ORDERS: e.ORDERS}});
-ok([409, 503].includes(noSecret.status), 'a missing download secret is reported, never faked');
+/* A deployment with no download secret must record the payment it was told about
+   and refuse to pretend a link exists. The order is fresh, because the earlier one
+   is already confirmed and a repeat confirm is the same success by design. */
+const noSecretOrder = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}], customer: {name: 'عميل بدون سر', phone: '01000000021'}}), env: e})).json();
+const noSecret = await confirm({request: req('POST', '/api/admin/confirm', {reference: noSecretOrder.reference}, seller), env: {...e, DOWNLOAD_SECRET: '', ORDERS: e.ORDERS}});
+eq(noSecret.status, 200, 'the payment is recorded even when the link cannot be made');
+const noSecretBody = await noSecret.json();
+eq(noSecretBody.download, null, 'and no link is faked');
+ok(String(noSecretBody.warning || '').includes('download secret'), 'the reason is reported to the seller');
+eq(noSecretBody.state, 'paid', 'the order is paid, so the seller can retry the link later');
 
 
 /* ---------- the product library: one upload, every order of that product ---------- */
@@ -171,7 +185,9 @@ eq(custom.download.source, 'order', 'a per-order copy is reported as the source'
 eq(await (await download({request: req('GET', new URL(custom.download.link).pathname + new URL(custom.download.link).search), env: lib})).text(), 'CUSTOM-COPY', 'the per-order copy is what the buyer downloads');
 
 // a multi-product order needs its own copy
-const mixed = await (await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'inventory-system', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib})).json();
+const mixedResponse = await createOrder({request: req('POST', '/api/orders', {items: [{slug: 'restock-desk', qty: 1}, {slug: 'freelancer-business-os', qty: 1}], customer: {name: 'عميل رابع', phone: '01000000004'}}), env: lib});
+const mixed = await mixedResponse.json();
+ok(Boolean(mixed.reference), `the multi-product order is created (${mixedResponse.status} ${JSON.stringify(mixed).slice(0, 100)})`);
 await confirm({request: req('POST', '/api/admin/confirm', {reference: mixed.reference}, seller), env: lib});
 const mixedRead = await (await readOrder({request: req('GET', `/api/orders?ref=${mixed.reference}&token=${mixed.buyerToken}`), env: lib})).json();
 eq(mixedRead.download.ready, false, 'a multi-product order waits for its own file');
@@ -193,7 +209,7 @@ eq((await download({request: req('GET', new URL(countedRead.download.link).pathn
 eq(await statFor('restock-desk'), 1, 'one real download is counted once');
 eq((await download({request: req('GET', new URL(countedRead.download.link).pathname + new URL(countedRead.download.link).search), env: counter})).status, 200, 'the same link downloads again');
 eq(await statFor('restock-desk'), 2, 'a second real download counts again');
-eq(await statFor('inventory-system'), 0, 'other products stay at zero');
+eq(await statFor('freelancer-business-os'), 0, 'other products stay at zero');
 eq((await download({request: req('GET', `/api/download?ref=${counted.reference}&t=garbage`), env: counter})).status, 400, 'a refused link is not counted');
 eq(await statFor('restock-desk'), 2, 'refused attempts never move the number');
 

@@ -1,5 +1,5 @@
 import {json, fail} from '../_lib.js';
-import {sha256, resetKey, passwordProblem, hashPassword, userKey, sameOrigin, requireJson, sessionKey} from '../_auth.js';
+import {sha256, resetKey, passwordProblem, hashPassword, userKey, sameOrigin, requireJson, sessionKey, accountsOpen, ACCOUNTS_CLOSED} from '../_auth.js';
 
 /* One-time link: it works once, it expires, and completing it kills every open
  * session of that account, because whoever reset the password may be locking
@@ -8,6 +8,7 @@ export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
   if (!env.ORDERS) return fail('accounts are not configured', 503);
+  if (!accountsOpen(env)) return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status);
   const body = await request.json().catch(() => null);
   const token = String(body?.token || '');
   const password = String(body?.password || '');
@@ -23,7 +24,8 @@ export async function onRequestPost({request, env}) {
   const rawUser = await env.ORDERS.get(userKey(record.email));
   if (!rawUser) return fail('الحساب مش موجود', 404);
   const user = JSON.parse(rawUser);
-  user.password = await hashPassword(password);
+  try { user.password = await hashPassword(password); }
+  catch { return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status); }
   user.passwordChangedAt = new Date().toISOString();
   await env.ORDERS.put(userKey(record.email), JSON.stringify(user));
   await env.ORDERS.put(key, JSON.stringify({...record, used: true, usedAt: new Date().toISOString()}), {expirationTtl: 60});

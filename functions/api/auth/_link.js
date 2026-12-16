@@ -45,6 +45,12 @@ export async function linkOrdersToAccount(env, user) {
     }
   }
   await env.ORDERS.put(key, JSON.stringify([...refs].slice(-200)));
-  await env.ORDERS.put(markerKey, new Date().toISOString(), {expirationTtl: 60 * 60 * 24 * 365});
+  /* The marker is what makes this a one-time scan, so it must not outlive a scan
+     that found nothing. KV is eventually consistent between locations: an order
+     written a second earlier in another colo can be absent from the key list this
+     scan reads, and a year-long marker would then hide that order from the buyer
+     for ever. A short marker lets the next sign-in try again; a scan that did find
+     orders keeps the account quiet for a year. */
+  await env.ORDERS.put(markerKey, new Date().toISOString(), {expirationTtl: added ? 60 * 60 * 24 * 365 : 60 * 15});
   return added;
 }

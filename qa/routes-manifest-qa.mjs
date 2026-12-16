@@ -80,21 +80,48 @@ const uncovered = routes.filter((route) => !invokesFunction(route));
 eq(uncovered, [], 'no route is left outside the manifest');
 
 /* ---------- static files must never invoke a Function ---------- */
-/* Only the functions directory itself is out of scope: it is code, not a static
-   asset. Everything else in the repo is served as a file, so everything else is
-   checked, including qa/, dist/ and the test evidence. */
-const SKIP = new Set(['functions', '.git', 'node_modules']);
+/* Three kinds of path are out of scope here, and each one is deliberate:
+
+   - functions/ is code, not a static asset;
+   - the control files (_headers, _redirects, _routes.json, CNAME) are read by the
+     platform, not requested by a browser;
+   - the HTML pages are routed on purpose. The only way to answer a request on
+     www.digital-execution.cc with a 301 is a Function that reads the Host header
+     (Pages has no host-level rule in _redirects), so every page view costs
+     exactly one invocation — the middleware — and nothing else.
+
+   Everything else in the repo — images, fonts, CSS, JS modules, JSON data, the
+   QA scripts, the evidence folder — must be served as a plain static asset. A
+   page that pulls eighteen assets must not cost eighteen invocations. */
+const SKIP = new Set(['functions', '.git', 'node_modules', '.github']);
+const CONTROL_FILES = new Set(['/_routes.json', '/_headers', '/_redirects', '/CNAME']);
+const isPage = (file) => file.endsWith('.html');
 const staticFiles = walk(root)
   .map((file) => '/' + path.relative(root, file).split(path.sep).join('/'))
   .filter((file) => !SKIP.has(file.split('/')[1]))
-  .filter((file) => file !== '/_routes.json');
+  .filter((file) => !CONTROL_FILES.has(file));
 
-const staticMatches = staticFiles.filter(invokesFunction);
-eq(staticMatches, [], 'no static file matches the include pattern (a page load must not invoke a Function)');
+const assets = staticFiles.filter((file) => !isPage(file));
+const assetMatches = assets.filter(invokesFunction);
+eq(assetMatches, [], 'no static asset matches the include pattern (a page load must not invoke a Function for CSS, JS, images, fonts or data)');
+ok(assets.length > 200, `${assets.length} static assets are checked, all of them served without a Function`);
+
+const pages = staticFiles.filter(isPage);
+ok(pages.length > 50, `${pages.length} HTML pages are routed so the www → apex 301 covers them`);
+eq(pages.filter((file) => !invokesFunction(file)), [], 'every HTML page is routed through the middleware');
+
+/* The shapes a real page view pulls, named so a broken rule cannot pass quietly. */
+for (const asset of ['/assets/commerce/commerce.js', '/assets/commerce/pages/order.js', '/styles.css', '/brand.css', '/data/products.json', '/assets/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2', '/assets/opt/restock-desk-card.webp', '/sitemap.xml', '/robots.txt']) {
+  ok(!invokesFunction(asset), `${asset} is served as a static asset`);
+}
+/* One page view, one invocation: the page itself, and none of its assets. */
+for (const page of ['/', '/products/', '/products/restock-desk/', '/cart/', '/order/', '/account/', '/admin/', '/delivery/']) {
+  ok(invokesFunction(page), `${page} reaches the middleware (one invocation per page view)`);
+}
 
 /* ---------- the two routes the site depends on most ---------- */
 for (const route of ['/api/orders', '/api/download', '/api/stats', '/api/admin/summary', '/api/auth/login']) {
   ok(invokesFunction(route), `${route} still reaches its Function`);
 }
 
-console.log(`PASS ${checks} routing-manifest checks: ${routes.length} routes all covered, no static file invokes a Function, manifest is version 1 with ${manifest.include.length} include and ${manifest.exclude.length} exclude rules`);
+console.log(`PASS ${checks} routing-manifest checks: ${routes.length} routes all covered, ${assets.length} static assets and none of them invokes a Function, ${pages.length} pages routed through the middleware for the www redirect, manifest is version 1 with ${manifest.include.length} include and ${manifest.exclude.length} exclude rules`);

@@ -42,8 +42,8 @@ const download = async (link) => {
 
 /* ---------- three products, three different packages ---------- */
 eq((await upload('slug=restock-desk', 'A-PACKAGE')).status, 200, 'the restock package is uploaded');
-eq((await upload('slug=inventory-system', 'B-PACKAGE')).status, 200, 'the inventory package is uploaded');
-eq((await upload('slug=sales-invoicing-system', 'C-PACKAGE')).status, 200, 'the invoicing package is uploaded');
+eq((await upload('slug=freelancer-business-os', 'B-PACKAGE')).status, 200, 'the inventory package is uploaded');
+eq((await upload('slug=social-seller-ecommerce-os', 'C-PACKAGE')).status, 200, 'the invoicing package is uploaded');
 
 /* ---------- one product, one order: the right bytes ---------- */
 {
@@ -62,16 +62,16 @@ eq((await upload('slug=sales-invoicing-system', 'C-PACKAGE')).status, 200, 'the 
 
 /* ---------- a second product, a second order: never the first product's file ---------- */
 {
-  const order = await place([{slug: 'inventory-system', qty: 1}], '01000000012', 'b@example.com');
+  const order = await place([{slug: 'freelancer-business-os', qty: 1}], '01000000012', 'b@example.com');
   const paid = await confirm(order.reference);
   const file = await download(paid.body.download.link);
   eq(file.body, 'B-PACKAGE', 'the inventory buyer gets the inventory package');
-  ok(file.disposition.includes('inventory-system-package.zip'), 'named after their product');
+  ok(file.disposition.includes('freelancer-business-os-package.zip'), 'named after their product');
 }
 
 /* ---------- a multi-product order is never served one product's file ---------- */
 {
-  const order = await place([{slug: 'restock-desk', qty: 1}, {slug: 'inventory-system', qty: 1}], '01000000013', 'c@example.com');
+  const order = await place([{slug: 'restock-desk', qty: 1}, {slug: 'freelancer-business-os', qty: 1}], '01000000013', 'c@example.com');
   const paid = await confirm(order.reference);
   eq(paid.status, 200, 'the payment is confirmed');
   eq(paid.body.download.ready, false, 'but no single product file is offered as the whole order');
@@ -90,7 +90,7 @@ eq((await upload('slug=sales-invoicing-system', 'C-PACKAGE')).status, 200, 'the 
 
 /* ---------- a product with no package: nothing is served, and the buyer is told ---------- */
 {
-  const order = await place([{slug: 'utility-billing-system', qty: 1}], '01000000014', 'd@example.com');
+  const order = await place([{slug: 'business-os-unified', qty: 1}], '01000000014', 'd@example.com');
   const paid = await confirm(order.reference);
   eq(paid.body.download.ready, false, 'a product with no package is not offered as ready');
   eq(paid.body.download.reason, 'no file for this product yet', 'and the reason is exact');
@@ -99,7 +99,7 @@ eq((await upload('slug=sales-invoicing-system', 'C-PACKAGE')).status, 200, 'the 
 
 /* ---------- revoking the link stops the file, and the order stays paid ---------- */
 {
-  const order = await place([{slug: 'sales-invoicing-system', qty: 1}], '01000000015', 'e@example.com');
+  const order = await place([{slug: 'social-seller-ecommerce-os', qty: 1}], '01000000015', 'e@example.com');
   const paid = await confirm(order.reference);
   eq((await download(paid.body.download.link)).body, 'C-PACKAGE', 'the invoicing buyer gets the invoicing package');
   const revoked = await fetch(`${BASE}/api/admin/delivery`, {method: 'DELETE', headers: {...seller, 'content-type': 'application/json'}, body: JSON.stringify({reference: order.reference})});
@@ -125,7 +125,7 @@ eq((await upload('slug=sales-invoicing-system', 'C-PACKAGE')).status, 200, 'the 
 {
   const signup = await fetch(`${BASE}/api/auth/register`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({email: 'g@example.com', password: 'pass1234', name: 'مشتري'})});
   const cookie = (signup.headers.get('set-cookie') || '').split(';')[0];
-  const order = await place([{slug: 'inventory-system', qty: 1}], '01000000017', 'g@example.com');
+  const order = await place([{slug: 'freelancer-business-os', qty: 1}], '01000000017', 'g@example.com');
   await confirm(order.reference);
   const me = await fetch(`${BASE}/api/auth/me`, {headers: {cookie}});
   const body = await me.json();
