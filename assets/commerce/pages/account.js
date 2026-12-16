@@ -24,7 +24,7 @@ function renderOrders(orders) {
   body.innerHTML = orders.map((order) => `<div class="cx-card" data-ref="${order.reference}">
     <div class="cx-row"><div><small>رقم الطلب</small><br><strong dir="ltr">${order.reference}</strong></div><span class="cx-state" data-state="${order.state}">${stateText[order.state] || order.state}</span></div>
     <div class="cx-row"><div>${order.items.map((i) => `${i.name} × ${i.qty}`).join('<br>')}</div><strong>${money(order.total)}</strong></div>
-    ${order.downloadLink ? `<div class="cx-actions"><a class="ds-btn ds-btn--primary" href="${order.downloadLink}">حمّل الملفات</a></div>` : `<p class="cx-muted">${order.paid ? 'الملفات بتتجهز، جرّب تحديث الصفحة بعد شوية.' : 'التحميل بيظهر أول ما المتجر يأكد استلام التحويل.'}</p>`}
+    ${order.downloadLink ? `<div class="cx-actions"><a class="ds-btn ds-btn--primary" href="${order.downloadLink}">حمّل الملفات</a></div>` : `<p class="cx-muted">${order.linkWithdrawn ? 'رابط التحميل اتسحب. كلّم المتجر على واتساب برقم الطلب لو محتاجه تاني.' : order.paid ? 'الملفات بتتجهز، جرّب تحديث الصفحة بعد شوية.' : 'التحميل بيظهر أول ما المتجر يأكد استلام التحويل.'}</p>`}
   </div>`).join('');
 }
 

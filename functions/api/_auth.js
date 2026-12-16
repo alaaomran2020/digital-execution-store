@@ -25,6 +25,32 @@ export const sha256 = async (text) => b64url(await crypto.subtle.digest('SHA-256
 const ITERATIONS = 210000;
 const KEY_LENGTH = 32;
 
+/* Are the account routes open on this deployment?
+
+   No, and the reason is measurable: the password hash below is PBKDF2-SHA256 at
+   210,000 iterations — the cost Cloudflare's own guidance recommends for a
+   password — and that is more CPU than the Workers Free plan gives one request
+   (10 ms). On the live deployment POST /api/auth/register answers HTTP 500 with
+   Cloudflare error 1101: the runtime stops the Worker instead of letting the code
+   return an error. So sign-up has never worked in production, and a buyer who
+   followed the link to it landed on a form that could not work.
+
+   Two honest fixes existed and the owner chose the one that costs nothing and
+   weakens nothing: the buyer journey does not need an account at all (an order is
+   returned to from its reference plus its token), so the account routes answer
+   with a clear message and the hashing cost stays exactly as it is. Nothing is
+   deleted: the code, the endpoints and any stored account records stay in place.
+
+   The switch is opt-in and off everywhere by default: accountsOpen(env) is true
+   only when the deployment sets ACCOUNTS_OPEN=1, which is the honest way to say
+   "this deployment can run 210,000 PBKDF2 iterations inside one request". The
+   local test harness sets it so the account code keeps its coverage. */
+export const accountsOpen = (env) => String(env?.ACCOUNTS_OPEN || '') === '1';
+export const ACCOUNTS_CLOSED = {
+  status: 503,
+  message: 'الحسابات مش متاحة دلوقتي. مش محتاج حساب عشان ترجع لطلبك — افتح رابط الطلب اللي وصلك بعد تأكيد الدفع، أو كلّم المتجر على واتساب برقم الطلب.',
+};
+
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);

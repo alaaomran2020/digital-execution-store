@@ -33,7 +33,10 @@ const pagesFor = (options, slugs = publishedSlugs) => {
    shows today: the WhatsApp action, and nothing that leads to a checkout that is not
    deployed. */
 const off = pagesFor({commerce: false});
-ok(off.size >= 10, `every published product page is rendered (${off.size})`);
+/* The number comes from the registry: the catalog is whatever the owner has
+   published today, and a paused product has no commerce page to check. */
+const publishedNow = JSON.parse(fs.readFileSync('data/products.json', 'utf8')).filter((row) => row.status === 'published');
+ok(off.size === publishedNow.length && off.size > 0, `every published product page is rendered (${off.size} of ${publishedNow.length})`);
 for (const [file, html] of off) {
   const slug = file.split('/')[1];
   ok(html.includes(`href="/cart/?add=${slug}"`), `${file}: the entry names that product`);
@@ -58,16 +61,16 @@ for (const [file, html] of on) {
 }
 
 /* ---------- a free product takes its own route, never the cart ---------- */
-const paid = {slug: 'inventory-system', price: 299};
+const paid = {slug: 'freelancer-business-os', price: 299};
 const free = {slug: 'free-sample-kit', price: 0, access_url: '/tools/sample-kit/'};
 const freeNoUrl = {slug: 'free-sample-kit', price: 0};
 
 let actions = buyActions(paid, {commerce: true});
-eq(actions.cartHref, '/cart/?add=inventory-system', 'a paid product gets a cart link when the backend is on');
+eq(actions.cartHref, '/cart/?add=freelancer-business-os', 'a paid product gets a cart link when the backend is on');
 eq(actions.freeHref, null, 'a paid product gets no free route');
 
 actions = buyActions(paid, {commerce: false});
-eq(actions.cartHref, '/cart/?add=inventory-system', 'a paid product still names its cart entry while the build knows no backend is deployed');
+eq(actions.cartHref, '/cart/?add=freelancer-business-os', 'a paid product still names its cart entry while the build knows no backend is deployed');
 eq(actions.cartNeedsBackend, true, 'and marks it to ship hidden until the host answers');
 
 actions = buyActions(free, {commerce: true});

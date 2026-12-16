@@ -1,11 +1,12 @@
 import {json, fail} from '../_lib.js';
-import {verifyPassword, normaliseEmail, validEmail, findUser, createSession, sessionCookie, publicUser, sameOrigin, requireJson, tooManyAttempts, noteAttempt, userKey} from '../_auth.js';
+import {verifyPassword, normaliseEmail, validEmail, findUser, createSession, sessionCookie, publicUser, sameOrigin, requireJson, tooManyAttempts, noteAttempt, userKey, accountsOpen, ACCOUNTS_CLOSED} from '../_auth.js';
 import {linkOrdersToAccount} from './_link.js';
 
 export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
   if (!env.ORDERS) return fail('accounts are not configured', 503);
+  if (!accountsOpen(env)) return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status);
   const body = await request.json().catch(() => null);
   if (!body) return fail('invalid body', 400);
   const email = normaliseEmail(body.email);

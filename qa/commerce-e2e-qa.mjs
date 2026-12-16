@@ -12,6 +12,8 @@ const VERBOSE = process.env.TEST_VERBOSE === '1';
 const ok = (value, message) => { assert.ok(value, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks += 1; if (VERBOSE) console.log(`ok   ${String(checks).padStart(3)} ${message}`); };
 
+const publishedSlugs = JSON.parse(fs.readFileSync('data/products.json', 'utf8'))
+  .filter((row) => row.status === 'published').map((row) => row.slug);
 const PASS = 'e2e-seller-pass';
 const {server, env} = createServer({SELLER_PASSPHRASE: PASS});
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -44,11 +46,16 @@ for (const page of livePages) {
      entry, which ships hidden and is only revealed by /assets/commerce/entry.js on a
      host that actually answers /api — so it is a link in the file and not a link on
      the published site. */
-  const visible = [...html.matchAll(/<a\b[^>]*>/gi)]
-    .map((match) => match[0])
-    .filter((tag) => /href=["'][^"']*\/(cart|order|delivery|admin|account|reset)\//i.test(tag))
-    .filter((tag) => !/data-commerce-entry/.test(tag));
-  eq(visible.length, 0, `${page} does not offer a parked commerce page (${visible.length} visible links)`);
+  /* The cart is part of the store now, so a published product may offer it. What
+     must never be advertised from a public page is the seller's panel or a buyer's
+     private pages, and a cart link may only name a product that is published. */
+  const links = [...html.matchAll(/<a\b[^>]*>/gi)].map((match) => match[0]);
+  const privatePages = links.filter((tag) => /href=["'][^"']*\/(admin|account|reset)\//i.test(tag));
+  eq(privatePages.length, 0, `${page} does not offer the panel or a private page (${privatePages.length} links)`);
+  for (const tag of links.filter((t) => /href=["'][^"']*\/cart\//i.test(t))) {
+    const slug = (tag.match(/add=([a-z0-9-]+)/) || [])[1];
+    if (slug) ok(publishedSlugs.includes(slug), `${page}: the cart link names a published product (${slug})`);
+  }
 }
 const sitemap = await (await call('/sitemap.xml')).body;
 for (const route of ['/cart/', '/order/', '/delivery/', '/admin/', '/account/', '/reset/']) {
@@ -87,7 +94,12 @@ const confirmed = await post('/api/admin/confirm', {reference: ref}, seller);
 eq(confirmed.status, 200, 'seller confirms');
 eq(confirmed.body.state, 'paid', 'order is paid');
 eq(confirmed.body.download.ready, false, 'the link exists but the file is not uploaded yet');
-eq((await post('/api/admin/confirm', {reference: ref}, seller)).status, 409, 'confirming twice refused');
+/* A lost response must not tell the seller the payment failed: the repeat is the
+   same success, with the same link, and the order is still paid once. */
+const twice = await post('/api/admin/confirm', {reference: ref}, seller);
+eq(twice.status, 200, 'confirming twice answers 200');
+eq(twice.body.alreadyConfirmed, true, 'and says it was already confirmed');
+eq(twice.body.download.link, confirmed.body.download.link, 'with the same link the buyer already holds');
 
 const afterPay = await call(`/api/orders?ref=${ref}&token=${buyerToken}`);
 eq(afterPay.body.download.ready, false, 'the buyer sees the link and that the file is being prepared');

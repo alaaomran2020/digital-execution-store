@@ -1,11 +1,14 @@
 import {json, fail} from '../_lib.js';
-import {hashPassword, normaliseEmail, validEmail, passwordProblem, userKey, findUser, createSession, sessionCookie, publicUser, randomId, sameOrigin, requireJson, tooManyAttempts, noteAttempt} from '../_auth.js';
+import {hashPassword, normaliseEmail, validEmail, passwordProblem, userKey, findUser, createSession, sessionCookie, publicUser, randomId, sameOrigin, requireJson, tooManyAttempts, noteAttempt, accountsOpen, ACCOUNTS_CLOSED} from '../_auth.js';
 import {linkOrdersToAccount} from './_link.js';
 
 export async function onRequestPost({request, env}) {
   if (!sameOrigin(request)) return fail('origin not allowed', 403);
   if (!requireJson(request)) return fail('expected application/json', 415);
   if (!env.ORDERS) return fail('accounts are not configured', 503);
+  /* Closed on this deployment: the hash cannot run inside the Free plan's CPU
+     budget, and a route that cannot work must say so instead of crashing. */
+  if (!accountsOpen(env)) return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status);
   const body = await request.json().catch(() => null);
   if (!body) return fail('invalid body', 400);
   const email = normaliseEmail(body.email);

@@ -32,7 +32,7 @@ ok(Array.isArray(res.body.daily), 'daily counts are an array');
 
 const place = (slug, qty, email) => call('/api/orders', {method: 'POST', body: {items: [{slug, qty}], customer: {name: 'عميل', phone: '01000000001', email}}});
 const paid1 = await place('restock-desk', 1, 'one@example.com');
-const paid2 = await place('inventory-system', 2, 'two@example.com');
+const paid2 = await place('freelancer-business-os', 2, 'two@example.com');
 const unpaid = await place('restock-desk', 1, 'three@example.com');
 for (const reference of [paid1.body.reference, paid2.body.reference]) {
   await call('/api/admin/confirm', {method: 'POST', body: {reference}, passphrase: PASS});
@@ -51,7 +51,7 @@ const restock = res.body.products.find((row) => row.slug === 'restock-desk');
 eq(restock.orders, 2, 'the product row counts every order of it');
 eq(restock.qty, 2, 'and the copies sold');
 eq(restock.confirmed, 299, 'but only the confirmed money');
-const inventory = res.body.products.find((row) => row.slug === 'inventory-system');
+const inventory = res.body.products.find((row) => row.slug === 'freelancer-business-os');
 eq(inventory.confirmed, 598, 'the second product counts its own confirmed money');
 
 // one real download moves the counter the summary reports

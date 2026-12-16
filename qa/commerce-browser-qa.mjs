@@ -70,7 +70,7 @@ eq(cart[0].qty, 2, 'the quantity from the link is kept');
 eq(await ev('location.pathname + location.search'), '/cart/', 'the add link is cleaned out of the address bar');
 ok((await text()).includes('ReStock Desk'), 'the cart shows the product name');
 
-await go('/cart/?add=inventory-system');
+await go('/cart/?add=freelancer-business-os');
 cart = await ev(`JSON.parse(localStorage.getItem('de:cart:v1')||'[]')`);
 eq(cart.length, 2, 'a second product is added');
 const total = await ev(`document.querySelector('.cx-total strong')?.textContent||''`);

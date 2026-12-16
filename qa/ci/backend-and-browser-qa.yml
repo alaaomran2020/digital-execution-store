@@ -1,0 +1,96 @@
+# Server-side QA for the Digital Execution store.
+#
+# Copy this file to .github/workflows/backend-and-browser-qa.yml. It is a complete
+# workflow on its own: name, triggers, and the two jobs. Nothing in it needs editing
+# after the copy — every command is a file that exists in this repository and was run
+# locally before it was written down.
+#
+# Why it is not already there: the token Instinct pushes with has Contents write and
+# no `workflow` scope, and GitHub refuses any push that adds or changes a file under
+# .github/workflows/ without it. The owner can add the file from the GitHub web editor
+# or the GitHub app, or issue a token with workflow scope.
+#
+# The existing store-qa.yml keeps the front-end and SEO suites. These two jobs add the
+# handlers Cloudflare actually runs and the browser journeys, which CI did not cover.
+name: Backend and browser QA
+
+"on":
+  pull_request:
+  push:
+    branches: [main, production]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The panel and the admin API answer on the apex only
+        run: node qa/admin-host-gate-qa.mjs
+      - name: Measurement cannot consume the ordering quota
+        run: node qa/track-quota-qa.mjs
+      - name: The account surface is closed and says so
+        run: node qa/accounts-closed-qa.mjs
+      - name: Routing manifest keeps every static asset off the Functions
+        run: node qa/routes-manifest-qa.mjs
+      - name: Orders, payment, delivery and the seller gate
+        run: node qa/commerce-api-qa.mjs
+      - name: The whole purchase path over HTTP
+        run: node qa/commerce-e2e-qa.mjs
+      - name: Order lifecycle from cart to cancelled
+        run: node qa/lifecycle-e2e-qa.mjs
+      - name: Authorisation on every admin route
+        run: node qa/admin-authz-qa.mjs
+      - name: The seller gate counts wrong passphrases without locking the seller out
+        run: node qa/admin-gate-qa.mjs
+      - name: Abuse guards on the order and account routes
+        run: node qa/abuse-guards-qa.mjs
+      - name: Order limits and duplicate suppression
+        run: node qa/order-limits-qa.mjs
+      - name: Delivery integrity, the right file for the right order
+        run: node qa/delivery-integrity-qa.mjs
+      - name: Download counters survive a failing write
+        run: node qa/download-counter-qa.mjs
+      - name: The panel summary
+        run: node qa/admin-summary-qa.mjs
+      - name: The panel manages products, customers and the export
+        run: node qa/admin-manage-qa.mjs
+      - name: Buyer input stays text in the panel
+        run: node qa/admin-xss-qa.mjs
+      - name: The panel at the scale of a working store
+        run: node qa/admin-scale-qa.mjs
+      - name: API security headers on every response shape
+        run: node qa/api-headers-qa.mjs
+      - name: The KPI sheet and the collector
+        run: node qa/analytics-qa.mjs
+      - name: The launch checklist
+        run: node qa/launch-readiness-qa.mjs
+      - name: Packages upload, list and download byte for byte
+        run: node qa/kv-files-qa.mjs
+      - name: The seller gate spends one KV write per failed guess
+        run: node qa/gate-writes-qa.mjs
+
+  browser-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chrome for the suites that drive it
+        run: sudo apt-get update && sudo apt-get install -y google-chrome-stable
+      - name: The panel loads and works under its own CSP
+        run: node qa/admin-headers-qa.mjs
+      - name: The buyer journey at 390px
+        run: node qa/purchase-journey-qa.mjs
+      - name: The cart and checkout in a browser
+        run: node qa/commerce-browser-qa.mjs
+      - name: The account surface is a closed notice
+        run: node qa/accounts-browser-qa.mjs
+      - name: Every commerce page explains itself without a backend
+        run: node qa/static-mode-qa.mjs

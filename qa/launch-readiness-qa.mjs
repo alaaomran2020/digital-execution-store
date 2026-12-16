@@ -221,17 +221,29 @@ record(14, 'the preview URL is behind Access or closed', 'NEEDS PREVIEW', 'Cloud
      entry hidden on the static host. Anything beyond that one probe would be the page
      depending on a function it does not have. */
   const probes = apiCalls.filter((url) => url.includes('/api/auth/me'));
-  const others = apiCalls.filter((url) => !url.includes('/api/auth/me'));
-  record(15, 'opening a product page calls no function at all (one host probe for the purchase entry)', others.length === 0 && probes.length <= 1 ? 'PASS' : 'FAIL', `${probes.length} host probe(s), ${others.length} other call(s)`);
-  ok(others.length === 0, 'a static page load stays on the static host, with one probe to decide whether a checkout exists');
-  ok(probes.length <= 1, `the probe happens once (${probes.length})`);
+  /* Two things may leave the page now: the first-party measurement collector (on by
+     the owner's decision, and it fails silently on a host without functions) and
+     nothing else. The purchase entry is rendered in the page, so there is no probe
+     asking whether a checkout exists. */
+  const tracking = apiCalls.filter((url) => url.includes('/api/track'));
+  /* /api/stats is the public download counter the catalogue cards show; on a static
+     host it 404s and the card simply shows no count. */
+  const others = apiCalls.filter((url) => !url.includes('/api/auth/me') && !url.includes('/api/track') && !url.includes('/api/stats'));
+  record(15, 'opening a product page calls nothing but the measurement collector', others.length === 0 && probes.length === 0 ? 'PASS' : 'FAIL', `${tracking.length} measurement call(s), ${probes.length} host probe(s), ${others.length} other call(s): ${[...new Set(others.map((url) => new URL(url).pathname))].join(' ') || 'none'}`);
+  ok(others.length === 0, 'a static page load stays on the static host (measurement only)');
+  ok(probes.length === 0, `and makes no checkout probe (${probes.length})`);
 }
 
 /* ================= the suites ================= */
+/* The counts are the numbers each suite reports today. They are a tripwire: if a
+   suite silently loses checks, this list stops matching. Update them when a suite
+   legitimately changes shape (the catalog is 5 published products, the purchase
+   entry is rendered in the page instead of behind a host probe, and a repeated
+   confirm is now the same success). */
 const suites = [
   ['download-counter-qa', 12], ['admin-gate-qa', 28], ['api-headers-qa', 28],
-  ['commerce-api-qa', 74], ['accounts-api-qa', 50], ['admin-summary-qa', 17], ['commerce-e2e-qa', 72],
-  ['static-mode-qa', 14], ['commerce-entry-qa', 131], // + the host-gated entry: 4 checks per product page
+  ['commerce-api-qa', 80], ['accounts-api-qa', 50], ['admin-summary-qa', 17], ['commerce-e2e-qa', 76],
+  ['static-mode-qa', 14], ['commerce-entry-qa', 65],
 ];
 const suiteResults = [];
 for (const [name, expected] of suites) {
@@ -242,8 +254,8 @@ for (const [name, expected] of suites) {
 }
 const failedSuites = suiteResults.filter((suite) => !suite.pass);
 record(16, 'download-counter 12, admin-gate 28, api-headers 28', suiteResults.slice(0, 3).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(0, 3).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
-record(17, 'commerce-api 74, accounts-api 50, admin-summary 17, commerce-e2e 72', suiteResults.slice(3, 7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(3, 7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
-record(18, 'static-mode 14, commerce-entry 131', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
+record(17, 'commerce-api 80, accounts-api 50, admin-summary 17, commerce-e2e 76', suiteResults.slice(3, 7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(3, 7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
+record(18, 'static-mode 14, commerce-entry 65', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 ok(failedSuites.length === 0, 'every suite the checklist names ran and matched its count');
 
 /* ================= performance ================= */

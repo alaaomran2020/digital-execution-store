@@ -103,7 +103,7 @@ eq(await file.text(), 'ACCOUNT-FILE', 'and it is the right file');
 
 /* ---------- an order placed before the account existed ---------- */
 const secondEmail = `late${Date.now()}@example.com`;
-await call('/api/orders', {method: 'POST', body: {items: [{slug: 'inventory-system', qty: 1}], customer: {name: 'عميل تاني', phone: '01000000002', email: secondEmail}}});
+await call('/api/orders', {method: 'POST', body: {items: [{slug: 'freelancer-business-os', qty: 1}], customer: {name: 'عميل تاني', phone: '01000000002', email: secondEmail}}});
 res = await call('/api/auth/register', {method: 'POST', body: {email: secondEmail, password}});
 const lateCookie = res.cookie;
 res = await call('/api/auth/login', {method: 'POST', body: {email: secondEmail, password}});

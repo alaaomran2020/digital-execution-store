@@ -49,6 +49,30 @@ const text = () => ev('document.body.innerText');
 const email = `browser${Date.now()}@example.com`;
 const password = 'Goodpass123';
 
+/* ---------- the account surface is closed on this deployment ----------
+   The password hash is PBKDF2 at 210,000 iterations, more CPU than the Free plan
+   gives one request, so the owner closed accounts rather than weaken it and the
+   buyer journey returns to an order through its link. The page must therefore say
+   so and offer nothing to fill in. When accounts are opened again (a deployment
+   that sets ACCOUNTS_OPEN=1 and can afford the hash), this block is skipped and
+   the full journey below runs unchanged. */
+await go('/account/');
+const closedText = await text();
+if (closedText.includes('الحسابات مش متاحة')) {
+  ok(!(await ev(`Boolean(document.querySelector('form'))`)), 'the closed account page offers no form');
+  ok(!(await ev(`Boolean(document.querySelector('input'))`)), 'and nothing to type into');
+  ok(closedText.includes('رابط الطلب'), 'it points the buyer at the order link');
+  ok(closedText.includes('واتساب'), 'and at the WhatsApp line');
+  const closedOverflow = await ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+  ok(closedOverflow <= 1, `the closed page has no horizontal overflow at 390px (${closedOverflow}px)`);
+  eq(consoleErrors.length, 0, 'no console errors on the closed page: ' + consoleErrors.slice(0, 2).join(' | '));
+  console.log(`PASS ${checks} account browser checks: the account surface is closed, the page says so, offers no form and nothing to type into, points at the order link and the WhatsApp line, and holds up at 390px`);
+  ws.close();
+  chrome.kill('SIGKILL');
+  server.close();
+  process.exit(0);
+}
+
 /* ---------- register through the page ---------- */
 await go('/account/');
 ok((await text()).includes('تسجيل الدخول'), 'the account page offers a login form');
