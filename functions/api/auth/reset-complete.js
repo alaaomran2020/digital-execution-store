@@ -24,7 +24,8 @@ export async function onRequestPost({request, env}) {
   const rawUser = await env.ORDERS.get(userKey(record.email));
   if (!rawUser) return fail('الحساب مش موجود', 404);
   const user = JSON.parse(rawUser);
-  user.password = await hashPassword(password);
+  try { user.password = await hashPassword(password); }
+  catch { return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status); }
   user.passwordChangedAt = new Date().toISOString();
   await env.ORDERS.put(userKey(record.email), JSON.stringify(user));
   await env.ORDERS.put(key, JSON.stringify({...record, used: true, usedAt: new Date().toISOString()}), {expirationTtl: 60});

@@ -16,7 +16,11 @@ export async function onRequestPost({request, env}) {
   const user = await findUser(env, email);
   // Same answer for "no such account" and "wrong password": never confirm which.
   const stored = user ? JSON.parse(await env.ORDERS.get(userKey(email))) : null;
-  const ok = stored ? await verifyPassword(password, stored.password) : false;
+  let ok = false;
+  if (stored) {
+    try { ok = await verifyPassword(password, stored.password); }
+    catch { return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status); }
+  }
   if (!ok) {
     await noteAttempt(env, 'login', email);
     return fail('البريد أو كلمة السر غلط', 401);
