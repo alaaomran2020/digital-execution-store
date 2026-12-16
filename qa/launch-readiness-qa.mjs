@@ -237,13 +237,13 @@ record(14, 'the preview URL is behind Access or closed', 'NEEDS PREVIEW', 'Cloud
 /* ================= the suites ================= */
 /* The counts are the numbers each suite reports today. They are a tripwire: if a
    suite silently loses checks, this list stops matching. Update them when a suite
-   legitimately changes shape (the catalog is 5 published products, the purchase
+   legitimately changes shape (the catalog is 10 published products, the purchase
    entry is rendered in the page instead of behind a host probe, and a repeated
    confirm is now the same success). */
 const suites = [
   ['download-counter-qa', 12], ['admin-gate-qa', 28], ['api-headers-qa', 28],
   ['commerce-api-qa', 80], ['accounts-api-qa', 50], ['admin-summary-qa', 17], ['commerce-e2e-qa', 76],
-  ['static-mode-qa', 14], ['commerce-entry-qa', 65],
+  ['static-mode-qa', 14], ['commerce-entry-qa', 120],
 ];
 const suiteResults = [];
 for (const [name, expected] of suites) {
@@ -255,7 +255,7 @@ for (const [name, expected] of suites) {
 const failedSuites = suiteResults.filter((suite) => !suite.pass);
 record(16, 'download-counter 12, admin-gate 28, api-headers 28', suiteResults.slice(0, 3).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(0, 3).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 record(17, 'commerce-api 80, accounts-api 50, admin-summary 17, commerce-e2e 76', suiteResults.slice(3, 7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(3, 7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
-record(18, 'static-mode 14, commerce-entry 65', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
+record(18, 'static-mode 14, commerce-entry 120', suiteResults.slice(7).every((suite) => suite.pass) ? 'PASS' : 'FAIL', suiteResults.slice(7).map((suite) => `${suite.name} ${suite.actual}/${suite.expected}`).join(', '));
 ok(failedSuites.length === 0, 'every suite the checklist names ran and matched its count');
 
 /* ================= performance ================= */
