@@ -525,6 +525,30 @@ export async function resolveFile(env, order) {
   return {ready: false, reason: 'no file for this product yet', source: null, slug: slugs[0]};
 }
 
+/* ---------- announcing a link only once the file can be served ----------
+   A package uploaded moments ago can still be missing from the copy of the store a
+   request reads: a KV write reaches every colo in up to a minute. The buyer's order
+   page reads the same record, so confirming inside that window used to hand the
+   buyer «مدفوع — الرابط جاهز» over a «الملف بيتجهز» block with no download button.
+
+   The confirmation therefore waits for the file record to be readable before it
+   announces the link, and the upload waits the same way before it records that the
+   order has a package of its own. The wait is bounded and short: the normal case
+   answers on the first read, and a file that is genuinely absent costs a second and
+   a half, not a stall. The page's own 15-second refresh stays the backstop for a
+   store that is slower than the window. */
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const FILE_SETTLE_ATTEMPTS = 4;
+export const FILE_SETTLE_DELAY_MS = 250;
+export async function settleFile(env, order, {attempts = FILE_SETTLE_ATTEMPTS, delayMs = FILE_SETTLE_DELAY_MS, sleep = defaultSleep} = {}) {
+  let state = await resolveFile(env, order);
+  for (let attempt = 1; attempt < attempts && !state.ready; attempt += 1) {
+    await sleep(delayMs * attempt);
+    state = await resolveFile(env, order);
+  }
+  return state;
+}
+
 /* The same answer as resolveFile, but a page of orders shares one cache of product
    files, and an order whose row says it has no package of its own skips the read. */
 export async function fileStateForOrder(env, order, cache, hasOwnFile = null) {
@@ -553,7 +577,10 @@ export async function putFile(env, reference, body, contentType = 'application/z
   if (!order) return {error: 'not found', status: 404};
   const stored = await storeFile(env, fileKey(reference), body, contentType);
   if (stored.error) return stored;
-  const state = await resolveFile(env, order);
+  /* The bytes and their index record are two writes; a read straight after them can
+     miss the index. Wait for it, so the order's own-file flag is not lost to the
+     same window that makes the buyer's page show «بيتجهز». */
+  const state = await settleFile(env, order);
   /* The order now has a package of its own. That fact goes into the order's index
      row, so the panel can tell without a read per order. */
   if (state.ready && state.source === 'order') await writeOrder(env, {...order, ownFile: {size: state.size ?? null, uploaded: state.uploaded || null}});
@@ -664,6 +691,7 @@ export async function confirmPayment(env, reference, hours) {
       };
     }
     // Paid, but the link never landed or has expired: finish the confirmation.
+    const file = order.ownFile ? await settleFile(env, order) : await resolveFile(env, order);
     const minted = await mintDelivery(env, order, hours);
     if (minted.error) return {order, delivery: null, alreadyConfirmed: true, warning: minted.error};
     const now = new Date().toISOString();
@@ -673,19 +701,24 @@ export async function confirmPayment(env, reference, hours) {
     } catch {
       return {error: 'تعذر تسجيل رابط التحميل، جرّب تاني', status: 503, retryable: true};
     }
-    return {order: repaired, delivery: {token: minted.token, expiresAt: minted.expiresAt}, alreadyConfirmed: true};
+    return {order: repaired, delivery: {token: minted.token, expiresAt: minted.expiresAt}, alreadyConfirmed: true, fileReady: file.ready};
   }
 
   if (!canTransition(order.state, 'paid')) return {error: `cannot pay from ${order.state}`, status: 409};
   const now = new Date().toISOString();
   let next = {...order, state: 'paid', payment: {...order.payment, confirmedBy: 'seller', confirmedAt: now}, history: [...order.history, {state: 'paid', at: now, actor: 'seller'}]};
+  /* Wait for the package before the paid state is written and the link announced.
+     Only an order with a package of its own has a window to wait out: the upload
+     records `ownFile`, so an order that never had one is answered on the first read
+     instead of costing the seller the wait. */
+  const file = next.ownFile ? await settleFile(env, next) : await resolveFile(env, next);
   const minted = await mintDelivery(env, next, hours);
   if (minted.error) {
     /* No token landed, so nothing is half-done: the order is written as paid with
        the reason attached, and the repeat of this call mints the link. */
     try { await writeOrder(env, next); }
     catch { return {error: 'تعذر تسجيل تأكيد الدفع، جرّب تاني', status: 503, retryable: true}; }
-    return {order: next, delivery: null, warning: minted.error};
+    return {order: next, delivery: null, fileReady: file.ready, warning: minted.error};
   }
   next = {...next, delivery: {tokenId: minted.tokenId, token: minted.token, issuedAt: now, expiresAt: minted.expiresAt, revokedAt: null}};
   try {
@@ -695,7 +728,14 @@ export async function confirmPayment(env, reference, hours) {
        the next attempt starts from awaiting_payment exactly as before. */
     return {error: 'تعذر تسجيل تأكيد الدفع، جرّب تاني', status: 503, retryable: true};
   }
-  return {order: next, delivery: {token: minted.token, expiresAt: minted.expiresAt}};
+  return {
+    order: next,
+    delivery: {token: minted.token, expiresAt: minted.expiresAt},
+    fileReady: file.ready,
+    /* The store may still be catching up even after the bounded wait. The seller is
+       told, and the buyer's page keeps refreshing itself, so nothing is lost silently. */
+    warning: file.ready ? null : 'الملف لسه مش ظاهر للقراءة بعد التأكيد، وصفحة المشتري هتعرض «الملف بيتجهز» لحد ما يظهر — الصفحة بتحدّث نفسها كل 15 ثانية.',
+  };
 }
 
 /* How many downloads this order has produced. A separate key rather than a field
