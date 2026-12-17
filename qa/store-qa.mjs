@@ -41,6 +41,22 @@ for(const file of syncStorefront(root)) fail(file+': registry data differs; run 
 let products;
 try{products=JSON.parse(read("data/products.json"));}catch(e){fail("products.json is invalid JSON: "+e.message);products=[]}
 
+// Real example amounts are not catalog prices and must survive registry sync.
+const walkthroughs=JSON.parse(read('qa/product-walkthroughs.json'));
+const escapeCopy=(s)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let walkthroughCount=0;
+for(const product of products.filter(p=>p.status==='published')){
+  const story=walkthroughs[product.slug];
+  if(!story) continue;
+  const html=read(product.product_url+'index.html');
+  const shot=`assets/previews/walkthroughs/${product.slug}.webp`;
+  const section=html.match(/<section\b[^>]*\bdata-worked-example\b[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
+  if(!section.includes(`<p>${escapeCopy(story.example)}</p>`)) fail(product.slug+': worked example copy changed (illustrative figures must not become purchase prices)');
+  if(!section.includes(`src="/${shot}"`)||!exists(shot)) fail(product.slug+': missing authentic worked example screenshot');
+  walkthroughCount++;
+}
+console.log(`Checked ${walkthroughCount} worked examples and release screenshots`);
+
 const slugs=new Set();
 for(const p of products){
   if(!p.slug||slugs.has(p.slug)) fail("duplicate/missing product slug: "+p.slug);
