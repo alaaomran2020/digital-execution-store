@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {onRequest} from '../functions/_middleware.js';
 import {ADSENSE_SRC, isAdSenseReviewRequest, reportOnlyPolicy} from '../functions/_adsense-review.js';
+import {isEgyptAdsCandidate, enforcingEgyptAdsPolicy, renderEgyptAdsIfSafe} from '../functions/_adsense-eg-candidate.js';
 
 const alias = 'fix-adsense-nonce-review-20261217.digital-execution-store.pages.dev';
 const branch = 'fix/adsense-nonce-review-20261217';
@@ -110,4 +111,21 @@ const rest = output.replace(proof, '');
 ok(rest.includes(`<script src="/header.js?v=v1" nonce="${nonce}">`), 'the existing reviewed script carries the same nonce');
 eq(rest.split(`nonce="${nonce}"`).length, 2, 'unknown URLs, unexpected query and inline scripts get no nonce');
 ok(rest.includes('<script type="application/ld+json">{}</script>'), 'structured data is unchanged');
-console.log(`PASS ${checks} AdSense preview checks; ${publicPaths.length} eligible public routes, no production activation`);
+console.log(`PASS ${checks} isolated AdSense preview checks; ${publicPaths.length} eligible public routes`);
+
+const geoRequest=(path,country,init={})=>Object.assign(new Request(apex+path,init), {cf:country===null?undefined:{country}});
+for(const path of publicPaths){
+  ok(isEgyptAdsCandidate(geoRequest(path,'EG')),`${path}: EG reaches the production candidate`);
+  for(const country of ['DE','FR','GB','CH','US','XX',null]) ok(!isEgyptAdsCandidate(geoRequest(path,country,{headers:{'CF-IPCountry':'EG'}})),`${path}: non-EG or missing stays out, request header cannot override`);
+}
+for(const path of ['/products/','/cart/','/order/','/account/','/delivery/','/admin/','/404.html','/products/career-kit/','/guides/','/?token=x']) ok(!isEgyptAdsCandidate(geoRequest(path,'EG')),`${path}: never activate`);
+ok(!isEgyptAdsCandidate(geoRequest('/','EG',{method:'HEAD'})),'non-GET stays out');
+const actual=enforcingEgyptAdsPolicy('a'.repeat(32));
+const directive=(name)=>actual.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+' '));
+eq(directive('frame-src'),'frame-src https://googleads.g.doubleclick.net','one proven frame host');
+eq(directive('connect-src'),"connect-src 'self' https://cloudflareinsights.com https://ep1.adtrafficquality.google",'one additional proven connection host');
+eq(directive('img-src'),"img-src 'self' data:",'no additional image hosts without evidence');
+eq(directive('script-src'),`script-src 'nonce-${'a'.repeat(32)}' 'strict-dynamic'`,'script sources remain nonce only');
+eq(directive('frame-ancestors'),"frame-ancestors 'none'",'real CSP keeps framing protection');
+const noRum=page(); eq(await renderEgyptAdsIfSafe(noRum,geoRequest('/','EG')),noRum,'no verified beacon: retain the old page and CSP');
+console.log(`PASS ${checks} total AdSense preview and geographic-scope assertions`);

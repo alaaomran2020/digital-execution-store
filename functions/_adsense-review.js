@@ -26,7 +26,7 @@ const REVIEW_PATHS = new Set([
 // used by these pages. Do not bless arbitrary script tags or inline handlers.
 const REVIEWED_SCRIPT_PATHS = new Set(['/script.js', '/header.js', '/footer.js', '/landing-experience.js']);
 
-function nonceValue() {
+export function nonceValue() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return btoa(String.fromCharCode(...bytes));
 }
@@ -36,6 +36,8 @@ export function reportOnlyPolicy(nonce) {
   // enforced CSP still provides frame-ancestors 'none'. No external reports.
   return `default-src 'none'; script-src 'nonce-${nonce}' 'strict-dynamic'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`;
 }
+
+export function isAdSenseContentPath(pathname) { return REVIEW_PATHS.has(pathname); }
 
 export function isAdSenseReviewRequest(request, env) {
   if (request.method !== 'GET') return false;
@@ -47,7 +49,7 @@ export function isAdSenseReviewRequest(request, env) {
     (env?.CF_PAGES_BRANCH === REVIEW_BRANCH && PREVIEW_HASH_HOST.test(url.hostname));
 }
 
-function existingScriptIsReviewed(element, pageURL) {
+export function existingScriptIsReviewed(element, pageURL) {
   try {
     const source = new URL(element.getAttribute('src'), pageURL);
     return source.origin === pageURL.origin && REVIEWED_SCRIPT_PATHS.has(source.pathname) &&
