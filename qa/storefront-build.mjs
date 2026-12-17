@@ -48,6 +48,7 @@ const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigi
 const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
+const walkthroughs = JSON.parse(read('qa/product-walkthroughs.json'));
 const mode = JSON.parse(read('data/storefront-mode.json'));
 const visible = mode.productsVisible === true;
 const published = products.filter((product) => product.status === 'published');
@@ -80,7 +81,28 @@ export function buyActions(product, {commerce = mode.commerceBackend === true} =
   };
 }
 
+function productWalkthrough(product, story) {
+  if (!story) return '';
+  const shot = `assets/previews/walkthroughs/${product.slug}.webp`;
+  const meta = imageMeta(shot);
+  if (!meta?.width || !meta?.height) throw new Error(`Missing walkthrough screenshot: ${product.slug}`);
+  const src = `/${esc(shot)}`;
+  return `<section class="ds-section pf-walkthrough" id="worked-example" data-worked-example aria-labelledby="worked-example-title"><div class="ds-container pf-walkthrough-grid">
+<div class="pf-walkthrough-copy">
+<h2 id="worked-example-title">مثال عملي</h2>
+<p class="pf-walkthrough-note">الأرقام للتوضيح فقط، مش بيانات عميل.</p>
+<p>${esc(story.example)}</p>
+<h3>لمين يناسب ومين مش محتاجه؟</h3>
+<p>${esc(story.audience)}</p>
+<h3>إمتى تختار الباكدج ده؟</h3>
+<p>${esc(story.choose)}</p>
+</div>
+<figure class="pf-walkthrough-shot"><a href="${src}" aria-label="افتح لقطة المنتج بالحجم الكامل"><img src="${src}" width="${meta.width}" height="${meta.height}" alt="${esc(story.image)}" loading="lazy" decoding="async"></a><figcaption>${esc(story.image)}. لقطة من إصدار ${esc(product.version)} ببيانات تجريبية. دوس على الصورة عشان تفتحها بالحجم الكامل.</figcaption></figure>
+</div></section>`;
+}
+
 function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
+  const story = walkthroughs[product.slug];
   const name = esc(product.name);
   // The hero opens with the outcome the buyer gets, not the module list; the module
   // list still names what is inside, one section down. The same sentence is the meta
@@ -101,9 +123,9 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const proofList = proof ? `<ul class="pf-why-list pf-why-proof">${proof}</ul>` : '';
   // The three things a buyer reads before deciding, in plain words: the problem,
   // what is inside, and what they will be doing in the first ten minutes.
-  const problem = product.market?.problem || '';
+  const problem = story?.problem || product.market?.problem || '';
   const insideList = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
-  const firstSteps = (product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const firstSteps = (story?.steps || product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
   // Who the product is for comes from the registry audience, printed in the same
   // column as the problem it solves: a buyer decides "this is me" before reading
   // the contents.
@@ -112,7 +134,7 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const whyBlock = (problem || insideList || firstSteps) ? `<section class="ds-section pf-why" id="why"><div class="ds-container pf-why-grid">
 ${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}${proofList}</div>` : ''}
 ${insideList ? `<div class="pf-why-col"><h2>إيه اللي جواه</h2><ul class="pf-why-list">${insideList}</ul></div>` : ''}
-${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
+${firstSteps ? `<div class="pf-why-col"><h2>${story ? 'إزاي بتستخدمه؟' : 'أول 10 دقايق'}</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
 </div></section>` : '';
   const contents = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const limits = (product.offer?.limitations || []).map((item) => `<li>${esc(item)}</li>`).join('');
@@ -210,6 +232,7 @@ ${FONT_PRELOAD}
 <link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
+${story ? '<link rel="stylesheet" href="/design-system/product-walkthrough.css">' : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   {'@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/`},
@@ -234,6 +257,7 @@ ${gallery}
 </div>
 </div></div></section>
 ${whyBlock}
+${productWalkthrough(product, story)}
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
 <h2>الدفع والتحويل</h2>
