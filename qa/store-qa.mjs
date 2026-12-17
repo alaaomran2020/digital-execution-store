@@ -21,6 +21,10 @@ const storefrontBuild=spawnSync(process.execPath,['qa/storefront-build.mjs'],{st
 if (storefrontBuild.error) console.error('Store QA: storefront build check could not run:',storefrontBuild.error.message);
 if ((storefrontBuild.status ?? 1) !== 0) process.exit(storefrontBuild.status ?? 1);
 
+const ownershipMeta=spawnSync(process.execPath,['qa/adsense-ownership-meta.mjs'],{stdio:'inherit'});
+if (ownershipMeta.error) console.error('Store QA: AdSense ownership metadata check could not run:',ownershipMeta.error.message);
+if ((ownershipMeta.status ?? 1) !== 0) process.exit(ownershipMeta.status ?? 1);
+
 const pausedGuard=spawnSync(process.execPath,['qa/paused-products-qa.mjs'],{stdio:'inherit'});
 if (pausedGuard.error) console.error('Store QA: paused-product guard could not run:',pausedGuard.error.message);
 if ((pausedGuard.status ?? 1) !== 0) process.exit(pausedGuard.status ?? 1);
