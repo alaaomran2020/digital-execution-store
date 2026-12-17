@@ -29,6 +29,10 @@ const pausedGuard=spawnSync(process.execPath,['qa/paused-products-qa.mjs'],{stdi
 if (pausedGuard.error) console.error('Store QA: paused-product guard could not run:',pausedGuard.error.message);
 if ((pausedGuard.status ?? 1) !== 0) process.exit(pausedGuard.status ?? 1);
 
+const adSenseGate=spawnSync(process.execPath,['qa/adsense-review-qa.mjs'],{stdio:'inherit'});
+if (adSenseGate.error) console.error('Store QA: AdSense review safety check could not run:',adSenseGate.error.message);
+if ((adSenseGate.status ?? 1) !== 0) process.exit(adSenseGate.status ?? 1);
+
 if (storefrontMode.productsVisible === false) {
   const result=spawnSync(process.execPath,['qa/storefront-paused-qa.mjs'],{stdio:'inherit'});
   if (result.error) console.error('Store QA: paused checks could not run:',result.error.message);
