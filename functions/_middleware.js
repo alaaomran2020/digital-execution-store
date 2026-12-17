@@ -23,7 +23,9 @@
 // refused on every host except the apex. To make the rule absolute, delete the
 // `isPreviewDeployment` clause below; nothing else depends on it.
 //
-// Everything else passes through untouched: no fetch, no KV read, one URL parse.
+// Apart from the isolated AdSense review alias, other requests pass through
+// untouched: no fetch outside Pages, no KV read, one URL parse.
+import {adSenseReviewResponse, isAdSenseReviewRequest} from './_adsense-review.js';
 
 const WWW_HOST = 'www.digital-execution.cc';
 const CANONICAL_HOST = 'digital-execution.cc';
@@ -59,5 +61,6 @@ export async function onRequest(context) {
   if (ADMIN_PATH.test(url.pathname) && url.hostname !== CANONICAL_HOST && !isPreviewDeployment(context.env)) {
     return notFound();
   }
-  return context.next();
+  if (!isAdSenseReviewRequest(context.request, context.env)) return context.next();
+  return adSenseReviewResponse(await context.next(), context.request);
 }
