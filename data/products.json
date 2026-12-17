@@ -122,7 +122,7 @@
   "lifetime_updates": false,
   "demo_url": null,
   "product_url": "products/career-kit/",
-  "featured": true,
+  "featured": false,
   "last_updated": "2026-09-23",
   "status": "paused",
   "status_reason": "Pending further review",
@@ -227,7 +227,7 @@
   "product_url": "products/lawyer-professional-toolkit/",
   "featured": true,
   "last_updated": "2026-09-26",
-  "status": "paused",
+  "status": "published",
   "identity": {
    "product_type": "professional_legal_management_bundle",
    "edition": "Lawyer Edition",
@@ -323,8 +323,7 @@
   "lifecycle": {
    "stage": "PUBLISHED",
    "published_version": "1.3.0"
-  },
-  "status_reason": "Pending further review"
+  }
  },
  {
   "slug": "agricultural-engineer-toolkit",
@@ -339,7 +338,7 @@
   "lifetime_updates": true,
   "featured": true,
   "last_updated": "2026-09-26",
-  "status": "paused",
+  "status": "published",
   "schema_version": 3,
   "short_description": "نظام عربي واحد للمزارع والحقول والمواسم والعمليات والري والتسميد والمكافحة والمدخلات والمصروفات والحصاد.",
   "source_type": "Original",
@@ -445,8 +444,7 @@
    "includes_updates": true,
    "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
   },
-  "image": "assets/social/product-agricultural-engineer-toolkit-20261212.png",
-  "status_reason": "Pending further review"
+  "image": "assets/social/product-agricultural-engineer-toolkit-20261212.png"
  },
  {
   "schema_version": 3,
@@ -468,7 +466,7 @@
   "product_url": "products/teacher-professional-toolkit/",
   "featured": true,
   "last_updated": "2026-09-26",
-  "status": "paused",
+  "status": "published",
   "identity": {
    "product_type": "professional_teacher_management_bundle",
    "edition": "Teacher Edition",
@@ -565,8 +563,7 @@
    "stage": "PUBLISHED",
    "published_version": "3.3.0"
   },
-  "image": "assets/social/product-teacher-professional-toolkit-20261212.png",
-  "status_reason": "Pending further review"
+  "image": "assets/social/product-teacher-professional-toolkit-20261212.png"
  },
  {
   "schema_version": 3,
@@ -815,7 +812,7 @@
   "product_url": "products/clinic-medical-center-os/",
   "featured": true,
   "last_updated": "2026-09-26",
-  "status": "paused",
+  "status": "published",
   "identity": {
    "product_type": "clinic_medical_center_operations_os",
    "edition": "Clinic / Medical Center Operations Edition",
@@ -906,8 +903,7 @@
    "stage": "PUBLISHED",
    "published_version": "6.3.0"
   },
-  "image": "assets/social/product-clinic-medical-center-os-20260926.png",
-  "status_reason": "Pending further review"
+  "image": "assets/social/product-clinic-medical-center-os-20260926.png"
  },
  {
   "schema_version": 3,
@@ -929,7 +925,7 @@
   "product_url": "products/graphic-designer-business-os/",
   "featured": true,
   "last_updated": "2026-09-28",
-  "status": "paused",
+  "status": "published",
   "identity": {
    "product_type": "graphic_designer_business_os",
    "edition": "Graphic Designer Business OS",
@@ -1024,8 +1020,7 @@
    "stage": "PUBLISHED",
    "published_version": "7.3.0"
   },
-  "image": "assets/social/product-graphic-designer-business-os-20260926.png",
-  "status_reason": "Pending further review"
+  "image": "assets/social/product-graphic-designer-business-os-20260926.png"
  },
  {
   "schema_version": 3,

@@ -23,7 +23,10 @@
 // refused on every host except the apex. To make the rule absolute, delete the
 // `isPreviewDeployment` clause below; nothing else depends on it.
 //
-// Everything else passes through untouched: no fetch, no KV read, one URL parse.
+// Apart from the isolated AdSense review and Egypt-only gate, other requests
+// pass through without an external fetch or KV read.
+import {adSenseReviewResponse, isAdSenseReviewRequest} from './_adsense-review.js';
+import {isEgyptAdsCandidate, renderEgyptAdsIfSafe} from './_adsense-eg-candidate.js';
 
 const WWW_HOST = 'www.digital-execution.cc';
 const CANONICAL_HOST = 'digital-execution.cc';
@@ -59,5 +62,7 @@ export async function onRequest(context) {
   if (ADMIN_PATH.test(url.pathname) && url.hostname !== CANONICAL_HOST && !isPreviewDeployment(context.env)) {
     return notFound();
   }
-  return context.next();
+  if (isEgyptAdsCandidate(context.request)) return renderEgyptAdsIfSafe(await context.next(), context.request);
+  if (!isAdSenseReviewRequest(context.request, context.env)) return context.next();
+  return adSenseReviewResponse(await context.next(), context.request);
 }

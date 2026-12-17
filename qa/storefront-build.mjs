@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
+import {addOwnershipMeta} from './adsense-ownership-meta.mjs';
 import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl,arabicCount,RELATED_GUIDES,guideTitle,imageMeta} from './storefront-parts.mjs';
 
 const root = process.cwd();
@@ -48,6 +49,7 @@ const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigi
 const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
+const walkthroughs = JSON.parse(read('qa/product-walkthroughs.json'));
 const mode = JSON.parse(read('data/storefront-mode.json'));
 const visible = mode.productsVisible === true;
 const published = products.filter((product) => product.status === 'published');
@@ -80,9 +82,33 @@ export function buyActions(product, {commerce = mode.commerceBackend === true} =
   };
 }
 
+function productWalkthrough(product, story) {
+  if (!story) return '';
+  const shot = `assets/previews/walkthroughs/${product.slug}.webp`;
+  const meta = imageMeta(shot);
+  if (!meta?.width || !meta?.height) throw new Error(`Missing walkthrough screenshot: ${product.slug}`);
+  const src = `/${esc(shot)}`;
+  return `<section class="ds-section pf-walkthrough" id="worked-example" data-worked-example aria-labelledby="worked-example-title"><div class="ds-container pf-walkthrough-grid">
+<div class="pf-walkthrough-copy">
+<h2 id="worked-example-title">مثال عملي</h2>
+<p class="pf-walkthrough-note">الأرقام للتوضيح فقط، مش بيانات عميل.</p>
+<p>${esc(story.example)}</p>
+<h3>لمين يناسب ومين مش محتاجه؟</h3>
+<p>${esc(story.audience)}</p>
+<h3>إمتى تختار الباكدج ده؟</h3>
+<p>${esc(story.choose)}</p>
+</div>
+<figure class="pf-walkthrough-shot"><a href="${src}" aria-label="افتح لقطة المنتج بالحجم الكامل"><img src="${src}" width="${meta.width}" height="${meta.height}" alt="${esc(story.image)}" loading="lazy" decoding="async"></a><figcaption>${esc(story.image)}. لقطة من إصدار ${esc(product.version)} ببيانات تجريبية. دوس على الصورة عشان تفتحها بالحجم الكامل.</figcaption></figure>
+</div></section>`;
+}
+
 function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
+  const story = walkthroughs[product.slug];
   const name = esc(product.name);
-  const line = esc(product.short_description || product.offer?.outcome || '');
+  // The hero opens with the outcome the buyer gets, not the module list; the module
+  // list still names what is inside, one section down. The same sentence is the meta
+  // and social description, because it reads as a sentence there too.
+  const line = esc(product.offer?.outcome || product.short_description || '');
   const url = `${SITE}/${product.product_url}`;
   const price = product.price;
   const list = product.commerce?.list_price;
@@ -90,21 +116,26 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const demo = product.demo_url
     ? `<a class="ds-btn" href="${esc(product.demo_url)}" target="_blank" rel="noopener noreferrer" data-track="demo_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">جرّب النسخة التجريبية</a>`
     : '';
-  const facts = (product.market?.differentiation || []).slice(0, 4).map((item) => `<li>${esc(item)}</li>`).join('');
+  // The differentiation points are proof, not first-screen copy: they belong in the
+  // "why" column where the buyer is already deciding, and there every point the
+  // registry holds is printed (the pills used to stop at four, which is how
+  // "بدون API أو سيرفر أو اشتراك" disappeared from the page).
+  const proof = (product.market?.differentiation || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const proofList = proof ? `<ul class="pf-why-list pf-why-proof">${proof}</ul>` : '';
   // The three things a buyer reads before deciding, in plain words: the problem,
   // what is inside, and what they will be doing in the first ten minutes.
-  const problem = product.market?.problem || '';
+  const problem = story?.problem || product.market?.problem || '';
   const insideList = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
-  const firstSteps = (product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const firstSteps = (story?.steps || product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
   // Who the product is for comes from the registry audience, printed in the same
   // column as the problem it solves: a buyer decides "this is me" before reading
   // the contents.
   const audience = (product.market?.audience || []).filter(Boolean);
   const who = audience.length ? `<p class="pf-who"><strong>لمين:</strong> ${audience.map((item) => esc(item)).join(' · ')}</p>` : '';
   const whyBlock = (problem || insideList || firstSteps) ? `<section class="ds-section pf-why" id="why"><div class="ds-container pf-why-grid">
-${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}</div>` : ''}
+${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}${proofList}</div>` : ''}
 ${insideList ? `<div class="pf-why-col"><h2>إيه اللي جواه</h2><ul class="pf-why-list">${insideList}</ul></div>` : ''}
-${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
+${firstSteps ? `<div class="pf-why-col"><h2>${story ? 'إزاي بتستخدمه؟' : 'أول 10 دقايق'}</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
 </div></section>` : '';
   const contents = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const limits = (product.offer?.limitations || []).map((item) => `<li>${esc(item)}</li>`).join('');
@@ -202,6 +233,7 @@ ${FONT_PRELOAD}
 <link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
+${story ? '<link rel="stylesheet" href="/design-system/product-walkthrough.css">' : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   {'@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/`},
@@ -222,9 +254,11 @@ ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions">${cartAction}${freeAction}<a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 <div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وأول ما أتأكد منها رابط التحميل بيظهر في صفحة طلبك.</li></ol></div>
-${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
+
 </div>
 </div></div></section>
+${whyBlock}
+${productWalkthrough(product, story)}
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
 <h2>الدفع والتحويل</h2>
@@ -236,11 +270,10 @@ ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 <p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
 </div>
 </div></section>
-${whyBlock}
 <section class="ds-section pf-more purchase-facts-section" id="more"><div class="ds-container">
 <h2 class="pf-more-title">تفاصيل أكتر</h2>
 
-${limits || product.trust?.support_policy ? `<details class="pf-details"><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
+${limits || product.trust?.support_policy ? `<details class="pf-details" open><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
 ${faq.length ? `<details class="pf-details"><summary>أسئلة بتتكرر</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
 </div></section>
@@ -400,6 +433,7 @@ export function renderStorefront({commerce = mode.commerceBackend === true} = {}
   }
   files.set('products/index.html', visible ? catalogPage(published) : pauseNotice());
   files.set('index.html', homepage(read('index.html')));
+  for (const [file, html] of files) files.set(file, addOwnershipMeta(html));
   files.set('sitemap.xml', sitemap(read('sitemap.xml')));
   return files;
 }
