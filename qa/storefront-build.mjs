@@ -82,7 +82,10 @@ export function buyActions(product, {commerce = mode.commerceBackend === true} =
 
 function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const name = esc(product.name);
-  const line = esc(product.short_description || product.offer?.outcome || '');
+  // The hero opens with the outcome the buyer gets, not the module list; the module
+  // list still names what is inside, one section down. The same sentence is the meta
+  // and social description, because it reads as a sentence there too.
+  const line = esc(product.offer?.outcome || product.short_description || '');
   const url = `${SITE}/${product.product_url}`;
   const price = product.price;
   const list = product.commerce?.list_price;
@@ -90,7 +93,12 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const demo = product.demo_url
     ? `<a class="ds-btn" href="${esc(product.demo_url)}" target="_blank" rel="noopener noreferrer" data-track="demo_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">جرّب النسخة التجريبية</a>`
     : '';
-  const facts = (product.market?.differentiation || []).slice(0, 4).map((item) => `<li>${esc(item)}</li>`).join('');
+  // The differentiation points are proof, not first-screen copy: they belong in the
+  // "why" column where the buyer is already deciding, and there every point the
+  // registry holds is printed (the pills used to stop at four, which is how
+  // "بدون API أو سيرفر أو اشتراك" disappeared from the page).
+  const proof = (product.market?.differentiation || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const proofList = proof ? `<ul class="pf-why-list pf-why-proof">${proof}</ul>` : '';
   // The three things a buyer reads before deciding, in plain words: the problem,
   // what is inside, and what they will be doing in the first ten minutes.
   const problem = product.market?.problem || '';
@@ -102,7 +110,7 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const audience = (product.market?.audience || []).filter(Boolean);
   const who = audience.length ? `<p class="pf-who"><strong>لمين:</strong> ${audience.map((item) => esc(item)).join(' · ')}</p>` : '';
   const whyBlock = (problem || insideList || firstSteps) ? `<section class="ds-section pf-why" id="why"><div class="ds-container pf-why-grid">
-${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}</div>` : ''}
+${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}${proofList}</div>` : ''}
 ${insideList ? `<div class="pf-why-col"><h2>إيه اللي جواه</h2><ul class="pf-why-list">${insideList}</ul></div>` : ''}
 ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
 </div></section>` : '';
@@ -222,9 +230,10 @@ ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions">${cartAction}${freeAction}<a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 <div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وأول ما أتأكد منها رابط التحميل بيظهر في صفحة طلبك.</li></ol></div>
-${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
+
 </div>
 </div></div></section>
+${whyBlock}
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
 <h2>الدفع والتحويل</h2>
@@ -236,11 +245,10 @@ ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 <p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
 </div>
 </div></section>
-${whyBlock}
 <section class="ds-section pf-more purchase-facts-section" id="more"><div class="ds-container">
 <h2 class="pf-more-title">تفاصيل أكتر</h2>
 
-${limits || product.trust?.support_policy ? `<details class="pf-details"><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
+${limits || product.trust?.support_policy ? `<details class="pf-details" open><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
 ${faq.length ? `<details class="pf-details"><summary>أسئلة بتتكرر</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
 </div></section>
