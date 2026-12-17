@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
+import {addOwnershipMeta} from './adsense-ownership-meta.mjs';
 import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl,arabicCount,RELATED_GUIDES,guideTitle,imageMeta} from './storefront-parts.mjs';
 
 const root = process.cwd();
@@ -432,6 +433,7 @@ export function renderStorefront({commerce = mode.commerceBackend === true} = {}
   }
   files.set('products/index.html', visible ? catalogPage(published) : pauseNotice());
   files.set('index.html', homepage(read('index.html')));
+  for (const [file, html] of files) files.set(file, addOwnershipMeta(html));
   files.set('sitemap.xml', sitemap(read('sitemap.xml')));
   return files;
 }
