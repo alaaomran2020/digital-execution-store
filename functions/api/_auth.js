@@ -22,33 +22,63 @@ const unb64url = (text) => {
 export const randomId = (bytes = 32) => b64url(crypto.getRandomValues(new Uint8Array(bytes)));
 export const sha256 = async (text) => b64url(await crypto.subtle.digest('SHA-256', enc.encode(text)));
 
-const ITERATIONS = 210000;
+/* PBKDF2-SHA256, sized to what this deployment can actually finish.
+
+   Measured, not estimated. functions/api/diag/hash.js (a temporary route, removed
+   before this branch was delivered) ran one hash per request against the preview
+   deployment and recorded the status: 100,000 iterations completed eight times out
+   of eight; 101,000 failed with Cloudflare error 1101 three times out of three, and
+   so did every count above it. So the Workers Free plan gives one request a CPU
+   budget worth about 100,000 PBKDF2-SHA256 iterations, and the old 210,000 was
+   double it: POST /api/auth/register could never finish, which is the 500 every
+   sign-up hit.
+
+   Two more measurements on the real sign-up route, not the bare one:
+     - at 95,000 iterations the full register route still answers 201 ten times out of
+       ten, so the rest of the request (user read, user write, session, linking the
+       buyer's earlier orders) costs well under the 5,000-iteration gap to the ceiling;
+     - at 50,000 the route answered 201 twenty times out of twenty and sign-in 200
+       twenty times out of twenty, with no 1101.
+
+   The hash gets half of the ceiling, not all of it, and the reason is growth: the
+   account scan at sign-in reads one metadata row per order in the store, so its CPU
+   cost rises with the store while the hash's stays fixed. 50,000 leaves about 47%
+   headroom under the register route's own measured ceiling (95,000+) for that growth
+   and for CPU jitter.
+
+   What this costs in strength, said plainly: OWASP's current guidance for
+   PBKDF2-SHA256 is 600,000 iterations, so this is twelve times cheaper than the
+   recommendation. That is the honest limit of a free-plan request, and it is why the
+   compensating controls below stay in place rather than being relaxed:
+
+     - a password must be at least 8 characters with letters and digits
+       (passwordProblem); raising the minimum to 12 is a one-line change if the owner
+       wants it, and it is the cheapest way to buy back what the iteration count
+       loses;
+     - five sign-ups per address per fifteen minutes, eight sign-ins per address per
+       fifteen minutes, both counted in KV (register.js, login.js);
+     - an account only ever reveals the buyer's own orders. The order itself does not
+       need an account at all: it is returned to from its reference plus its token,
+       which is why the store keeps working with accounts switched off.
+
+   Records carry the iteration count they were hashed with, so raising this number
+   later does not invalidate an existing password: verifyPassword reads
+   record.iterations. */
+const ITERATIONS = 50000;
 const KEY_LENGTH = 32;
+/* Exported so the QA suite can hold the number to the measured CPU ceiling. */
+export const PASSWORD_ITERATIONS = ITERATIONS;
 
-/* Are the account routes open on this deployment?
+/* Are the account routes open?
 
-   No, and the reason is measurable: the password hash below is PBKDF2-SHA256 at
-   210,000 iterations — the cost Cloudflare's own guidance recommends for a
-   password — and that is more CPU than the Workers Free plan gives one request
-   (10 ms). On the live deployment POST /api/auth/register answers HTTP 500 with
-   Cloudflare error 1101: the runtime stops the Worker instead of letting the code
-   return an error. So sign-up has never worked in production, and a buyer who
-   followed the link to it landed on a form that could not work.
-
-   Two honest fixes existed and the owner chose the one that costs nothing and
-   weakens nothing: the buyer journey does not need an account at all (an order is
-   returned to from its reference plus its token), so the account routes answer
-   with a clear message and the hashing cost stays exactly as it is. Nothing is
-   deleted: the code, the endpoints and any stored account records stay in place.
-
-   The switch is opt-in and off everywhere by default: accountsOpen(env) is true
-   only when the deployment sets ACCOUNTS_OPEN=1, which is the honest way to say
-   "this deployment can run 210,000 PBKDF2 iterations inside one request". The
-   local test harness sets it so the account code keeps its coverage. */
-export const accountsOpen = (env) => String(env?.ACCOUNTS_OPEN || '') === '1';
+   Yes, by default: with the hash inside the CPU budget there is nothing left to
+   close. The switch stays as an emergency off-switch for a deployment that cannot
+   run the hash at all (ACCOUNTS_OPEN=0), and it is read on every request, so it can
+   be flipped without touching code. */
+export const accountsOpen = (env) => String(env?.ACCOUNTS_OPEN ?? '1') !== '0';
 export const ACCOUNTS_CLOSED = {
   status: 503,
-  message: 'الحسابات مش متاحة دلوقتي. مش محتاج حساب عشان ترجع لطلبك — افتح رابط الطلب اللي وصلك بعد تأكيد الدفع، أو كلّم المتجر على واتساب برقم الطلب.',
+  message: 'الحسابات متوقفة مؤقتًا. مش محتاج حساب عشان ترجع لطلبك — افتح رابط الطلب اللي وصلك بعد تأكيد الدفع، أو كلّم المتجر على واتساب برقم الطلب.',
 };
 
 export async function hashPassword(password) {

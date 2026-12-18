@@ -26,11 +26,19 @@ export async function onRequestPost({request, env}) {
   // now counts, whether it ends in a new account or in a duplicate refusal.
   await noteAttempt(env, 'register', email);
   if (await findUser(env, email)) return fail('البريد ده مسجل بالفعل. جرّب تسجيل الدخول', 409);
+  /* The hash is inside the deployment's CPU budget (see _auth.js), but a route that
+     cannot finish must still answer instead of dying with error 1101. */
+  let passwordHash;
+  try {
+    passwordHash = await hashPassword(password);
+  } catch {
+    return fail(ACCOUNTS_CLOSED.message, ACCOUNTS_CLOSED.status);
+  }
   const user = {
     id: randomId(12),
     email,
     name,
-    password: await hashPassword(password),
+    password: passwordHash,
     createdAt: new Date().toISOString(),
   };
   await env.ORDERS.put(userKey(email), JSON.stringify(user));

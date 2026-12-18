@@ -58,7 +58,7 @@ const password = 'Goodpass123';
    the full journey below runs unchanged. */
 await go('/account/');
 const closedText = await text();
-if (closedText.includes('الحسابات مش متاحة')) {
+if (closedText.includes('مش محتاج حساب')) {
   ok(!(await ev(`Boolean(document.querySelector('form'))`)), 'the closed account page offers no form');
   ok(!(await ev(`Boolean(document.querySelector('input'))`)), 'and nothing to type into');
   ok(closedText.includes('رابط الطلب'), 'it points the buyer at the order link');
@@ -66,7 +66,7 @@ if (closedText.includes('الحسابات مش متاحة')) {
   const closedOverflow = await ev('document.documentElement.scrollWidth - document.documentElement.clientWidth');
   ok(closedOverflow <= 1, `the closed page has no horizontal overflow at 390px (${closedOverflow}px)`);
   eq(consoleErrors.length, 0, 'no console errors on the closed page: ' + consoleErrors.slice(0, 2).join(' | '));
-  console.log(`PASS ${checks} account browser checks: the account surface is closed, the page says so, offers no form and nothing to type into, points at the order link and the WhatsApp line, and holds up at 390px`);
+  console.log(`PASS ${checks} account browser checks: the account surface is not offered, the page says an account is not needed, offers no form and nothing to type into, points at the order link and the WhatsApp line, and holds up at 390px`);
   ws.close();
   chrome.kill('SIGKILL');
   server.close();

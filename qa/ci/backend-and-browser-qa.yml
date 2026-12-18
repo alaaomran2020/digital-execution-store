@@ -34,8 +34,8 @@ jobs:
         run: node qa/admin-host-gate-qa.mjs
       - name: Measurement cannot consume the ordering quota
         run: node qa/track-quota-qa.mjs
-      - name: The account surface is closed and says so
-        run: node qa/accounts-closed-qa.mjs
+      - name: The account surface is not offered and the routes still work
+        run: node qa/accounts-not-offered-qa.mjs
       - name: Routing manifest keeps every static asset off the Functions
         run: node qa/routes-manifest-qa.mjs
       - name: Orders, payment, delivery and the seller gate
