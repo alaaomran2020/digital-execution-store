@@ -269,3 +269,16 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
 .pf-how{margin:var(--ds-space-4) 0 0}
 .pf-how ol.pf-steps{margin:0;padding-inline-start:20px;font-size:var(--ds-text-sm);line-height:1.9;color:var(--ds-ink)}
 .pf-catalog .pf-how{max-width:640px;margin:0 0 var(--ds-space-5);padding:var(--ds-space-4);background:var(--ds-gradient-soft);border:1px solid var(--ds-border);border-radius:var(--ds-radius-lg)}
+
+/* Phone first screen: the decision comes before the gallery. Price and order
+   button sit right under the one-line promise; the screenshots follow them.
+   Source order is unchanged, so the desktop two-column hero is untouched. */
+@media(max-width:879px){
+  .pf-hero-copy{display:flex;flex-direction:column}
+  .pf-hero-copy>h1{order:1}
+  .pf-hero-copy>.pf-hero-lead{order:2}
+  .pf-hero-copy>.pf-hero-price{order:3;margin-top:var(--ds-space-2)}
+  .pf-hero-copy>.ds-actions{order:4}
+  .pf-hero-copy>.pf-shots{order:5;margin-top:var(--ds-space-4)}
+  .pf-hero-copy>.pf-how{order:6}
+}

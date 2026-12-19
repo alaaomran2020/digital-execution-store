@@ -39,7 +39,7 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261215a';
+const ASSET_V = '20261219a';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 // The Arabic body and display faces are the two that move every headline on a
@@ -160,7 +160,9 @@ ${firstSteps ? `<div class="pf-why-col"><h2>${story ? 'إزاي بتستخدمه
       // ratios, so without it the strip jumps as each one decodes.
       const meta = imageMeta(shot);
       const dims = meta && meta.width && meta.height ? ` width="${meta.width}" height="${meta.height}"` : '';
-      return `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"${dims}></button>`;
+      // The strip sits under the price and the order button, so none of it is
+      // needed to paint the first screen: every shot waits until it is scrolled to.
+      return `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="lazy" fetchpriority="low" decoding="async"${dims}></button>`;
     }).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
     : '';
   const lightbox = previews.length > 1
@@ -352,10 +354,10 @@ ${header}
 <div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
 </div>
 <p class="pf-count" id="catalogSearchStatus" aria-live="polite"><span data-catalog-count>${list.length} منتج</span></p>
-<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وأول ما أتأكد منها رابط التحميل بيظهر في صفحة طلبك.</li></ol></div>
 <div class="pf-sections">
 ${sections}
 </div>
+<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وأول ما أتأكد منها رابط التحميل بيظهر في صفحة طلبك.</li></ol></div>
 <div class="ds-empty" data-catalog-empty hidden>
 <strong>مفيش حاجة بالاسم ده</strong>
 <p>جرّب كلمة أقصر، أو اضغط «الكل» تشوف كل المنتجات.</p>
@@ -406,7 +408,17 @@ function homepage(html) {
     next = next.replace(region, render());
   }
   if (!next.includes(CSS_MARKER)) throw new Error('index.html is missing the first-screen CSS marker');
-  next = next.replaceAll(CSS_LINKS, '').replace(CSS_MARKER, CSS_MARKER + (visible ? CSS_LINKS : ''));
+  // The two faces that carry every headline and price on this page. Preloaded for
+  // the same reason the product pages preload them: without it the swap lands after
+  // the first paint and the product grid moves under the reader's finger.
+  const anyFontPreload = /<link rel="preload" as="font" type="font\/woff2" crossorigin href="\/assets\/fonts\/[^"]*">/g;
+  next = next.replace(anyFontPreload, '');
+  // Drop every design-system stylesheet, whatever version it carries, then put the
+  // current set back once. Matching only the current version left the older ones in
+  // place, so each asset bump added four more links and nothing removed them: the
+  // live homepage was carrying 48 stylesheet tags, 44 of them stale copies.
+  const anyDesignSystemLink = /<link rel="stylesheet" href="\/design-system\/[^"]*">/g;
+  next = next.replace(anyDesignSystemLink, '').replace(CSS_MARKER, FONT_PRELOAD + CSS_MARKER + (visible ? CSS_LINKS : ''));
   return next;
 }
 
