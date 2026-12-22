@@ -13,11 +13,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
+import {readText, writeText} from './text-io.mjs';
 import {addOwnershipMeta} from './adsense-ownership-meta.mjs';
 import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl,arabicCount,RELATED_GUIDES,guideTitle,imageMeta} from './storefront-parts.mjs';
 
 const root = process.cwd();
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const read = (file) => readText(path.join(root, file));
 const esc = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const dateText = (value) => {
@@ -166,7 +167,7 @@ ${firstSteps ? `<div class="pf-why-col"><h2>${story ? 'إزاي بتستخدمه
     }).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
     : '';
   const lightbox = previews.length > 1
-    ? `<div class="pf-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="تكبير صورة المنتج"><button class="pf-lightbox-close" id="lightboxClose" type="button" aria-label="إغلاق الصورة">×</button><img id="lightboxImage" alt="" loading="lazy" src="../../${esc(previews[0])}"></div>`
+    ? `<div class="pf-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="تكبير صورة المنتج"><button class="pf-lightbox-close" id="lightboxClose" type="button" aria-label="إغلاق الصورة">×</button><img id="lightboxImage" alt="" loading="lazy" src="../../${esc(previews[0])}" width="${imageMeta(previews[0]).width || 780}" height="${imageMeta(previews[0]).height || 1688}"></div>`
     : '';
   const billing = product.commerce?.billing === 'one_time' ? `لأ. ${price} جنيه مرة واحدة.` : `طريقة الدفع: ${product.commerce?.billing || 'حسب صفحة الدفع'}.`;
   const license = product.trust?.license || {};
@@ -455,10 +456,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const changes = [];
   for (const [file, next] of renderStorefront()) {
     const target = path.join(root, file);
-    const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
+    const current = fs.existsSync(target) ? readText(target) : null;
     if (current === next) continue;
     changes.push(file);
-    if (write) fs.writeFileSync(target, next);
+    if (write) writeText(target, next);
   }
   const state = visible ? 'products visible' : 'products paused';
   console.log(`${write ? 'Rendered' : 'Storefront drift'}: ${changes.length} files (${state})${changes.length ? '\n' + changes.join('\n') : ''}`);

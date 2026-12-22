@@ -14,3 +14,7 @@ products-private/
 # They are handed to the owner, never served from the site.
 dist/xlsx/
 node_modules/*
+
+# Local test output (screenshots, downloaded artifacts)
+artifacts/
+qa/audit/live-crawl.json

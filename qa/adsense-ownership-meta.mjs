@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {readText, writeText} from './text-io.mjs';
 
 export const OWNERSHIP_META = '<meta name="google-adsense-account" content="ca-pub-5525702895427219">';
 const ORIGIN = 'https://digital-execution.cc';
@@ -28,12 +29,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (url.origin !== ORIGIN || url.search || url.hash) throw new Error('Unexpected sitemap location: ' + loc);
     let target = url.pathname.slice(1);
     if (!target || target.endsWith('/')) target += 'index.html';
-    const name = path.normalize(target);
+    const name = path.posix.normalize(target);
     if (name !== target || !name.endsWith('.html')) throw new Error('Unexpected sitemap page: ' + loc);
-    const old = fs.readFileSync(name, 'utf8');
+    const old = readText(name);
     if (noindex.test(old)) throw new Error(`Noindex page appears in sitemap: ${name}`);
     const next = addOwnershipMeta(old);
-    if (old !== next) { drift.push(name); if (write) fs.writeFileSync(name, next); }
+    if (old !== next) { drift.push(name); if (write) writeText(name, next); }
     count++;
   }
   if (count < 25) throw new Error('Public sitemap too short to validate ownership metadata');

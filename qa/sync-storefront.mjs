@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {catalogCard} from './storefront-parts.mjs';
+import {readText, writeText} from './text-io.mjs';
 export {catalogCard};
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -15,9 +16,9 @@ const dates=p=>`<span data-registry-release>الإصدار ${p.version} · آخ�
 // Worked example money, dates, and versions describe an illustration, not the offer.
 export function visible(s,p,version=true){return s.split(/(<section\b[^>]*\bdata-worked-example\b[^>]*>[\s\S]*?<\/section>|<script\b[^>]*>[\s\S]*?<\/script>|<[^>]*>)/gi).map(t=>t.startsWith('<')?t:t.replace(/\b[\d,]+(?:\.\d+)?\s+جنيه/g,match=>/^(1,?000|301)\s/.test(match)?match:price(p)).replace(version?/\b\d+\.\d+\.\d+\b/g:/(?!)/,p.version).replace(/\d{1,2} (?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) 20\d{2}/g,dateText(p.last_updated))).join('');}
 export function syncStorefront(root,write=false){
- const products=JSON.parse(fs.readFileSync(path.join(root,'data/products.json'),'utf8')).filter(p=>p.status==='published');
+ const products=JSON.parse(readText(path.join(root,'data/products.json'))).filter(p=>p.status==='published');
  const changes=[];
- function update(file,fn){const target=path.join(root,file),old=fs.readFileSync(target,'utf8'),next=fn(old);if(old!==next){changes.push(file);if(write)fs.writeFileSync(target,next);}}
+ function update(file,fn){const target=path.join(root,file),old=readText(target),next=fn(old);if(old!==next){changes.push(file);if(write)writeText(target,next);}}
  for(const p of products)update(p.product_url+'index.html',html=>{
   html=html.replace(/<body\b[^>]*>/,tag=>setAttrs(tag,p));
   html=visible(html,p,true);

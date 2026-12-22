@@ -10,6 +10,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,7 +116,7 @@ export function createServer(env = {}) {
   };
 
   const handlers = {};
-  const load = async (name) => (handlers[name] ??= await import(path.join(root, 'functions/api', name)));
+  const load = async (name) => (handlers[name] ??= await import(pathToFileURL(path.join(root, 'functions/api', name)).href));
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);

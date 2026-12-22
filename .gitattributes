@@ -1,0 +1,22 @@
+# Line endings are LF everywhere, on every platform.
+#
+# The store is rendered from the registry: qa/storefront-build.mjs and
+# qa/sync-storefront.mjs compare each page on disk with the bytes they would
+# generate, and the generators write "\n". A Windows checkout with autocrlf=true
+# used to hand those checks CRLF pages, so a clean tree reported phantom drift
+# ("products/index.html: registry data differs") and store-qa.mjs failed on a
+# machine where nothing was wrong. Pinning the checkout to LF removes the cause;
+# qa/text-io.mjs still normalises on read so a tree checked out before this file
+# existed also passes.
+* text=auto eol=lf
+
+# Real binaries, so git never rewrites a byte of them.
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
