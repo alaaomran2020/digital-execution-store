@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "include": ["/*"],
+  "include": [
+    "/*"
+  ],
   "exclude": [
     "/assets/*",
     "/favicon/*",
@@ -32,6 +34,8 @@
     "/*.sha256",
     "/*.example",
     "/*.nojekyll",
-    "/*.gitignore"
+    "/*.gitignore",
+    "/*.webmanifest",
+    "/*.gitattributes"
   ]
 }

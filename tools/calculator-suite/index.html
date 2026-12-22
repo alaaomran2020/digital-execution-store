@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#091524">
+<meta name="robots" content="noindex,follow">
+<title>Calculator Suite Free 1.2.0 — حاسبة التسعير ونقطة التعادل | Digital Execution</title>
+<meta name="description" content="حاسبة تسعير المنتج وحاسبة نقطة التعادل في صفحة واحدة، مجانًا وبدون تسجيل. احفظ حساباتك، وصدّرها Excel أو PDF، والنسخة بتشتغل من غير إنترنت بعد أول فتح.">
+<link rel="canonical" href="https://digital-execution.cc/tools/calculator-suite/">
+<link rel="manifest" href="/tools/calculator-suite/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+<link rel="stylesheet" href="/tools/calculator-suite/suite.css">
+</head>
+<body>
+<div class="strip">
+<a href="/tools/">← كل الأدوات المجانية</a>
+<span class="offline-state" id="offline-state" data-state="checking">جاري تجهيز وضع عدم الاتصال…</span>
+<a href="/downloads/Calculator_Suite_Free_v1.2.0.txt" download="Calculator_Suite_Free_v1.2.0.html">نزّل نسخة تعمل على جهازك</a>
+</div>
+<main>
+ <header class="head"><strong class="brand">Digital Execution</strong><span class="pill">Calculator Suite Free v1.2.0</span></header>
+ <section class="hero">
+  <h1>احسبها واحفظها. كله ببلاش.</h1>
+  <p>احسب تسعيرك ونقطة التعادل، واحفظ النتايج على جهازك. طلّع Excel أو PDF، واعمل نسخة احتياطية ترجعها على جهاز تاني. من غير اشتراك أو نت بعد التنزيل، ومفيش بيانات بتتبعت لأي خادم.</p>
+ </section>
+ <div class="grid">
+  <section class="card" aria-labelledby="pricing-title">
+   <h2 id="pricing-title">حاسبة تسعير المنتج</h2>
+   <form id="pricing-form">
+    <label>تكلفة شراء القطعة <input name="cost" type="number" min="0" step="any" inputmode="decimal" value="100" required></label>
+    <label>التغليف والشحن للقطعة <input name="shipping" type="number" min="0" step="any" inputmode="decimal" value="10" required></label>
+    <label>مصاريف أخرى للقطعة <input name="extra" type="number" min="0" step="any" inputmode="decimal" value="0" required></label>
+    <label>نسبة الزيادة على التكلفة % <input name="markup" type="number" min="0" step="any" inputmode="decimal" value="30" required></label>
+    <button type="submit">احسب سعر البيع</button>
+   </form>
+   <output id="pricing-result" class="result" aria-live="polite">أدخل الأرقام واضغط احسب.</output>
+   <button type="button" class="save-result" id="save-pricing" disabled>احفظ نتيجة التسعير</button>
+  </section>
+  <section class="card" aria-labelledby="break-title">
+   <h2 id="break-title">حاسبة نقطة التعادل</h2>
+   <form id="break-form">
+    <label>المصاريف الثابتة <input name="fixed" type="number" min="0" step="any" inputmode="decimal" value="10000" required></label>
+    <label>سعر بيع الوحدة <input name="sale" type="number" min="0.01" step="any" inputmode="decimal" value="200" required></label>
+    <label>التكلفة المتغيرة للوحدة <input name="variable" type="number" min="0" step="any" inputmode="decimal" value="120" required></label>
+    <button type="submit">احسب نقطة التعادل</button>
+   </form>
+   <output id="break-result" class="result" aria-live="polite">أدخل الأرقام واضغط احسب.</output>
+   <button type="button" class="save-result" id="save-break" disabled>احفظ نتيجة التعادل</button>
+  </section>
+ </div>
+ <section class="history" aria-labelledby="history-title">
+  <h2 id="history-title">حساباتك المحفوظة</h2>
+  <p>كل ما تحسب، دوس «احفظ النتيجة». هتلاقيها هنا لما ترجع تفتح الملف على نفس الجهاز، لو المتصفح بيسمح بالحفظ.</p>
+  <div class="actions">
+   <button type="button" id="export-excel">نزّل Excel (.xlsx)</button>
+   <button type="button" class="secondary" id="export-pdf">اطبع أو احفظ PDF</button>
+   <button type="button" class="secondary" id="backup-save">احفظ نسخة احتياطية</button>
+   <button type="button" class="secondary" id="backup-restore">رجّع حساباتك</button>
+   <input class="backup-file" type="file" id="backup-file" accept=".json,application/json" aria-label="اختار نسخة حساباتك الاحتياطية">
+   <button type="button" class="danger" id="clear-history">امسح الحسابات</button>
+  </div>
+  <p class="hint">ملف Excel فيه الأرقام الأصلية. ولـ PDF اختار «حفظ كـ PDF» من شاشة الطباعة. لو هتغيّر الموبايل أو المتصفح، احفظ نسخة احتياطية JSON واسترجعها على الجهاز الجديد. الاسترجاع بيستبدل الحسابات الحالية بعد موافقتك.</p>
+  <p id="history-status" class="status" role="status" aria-live="polite"></p>
+  <ol class="history-list" id="history-list"></ol>
+ </section>
+ <section class="print-report" id="print-report" aria-label="تقرير الحسابات المحفوظة">
+  <h1>تقرير حسابات Calculator Suite Free</h1>
+  <p>Digital Execution — سجل حساباتك المحفوظة</p>
+  <table><thead><tr><th>التاريخ</th><th>الأداة</th><th>ملخص النتيجة</th></tr></thead><tbody id="print-rows"></tbody></table>
+ </section>
+ <section class="upgrade">
+  <h2>محتاج إمكانيات إضافية؟</h2>
+  <p>بعد تجربة النسخة المجانية، يمكنك الاستفسار عن الترقية إلى Starter أو Professional. شراء مرة واحدة، والتسليم عبر واتساب بعد التأكد من التحويل. يمكنك مراجعة محتويات كل نسخة قبل الشراء.</p>
+  <a id="upgrade-link" href="https://wa.me/201011673107" target="_blank" rel="noopener noreferrer">استفسر عن الترقية عبر واتساب ↗</a>
+ </section>
+ <p class="caption">هذه الحسابات للتقدير الأولي، وليست بديلًا عن مراجعة التكلفة الفعلية والضرائب وظروف السوق.</p>
+ <footer class="foot">© 2026 Digital Execution — Calculator Suite Free. جميع الحسابات تتم محليًا على جهازك.</footer>
+</main>
+<p class="suite-source">النسخة المعروضة هنا هي نفس ملف التنزيل v1.2.0 من Digital Execution. كل الحسابات بتتم على جهازك.</p>
+<script src="/tools/calculator-suite/offline.js" defer></script>
+<script src="/tools/calculator-suite/app.js" defer></script>
+</body>
+</html>
