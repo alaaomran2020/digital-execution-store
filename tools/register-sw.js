@@ -1,6 +1,12 @@
-// Tells the visitor whether the suite is ready to work without a connection.
-// The registration is the whole feature; the badge only reports it honestly
-// instead of promising offline support the browser never granted.
+// Registers the /tools/ service worker from any free tool page.
+//
+// A visitor who lands straight on a calculator should get the same offline
+// readiness as one who walks in through /tools/, so every tool page loads this
+// file. The worker itself is scoped to /tools/ and caches only the Calculator
+// Suite and its files; nothing here can cache a catalogue or a product page.
+//
+// The badge is optional: it exists on the Calculator Suite page, which is the
+// page that reports the offline state to the visitor.
 (function () {
   var badge = document.getElementById('offline-state');
   function set(state, text) {

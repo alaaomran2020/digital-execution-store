@@ -111,6 +111,16 @@ try {
   await phone.screenshot({path: path.join(OUT, 'phone-offline.png'), fullPage: false});
   await context.setOffline(false);
 
+  // A visitor who lands straight on another free tool gets the worker too.
+  const toolPage = await context.newPage();
+  await toolPage.goto(base + '/tools/pricing-calculator/', {waitUntil: 'load'});
+  const toolScope = await toolPage.evaluate(() => navigator.serviceWorker.ready.then((registration) => registration && registration.scope));
+  ok(toolScope === base + '/tools/', `pricing calculator did not register the worker: ${toolScope}`);
+  const toolManifest = await toolPage.evaluate(() => document.querySelector('link[rel=manifest]')?.href || '');
+  ok(toolManifest === base + '/tools/manifest.webmanifest', `pricing calculator manifest wrong: ${toolManifest}`);
+  await toolPage.close();
+
+
   ok(problems.length === 0, 'page reported problems: ' + problems.join(' | '));
   console.log(`PASS ${checks} offline checks: suite opens, calculates and keeps its history with the network cut, at 1280px and 390px; screenshots in artifacts/calculator-suite-offline/`);
 } finally {

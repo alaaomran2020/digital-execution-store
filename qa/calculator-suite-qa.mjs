@@ -33,7 +33,7 @@ ok(download.includes('Calculator Suite Free v1.2.0'), 'public build version chan
 ok(!/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i.test(page), 'page must not carry an inline script under script-src self');
 ok(!/\son(?:click|change|submit|input|load)=/i.test(page), 'page must not carry inline event handlers');
 ok(/<script src="\/tools\/calculator-suite\/app\.js" defer><\/script>/.test(page), 'app script tag missing');
-ok(/<script src="\/tools\/calculator-suite\/offline\.js" defer><\/script>/.test(page), 'offline registration missing');
+ok(/<script src="\/tools\/register-sw\.js" defer><\/script>/.test(page), 'offline registration missing');
 ok(/<link rel="manifest" href="\/tools\/calculator-suite\/manifest\.webmanifest">/.test(page), 'manifest link missing');
 ok(/<link rel="canonical" href="https:\/\/digital-execution\.cc\/tools\/calculator-suite\/">/.test(page), 'canonical missing');
 ok(/<meta name="robots" content="noindex,follow">/.test(page), 'the utility page must stay noindex,follow');
@@ -60,8 +60,8 @@ const precache = [...sw.matchAll(/'(\/[^']+)'/g)].map((m) => m[1]).filter((url) 
 for (const url of precache) ok(fs.existsSync(url.slice(1)), `service worker precaches a missing file: ${url}`);
 ok(precache.includes('/tools/calculator-suite/'), 'service worker must precache the suite page');
 const scopedUrls = [...sw.matchAll(/'\/([^']+)'/g)].map((m) => '/' + m[1]).filter((url) => url !== '/tools/' && !url.startsWith('de-'));
-ok(scopedUrls.every((url) => url.startsWith('/tools/calculator-suite/') || url === '/favicon/favicon.svg'), 'worker may only name the suite files and its icon');
-ok(/register\('\/tools\/sw\.js',\s*\{scope: '\/tools\/'\}\)/.test(readText(`${PAGE_DIR}/offline.js`)), 'page must register the worker on /tools/');
+ok(scopedUrls.every((url) => url.startsWith('/tools/calculator-suite/') || ['/tools/register-sw.js', '/tools/manifest.webmanifest', '/favicon/favicon.svg'].includes(url)), 'worker may only name the suite files, the shared registrar and its icons');
+ok(/register\('\/tools\/sw\.js',\s*\{scope: '\/tools\/'\}\)/.test(readText('tools/register-sw.js')), 'the shared registrar must register the worker on /tools/');
 ok(!/caches\.put/.test(sw), 'worker must not write arbitrary responses into the cache');
 ok(!/\/products\/|\/checkout\/|\/admin\//.test(sw), 'worker must never touch store routes');
 ok(/\.strip\{/.test(css), 'page chrome styles missing');
@@ -70,5 +70,16 @@ ok(/\.strip\{/.test(css), 'page chrome styles missing');
 ok(linked.includes('href="/tools/calculator-suite/"'), 'the free tools hub must link the suite page');
 ok(linked.includes(`href="/${PUBLIC_BUILD}"`), `public pages must link the published build ${PUBLIC_BUILD}`);
 ok(fs.existsSync(PUBLIC_BUILD), 'published build missing');
+
+// 6. Every free tool page offers the same install and offline readiness.
+for (const file of ['tools/index.html', 'tools/pricing-calculator/index.html', 'tools/break-even-calculator/index.html', 'tools/inventory-health-check/index.html']) {
+  const html = readText(file);
+  ok(/<link rel="manifest" href="\/tools\/manifest\.webmanifest">/.test(html), `${file}: tools manifest link missing`);
+  ok(/<script src="\/tools\/register-sw\.js" defer><\/script>/.test(html), `${file}: shared registrar missing`);
+}
+const toolsManifest = JSON.parse(readText('tools/manifest.webmanifest'));
+ok(toolsManifest.start_url === '/tools/' && toolsManifest.scope === '/tools/', 'tools manifest start_url/scope must stay on /tools/');
+ok(fs.existsSync('tools/register-sw.js') && fs.existsSync('tools/manifest.webmanifest'), 'tools manifest or registrar missing');
+ok(!fs.existsSync(`${PAGE_DIR}/offline.js`), 'the old page-only registrar should be gone');
 
 console.log(`PASS ${checks} Calculator Suite checks: generated from ${PUBLIC_BUILD}, CSP-safe, manifest and icons real, worker scoped to /tools/, hub linked`);

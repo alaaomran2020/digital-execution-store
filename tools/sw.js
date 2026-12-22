@@ -4,13 +4,14 @@
 // store page, so it cannot make the catalogue or a product page stale. It holds
 // exactly the Calculator Suite page and the files that page needs, and anything
 // else falls through to the network untouched.
-const CACHE = 'de-tools-calculator-suite-v2';
+const CACHE = 'de-tools-calculator-suite-v3';
 const PAGE = '/tools/calculator-suite/';
 const ASSETS = [
   PAGE,
   '/tools/calculator-suite/app.js',
   '/tools/calculator-suite/suite.css',
-  '/tools/calculator-suite/offline.js',
+  '/tools/register-sw.js',
+  '/tools/manifest.webmanifest',
   '/tools/calculator-suite/manifest.webmanifest',
   '/tools/calculator-suite/icon-192.png',
   '/tools/calculator-suite/icon-512.png',

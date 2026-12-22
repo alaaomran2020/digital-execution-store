@@ -75,7 +75,7 @@ export function renderSuite() {
 </div>
 ${body}
 <p class="suite-source">النسخة المعروضة هنا هي نفس ملف التنزيل ${version} من Digital Execution. كل الحسابات بتتم على جهازك.</p>
-<script src="/tools/calculator-suite/offline.js" defer></script>
+<script src="/tools/register-sw.js" defer></script>
 <script src="/tools/calculator-suite/app.js" defer></script>
 </body>
 </html>
