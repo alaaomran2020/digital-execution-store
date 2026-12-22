@@ -74,6 +74,8 @@ try {
     await page.locator(`#${form} button[type=submit]`).click();
   };
   await fill('pricing-form', {cost: 100, shipping: 10, extra: 0, markup: 30});
+  const box = await page.evaluate(() => { const el = document.getElementById('pricing-result'); const cs = getComputedStyle(el); return {display: cs.display, clipped: el.scrollHeight - el.clientHeight}; });
+  ok(box.display === 'block' && box.clipped <= 1, `result box is inline or clipped: ${JSON.stringify(box)}`);
   const pricing = ascii(await page.locator('#pricing-result').innerText());
   ok(pricing.includes('143'), `pricing result wrong: ${pricing}`);
   await page.locator('#save-pricing').click();

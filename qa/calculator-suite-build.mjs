@@ -37,6 +37,12 @@ export function renderSuite() {
   const css = `${style.trimEnd()}
 
 /* ---- page chrome: the strip above the app and the offline state ---- */
+
+/* The download renders <output class="result"> as an inline box, so a four-line
+   result is sliced by its own border and loses the top of each line. On the page
+   the result is a block. The download keeps the flaw until the next approved
+   build carries the same one-line rule. */
+.result{display:block}
 .strip{max-width:1030px;margin:auto;padding:14px 18px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:13px}
 .strip a{color:#a9c6d6;text-decoration:none;border-bottom:1px solid #2c4a5c;padding-bottom:2px}
 .strip a:hover,.strip a:focus-visible{color:#eff9ff;border-color:#81ecd4}
