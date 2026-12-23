@@ -1,0 +1,56 @@
+# Offline tools QA for the Digital Execution store.
+#
+# Copy this file to .github/workflows/tools-offline-qa.yml. It is a complete
+# workflow on its own: name, triggers, one job. Nothing in it needs editing after
+# the copy — every command is a file that exists in this repository and was run
+# locally before it was written down.
+#
+# Why it is not already there: the token Instinct pushes with has Contents write
+# and no `workflow` scope, and GitHub refuses any push that adds or changes a file
+# under .github/workflows/ without it. The owner can add the file from the GitHub
+# web editor or the GitHub app, or issue a token with workflow scope.
+#
+# The existing store-qa.yml keeps the front-end and SEO suites. This job adds the
+# four checks the free tools landed with, so a regression in the offline promise
+# fails on the pull request instead of in a visitor's browser.
+name: Tools offline QA
+
+"on":
+  pull_request:
+  push:
+    branches: [main, production]
+
+permissions:
+  contents: read
+
+jobs:
+  tools-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The Calculator Suite page is generated, CSP-safe and scoped to /tools/
+        run: node qa/calculator-suite-qa.mjs
+      - name: The registry drift checks stay clean on a CRLF checkout
+        run: node qa/line-endings-qa.mjs
+      - name: Install Chrome for the suites that drive it
+        run: sudo apt-get update && sudo apt-get install -y google-chrome-stable
+      - name: Install the isolated browser dependency
+        run: npm install --no-save --ignore-scripts --package-lock=false playwright@1.56.1
+      - name: Every free tool page loads its manifest under the site CSP
+        run: node qa/manifest-csp-qa.mjs
+      - name: The suite opens, calculates and keeps its history with the network cut
+        run: node qa/calculator-suite-offline-qa.mjs
+      - name: Every commerce page explains itself without a backend
+        run: node qa/static-mode-qa.mjs
+      - name: Upload the offline screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tools-offline-qa
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
