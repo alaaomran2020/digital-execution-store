@@ -30,20 +30,33 @@
   for (const link of document.querySelectorAll('[data-service]')) {
     link.addEventListener('click', () => {
       document.querySelector('#brief-service').value = link.dataset.service;
+      invalidateBrief();
     });
   }
   const form = document.querySelector('#ds-brief-form');
   const copy = document.querySelector('#ds-brief-copy');
   const copyStatus = document.querySelector('#ds-copy-status');
+  const result = document.querySelector('#ds-brief-result');
+  const sendEmail = document.querySelector('#ds-send-email');
+  // Ported from staging (#143): a generated brief must be invalidated once
+  // its fields change, so stale text/links are never sent by mistake.
+  const invalidateBrief = () => {
+    result.hidden = true;
+    copy.value = '';
+    sendEmail.href = sendEmail.href.split('?')[0];
+    copyStatus.textContent = '';
+  };
+  form.addEventListener('input', invalidateBrief);
+  form.addEventListener('change', invalidateBrief);
   form.addEventListener('submit', event => {
     event.preventDefault();
     const values = new FormData(form);
     const body = `مرحبًا فريق Digital Execution،\n\nاسم المشروع: ${values.get('project').trim()}\nنوع التصميم: ${values.get('service')}\n\nتفاصيل المشروع:\n${values.get('details').trim()}\n\nأرغب في مناقشة النطاق والمخرجات والتكلفة والمدة قبل التنفيذ.`;
     copy.value = body;
     copyStatus.textContent = '';
-    document.querySelector('#ds-send-email').href = `mailto:contact@digital-execution.cc?subject=${encodeURIComponent('طلب تصميم — ' + values.get('service'))}&body=${encodeURIComponent(body)}`;
-    document.querySelector('#ds-brief-result').hidden = false;
-    document.querySelector('#ds-send-email').focus();
+    sendEmail.href = `mailto:contact@digital-execution.cc?subject=${encodeURIComponent('طلب تصميم — ' + values.get('service'))}&body=${encodeURIComponent(body)}`;
+    result.hidden = false;
+    sendEmail.focus();
   });
   document.querySelector('#ds-copy-brief').addEventListener('click', async () => {
     try {
