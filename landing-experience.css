@@ -54,7 +54,7 @@
 .landing-endcap-actions .dept-link{flex:1}
 @media(max-width:1000px){.landing-spotlight-grid{grid-template-columns:1fr}.landing-results-copy h3{max-width:none}.landing-endcap{align-items:stretch;flex-direction:column}.landing-endcap-actions{min-width:0}}
 @media(max-width:730px){.landing-proof-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.landing-steps{grid-template-columns:1fr}.landing-journey{padding:20px}.landing-faq-list{grid-template-columns:1fr}}
-@media(max-width:480px){.landing-proof-item{min-height:90px;padding:12px 8px}.landing-proof-item span{font-size:.74rem}.landing-demo{padding:17px;border-radius:18px}.landing-demo-fields{grid-template-columns:1fr;gap:13px}.landing-demo-results{grid-template-columns:1fr}.landing-demo-results>div{min-height:80px}.landing-spotlight-grid{gap:16px}.landing-endcap{padding:26px 20px}.landing-endcap-actions{flex-direction:column}.landing-endcap-actions .dept-link{width:100%}}
+@media(max-width:480px){.landing-proof-item{min-height:90px;padding:12px 8px}.landing-proof-item span{font-size:.78rem}.landing-demo{padding:17px;border-radius:18px}.landing-demo-fields{grid-template-columns:1fr;gap:13px}.landing-demo-results{grid-template-columns:1fr}.landing-demo-results>div{min-height:80px}.landing-spotlight-grid{gap:16px}.landing-endcap{padding:26px 20px}.landing-endcap-actions{flex-direction:column}.landing-endcap-actions .dept-link{width:100%}}
 @media(prefers-reduced-motion:reduce){.landing-demo,.landing-steps li{transition:none!important}}
 
 /* Free-tools hero: one column that hugs its copy instead of a half-empty panel. */
@@ -65,3 +65,10 @@
    tint to clear AA, while the light sections keep the darker accent. */
 .premium-site .landing-endcap .dept-kicker{color:#a9c4ff}
 .premium-site .landing-endcap .dept-kicker:before{background:#a9c4ff}
+/* Mobile polish: logical RTL insets, calmer Arabic line-height, 44px text link. */
+.landing-checks li{line-height:1.85}
+.landing-checks li:before{right:auto;inset-inline-start:0}
+.landing-steps p{line-height:1.85}
+.landing-faq-list summary{padding-inline-end:49px;overflow-wrap:anywhere}
+.landing-faq-list summary:after{left:auto;inset-inline-end:19px}
+.landing-text-link{display:inline-flex;align-items:center;min-height:44px}

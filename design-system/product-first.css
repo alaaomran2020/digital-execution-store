@@ -282,3 +282,35 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
   .pf-hero-copy>.pf-shots{order:5;margin-top:var(--ds-space-4)}
   .pf-hero-copy>.pf-how{order:6}
 }
+/* ---------- mobile polish: readable Arabic, 44px actions, no clipped foot ----------
+   The card foot used to stay on one line (price + order + details), which is
+   wider than a 2- or 3-column card: the details link could clip. Price gets
+   its own row and the actions share a full-width row until cards are wide. */
+.pf-home-note{display:inline-flex;align-items:center;min-height:30px;margin-top:10px;padding:3px 12px;border:1px solid var(--ds-sand-line);border-radius:var(--ds-radius-pill);background:var(--ds-sand);color:var(--ds-terracotta-ink);font-size:12.5px;font-weight:600;line-height:1.7}
+.pf-head h1,.pf-head h2{letter-spacing:normal;line-height:1.38}
+.pf-head p{line-height:1.85}
+.pf-all{min-height:44px;padding-inline:6px}
+.pf-card-body{gap:6px;padding:12px 13px 13px}
+h2.pf-card-name{font-size:15px;line-height:1.55;letter-spacing:normal}
+h2.pf-card-name a{display:flex;align-items:center;min-height:44px}
+p.pf-card-line{font-size:13px;line-height:1.75}
+.pf-card-aud{font-size:12.5px;line-height:1.7}
+.pf-card-trust li{font-size:11.5px;line-height:1.7;padding:2px 8px}
+.pf-card-tag{font-size:11.5px;line-height:1.6;padding:4px 10px}
+.pf-card-foot{flex-wrap:wrap;row-gap:10px;padding-top:10px;border-top:1px solid var(--ds-border)}
+.pf-price{font-size:16px;letter-spacing:normal}
+.pf-price small{font-size:11.5px}
+.pf-card-actions{width:100%;justify-content:space-between}
+.pf-card-actions .pf-card-cta{min-height:44px;padding:8px 16px;font-size:13px}
+.pf-card-more{display:inline-flex;align-items:center;min-height:44px;padding-inline:8px;font-size:13px}
+.pf-filter{min-height:44px}
+.pf-clear{width:44px;height:44px;flex:none}
+.pf-all:focus-visible,.pf-card-more:focus-visible,.pf-filter:focus-visible,.pf-clear:focus-visible,h2.pf-card-name a:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px;border-radius:6px}
+@media(min-width:1280px){
+  .pf-card-foot{flex-wrap:nowrap}
+  .pf-card-actions{width:auto;justify-content:flex-end}
+}
+@media(hover:none){
+  .pf-card:hover{transform:none;box-shadow:none}
+  .pf-card:hover .pf-card-media img{transform:none}
+}

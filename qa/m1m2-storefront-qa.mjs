@@ -14,7 +14,7 @@ const former=fs.statSync("styles.css").size+fs.statSync("brand.css").size+fs.sta
 pass(lightweight<=43000,"Home/tools CSS budget exceeded 43KB; currently "+lightweight);
 pass(lightweight/former<0.5,"M1 did not reduce CSS by at least 50%");
 for (const [name,html] of [["home",home],["tools",tools]]){
-  pass(html.includes('href="/site-premium.css?v=20261020-site"'),name+" missing scoped stylesheet");
+  pass(/href="\/site-premium\.css\?v=[^"]+"/.test(html),name+" missing scoped stylesheet");
   pass(!html.includes('href="/styles.css"') && !html.includes('href="/brand.css"') && !html.includes('href="/sections.css"'),name+" loads old CSS bundle");
   pass(html.includes('href="/downloads/Calculator_Suite_Free_v1.2.0.txt"') && html.includes('download="Calculator_Suite_Free_v1.2.0.html"'),name+" free download missing");
   pass(html.includes('class="skip-link"') && html.includes('id="main"'),name+" missing keyboard shortcut");
@@ -37,7 +37,7 @@ pass(paid.productsVisible ? read("products/index.html").includes('data-catalog-s
 // Premium free-first landing: interactive example is client-only; commercial catalog stays paused.
 const landingCss=read("landing-experience.css");
 const landingJs=read("landing-experience.js");
-pass(home.includes('href="/landing-experience.css?v=20261011-v1"'),"Landing stylesheet missing");
+pass(/href="\/landing-experience\.css\?v=[^"]+"/.test(home),"Landing stylesheet missing");
 pass(home.includes('src="/landing-experience.js?v=20261011-v1"'),"Landing interactive script missing");
 for(const id of ["landing-cost","landing-markup","landing-price","landing-profit","landing-steps-title","landing-faq-title"]){
   pass(home.includes('id="'+id+'"'),"Landing interactive/section identifier missing: "+id);
