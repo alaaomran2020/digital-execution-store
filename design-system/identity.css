@@ -67,7 +67,7 @@
   }
   .ds-eyebrow,
   .dept-kicker {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 }
 
@@ -181,4 +181,16 @@ body.premium-site .dept-kicker::before {
   transform: rotate(45deg);
   width: 7px;
   height: 7px;
+}
+
+/* The lattice band under the header adds 10px to the injected header, so pages
+   loading this layer reserve it too (25+79+10 desktop, 25+71+10 mobile);
+   header.css alone keeps the 105/97 reserve for pages without the band. */
+body > header:empty {
+  min-height: 114px;
+}
+@media (max-width: 900px) {
+  body > header:empty {
+    min-height: 106px;
+  }
 }
