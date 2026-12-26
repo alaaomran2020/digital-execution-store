@@ -377,12 +377,24 @@ function homeFirstScreen() {
   const paused = read('qa/templates/home-first-screen.paused.tpl').trimEnd();
   if (!visible) return `${HEAD_START}\n${paused}\n${HEAD_END}`;
   const cards = published.map((product) => catalogCard(product, '')).join('\n') + '\n';
+  const chips = [
+    `<button class="pf-filter" type="button" data-home-filter="all" aria-pressed="true">الكل <b>${published.length}</b></button>`,
+    ...groupByFamily(published).map(({family, items}) => `<button class="pf-filter" type="button" data-home-filter="${family.key}" aria-pressed="false">${esc(family.label)} <b>${items.length}</b></button>`),
+  ].join('');
   return `${HEAD_START}
 ${STATS_META}
 <section class="pf-home-top" aria-labelledby="store-title">
 <div class="pf-head"><div><h1 id="store-title">منتجات جاهزة لشغلك</h1><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
-<div class="pf-grid">
+<div class="pf-toolbar" data-home-catalog>
+<div class="pf-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg><label class="pf-search-label" for="homeCatalogSearch">ابحث في المنتجات</label><input id="homeCatalogSearch" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على منتج أو شغلانة…"><button class="pf-clear" type="button" data-home-clear aria-label="مسح البحث">×</button></div>
+<div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
+<label class="pf-sort">رتّب<select id="homeCatalogSort" aria-label="ترتيب المنتجات"><option value="featured">المميزة</option><option value="price-asc">السعر: من الأقل</option><option value="price-desc">السعر: من الأعلى</option><option value="name">الاسم</option></select></label>
+</div>
+<p class="pf-count" aria-live="polite"><span data-home-count>${published.length} منتج</span></p>
+<p class="pf-empty" data-home-empty hidden>مفيش منتج مطابق لبحثك. <button type="button" data-home-reset>اعرض الكل</button></p>
+<div class="pf-grid" data-home-grid>
 ${cards}</div>
+<dialog class="pf-preview" id="homePreview" aria-labelledby="homePreviewName"><button class="pf-preview-close" type="button" data-preview-close aria-label="إغلاق المعاينة">×</button><div class="pf-preview-media"></div><h2 id="homePreviewName"></h2><p class="pf-preview-line"></p><p class="pf-preview-aud"></p><ul class="pf-card-trust pf-preview-trust"></ul><div class="pf-card-foot"><span class="pf-price pf-preview-price"></span><span class="pf-card-actions"><a class="ds-btn ds-btn--primary pf-preview-order" target="_blank" rel="noopener noreferrer">اطلب على واتساب</a><a class="pf-card-more pf-preview-more">التفاصيل الكاملة</a></span></div></dialog>
 </section>
 ${HEAD_END}`;
 }
