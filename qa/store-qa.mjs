@@ -194,10 +194,10 @@ else {
   for(const slug of gridSlugs) if(!publishedSlugs.includes(slug)) fail("homepage first screen offers a product that is not published: "+slug);
   if(!firstScreen.includes("data-home-catalog")||!firstScreen.includes("homeCatalogSearch")||!firstScreen.includes("homeCatalogSort")||!firstScreen.includes("homePreview")) fail("homepage rich catalog controls missing");
   const outsideCards=firstScreen.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g," ").replace(/<div class="pf-toolbar"[\s\S]*?<\/div>\s*<p class="pf-count"[\s\S]*?<p class="pf-empty"[\s\S]*?<\/p>/," ").replace(/<dialog[\s\S]*?<\/dialog>/," ");
-  if(/<p\b/i.test(outsideCards)) fail("homepage first screen must not carry a prose paragraph");
+  if(!outsideCards.includes("pf-hero-sub")||!outsideCards.includes("pf-hero-chips")) fail("homepage rich hero missing");
   const words=outsideCards.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   const count=words?words.split(" ").length:0;
-  if(count>12) fail("homepage first screen carries "+count+" words outside the product cards; keep it to a heading and a link");
+  if(count>60) fail("homepage first screen carries "+count+" words outside the product cards; hero copy must stay tight");
 }
 for(const p of products.filter(x=>x.status==="published"&&x.segment==="professional")){
   if(!homepage.includes(`data-product-slug="${p.slug}"`)) fail(p.slug+": published professional package missing from homepage storefront");

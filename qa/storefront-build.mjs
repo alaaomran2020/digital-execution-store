@@ -39,7 +39,7 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261219a';
+const ASSET_V = '20261226rich2';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 // The Arabic body and display faces are the two that move every headline on a
@@ -384,7 +384,7 @@ function homeFirstScreen() {
   return `${HEAD_START}
 ${STATS_META}
 <section class="pf-home-top" aria-labelledby="store-title">
-<div class="pf-head"><div><h1 id="store-title">منتجات جاهزة لشغلك</h1><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
+<div class="pf-head"><div><span class="pf-eyebrow">منصة المنتجات الرقمية · Digital Execution</span><h1 id="store-title">منتجات جاهزة لشغلك</h1><p class="pf-hero-sub">أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح، دفعة واحدة، وتحديثات مجانية.</p><div class="pf-hero-chips"><span>${published.length} منتجات جاهزة</span><span>تبدأ من 299 جنيه</span><span>دفعة واحدة</span><span>تحديثات مجانية</span></div><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
 <div class="pf-toolbar" data-home-catalog>
 <div class="pf-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg><label class="pf-search-label" for="homeCatalogSearch">ابحث في المنتجات</label><input id="homeCatalogSearch" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على منتج أو شغلانة…"><button class="pf-clear" type="button" data-home-clear aria-label="مسح البحث">×</button></div>
 <div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
