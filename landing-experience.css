@@ -72,3 +72,5 @@
 .landing-faq-list summary{padding-inline-end:49px;overflow-wrap:anywhere}
 .landing-faq-list summary:after{left:auto;inset-inline-end:19px}
 .landing-text-link{display:inline-flex;align-items:center;min-height:44px}
+
+.pf-sort{display:flex;align-items:center;gap:8px}.pf-sort select,.pf-empty button{min-height:44px;padding:8px 14px;border:1px solid var(--ds-border);border-radius:999px;background:var(--ds-surface);font:inherit}.pf-empty{padding:20px;text-align:center;color:var(--ds-muted)}.pf-empty button{cursor:pointer}.pf-preview-btn{border:0;background:none;cursor:pointer;font:inherit;min-height:44px}.pf-preview{position:relative;border:0;border-radius:20px;padding:20px;max-width:min(560px,92vw);width:100%}.pf-preview::backdrop{background:rgba(10,14,24,.55)}.pf-preview-media img{width:100%;height:auto;border-radius:14px;display:block}.pf-preview-close{position:absolute;inset-inline-end:14px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--ds-surface);font-size:22px;cursor:pointer}

@@ -38,7 +38,9 @@ pass(paid.productsVisible ? read("products/index.html").includes('data-catalog-s
 const landingCss=read("landing-experience.css");
 const landingJs=read("landing-experience.js");
 pass(/href="\/landing-experience\.css\?v=[^"]+"/.test(home),"Landing stylesheet missing");
-pass(home.includes('src="/landing-experience.js?v=20261011-v1"'),"Landing interactive script missing");
+pass(/src="\/landing-experience\.js\?v=[^"]+"/.test(home),"Landing interactive script missing");
+pass(home.includes('id="homeCatalogSearch"')&&home.includes('id="homeCatalogSort"')&&home.includes('id="homePreview"'),"Rich home catalog controls missing");
+pass(landingJs.includes("homeCatalogSearch")&&landingJs.includes("data-home-filter")&&landingJs.includes("showModal"),"Rich home catalog behavior missing");
 for(const id of ["landing-cost","landing-markup","landing-price","landing-profit","landing-steps-title","landing-faq-title"]){
   pass(home.includes('id="'+id+'"'),"Landing interactive/section identifier missing: "+id);
 }

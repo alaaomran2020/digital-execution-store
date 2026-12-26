@@ -192,7 +192,8 @@ else {
   const publishedSlugs=products.filter(p=>p.status==="published").map(p=>p.slug);
   for(const slug of publishedSlugs) if(!gridSlugs.has(slug)) fail("homepage first screen is missing product "+slug);
   for(const slug of gridSlugs) if(!publishedSlugs.includes(slug)) fail("homepage first screen offers a product that is not published: "+slug);
-  const outsideCards=firstScreen.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g," ");
+  if(!firstScreen.includes("data-home-catalog")||!firstScreen.includes("homeCatalogSearch")||!firstScreen.includes("homeCatalogSort")||!firstScreen.includes("homePreview")) fail("homepage rich catalog controls missing");
+  const outsideCards=firstScreen.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g," ").replace(/<div class="pf-toolbar"[\s\S]*?<\/div>\s*<p class="pf-count"[\s\S]*?<p class="pf-empty"[\s\S]*?<\/p>/," ").replace(/<dialog[\s\S]*?<\/dialog>/," ");
   if(/<p\b/i.test(outsideCards)) fail("homepage first screen must not carry a prose paragraph");
   const words=outsideCards.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   const count=words?words.split(" ").length:0;
