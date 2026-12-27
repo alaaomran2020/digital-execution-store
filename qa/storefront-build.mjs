@@ -257,7 +257,7 @@ ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions">${cartAction}${freeAction}<a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 <div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وبعد التحقق اليدوي من الدفع هنبعتلك رابط التحميل على واتساب.</li></ol></div>
-${selfService ? selfService + '\n' : ''}
+
 </div>
 </div></div></section>
 ${whyBlock}
@@ -267,7 +267,7 @@ ${productWalkthrough(product, story)}
 <h2>الدفع والتحويل</h2>
 <div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">انسخ الرقم</button></div>
 <p class="pf-release">${release(product)}</p>
-</div>
+${selfService ? selfService + '\n' : ''}</div>
 <div class="pf-buy-cta">
 <a id="waBtn" class="ds-btn ds-btn--primary pf-wa" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="checkout">اطلب على واتساب — ${price} جنيه</a>
 <p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
