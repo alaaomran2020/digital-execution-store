@@ -90,6 +90,7 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
   const demo = product.demo_url
     ? `<a class="ds-btn" href="${esc(product.demo_url)}" target="_blank" rel="noopener noreferrer" data-track="demo_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">جرّب النسخة التجريبية</a>`
     : '';
+  const selfService = product.demo_url ? `<p class="ds-small pf-self-service">تبدأ بنفسك في 3 خطوات: (1) جرّب النسخة التجريبية ببيانات تجريبية جاهزة. (2) بعد الاستلام افتح الملف وجرّب بيانات الـDemo. (3) امسح البيانات التجريبية واكتب أصنافك. ده منتج Self-Service: مش محتاج شرح أو دعم فردي عشان تبدأ، ومعاه دليل استخدام عربي.</p>` : '';
   const facts = (product.market?.differentiation || []).slice(0, 4).map((item) => `<li>${esc(item)}</li>`).join('');
   // The three things a buyer reads before deciding, in plain words: the problem,
   // what is inside, and what they will be doing in the first ten minutes.
@@ -138,7 +139,7 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
   const billing = product.commerce?.billing === 'one_time' ? `لأ. ${price} جنيه مرة واحدة.` : `طريقة الدفع: ${product.commerce?.billing || 'حسب صفحة الدفع'}.`;
   const license = product.trust?.license || {};
   const faq = [
-    ['إزاي أستلم المنتج؟', 'أول ما أتأكد من التحويل، رابط التحميل بيظهر في صفحة طلبك لوحده.'],
+    ['إزاي أستلم المنتج؟', 'اطلب على واتساب، وحوّل على فودافون كاش، وابعت صورة التحويل. بعد التحقق اليدوي من الدفع، رابط التحميل بيتبعتلك على واتساب.'],
     ['فيه اشتراك شهري؟', billing],
     ['التحديثات؟', product.delivery?.update_policy || ''],
     ['الترخيص؟', license.type ? (license.resell_allowed ? `ترخيص ${license.type}، ويسمح بإعادة البيع.` : `ترخيص ${license.type}، وإعادة البيع أو التوزيع غير مسموح.`) : ''],
@@ -221,7 +222,7 @@ ${heroBlank ? '' : `<figure class="pf-media">${hero}</figure>`}
 ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions">${cartAction}${freeAction}<a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
-<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وأول ما أتأكد منها رابط التحميل بيظهر في صفحة طلبك.</li></ol></div>
+<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وبعد التحقق اليدوي من الدفع هنبعتلك رابط التحميل على واتساب.</li></ol></div>
 ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 </div>
 </div></div></section>
@@ -230,7 +231,7 @@ ${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
 <h2>الدفع والتحويل</h2>
 <div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">انسخ الرقم</button></div>
 <p class="pf-release">${release(product)}</p>
-</div>
+${selfService ? selfService + '\n' : ''}</div>
 <div class="pf-buy-cta">
 <a id="waBtn" class="ds-btn ds-btn--primary pf-wa" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="checkout">اطلب على واتساب — ${price} جنيه</a>
 <p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
@@ -308,7 +309,7 @@ ${STATS_META}
 ${header}
 <main id="main">
 <section class="pf-catalog"><div class="ds-container">
-<div class="pf-head"><div><h1>المنتجات</h1><p>كل منتج جاهز تشتغل بيه على طول. سعر واحد، دفعة واحدة، والتسليم بعد تأكيد التحويل: رابط التحميل بيظهر في صفحة طلبك.</p></div></div>
+<div class="pf-head"><div><h1>المنتجات</h1><p>كل منتج جاهز تشتغل بيه على طول. سعر واحد، دفعة واحدة، والتسليم بعد التحقق اليدوي من الدفع: رابط التحميل بيتبعت على واتساب.</p></div></div>
 <div class="pf-toolbar" data-catalog-search>
 <div class="pf-search">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
@@ -319,7 +320,7 @@ ${header}
 <div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
 </div>
 <p class="pf-count" id="catalogSearchStatus" aria-live="polite"><span data-catalog-count>${list.length} منتج</span></p>
-<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وأول ما أتأكد منها رابط التحميل بيظهر في صفحة طلبك.</li></ol></div>
+<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وبعد التحقق اليدوي من الدفع هنبعتلك رابط التحميل على واتساب.</li></ol></div>
 <div class="pf-sections">
 ${sections}
 </div>
