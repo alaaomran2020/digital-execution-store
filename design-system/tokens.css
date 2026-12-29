@@ -28,39 +28,39 @@
   --ds-bg:#f5f5f6;
   --ds-surface:#ffffff;
   --ds-surface-2:#ecedef;
-  --ds-surface-3:#e2e4e8;
+  --ds-surface-3:#e2e4e9;
   --ds-ink:#1e242d;
-  --ds-ink-strong:#151920;
-  --ds-muted:#556487;
-  --ds-primary:#1859f8;
-  --ds-primary-strong:#0d44cc;
-  --ds-accent:#1a4ce0;
-  --ds-border:#d5d8dd;
-  --ds-border-strong:#d6c3ad;
+  --ds-ink-strong:#15191f;
+  --ds-muted:#53648d;
+  --ds-primary:#1458fd;
+  --ds-primary-strong:#0240d7;
+  --ds-accent:#0b4ae7;
+  --ds-border:#d5d8de;
+  --ds-border-strong:#bcc6e1;
   --ds-success:#13765d;
   --ds-danger:#b42332;
   --ds-warn:#9f5b04;
-  --ds-focus:#476ffd;
+  --ds-focus:#3a71fd;
   --ds-on-primary:#ffffff;
-  --ds-selection:#dbe5ff;
-  --ds-btn-ink:#214087;
-  --ds-btn-ghost-ink:#194fd1;
-  --ds-ink-on-light:#1c212a;
+  --ds-selection:#e3e5eb;
+  --ds-btn-ink:#1a3e93;
+  --ds-btn-ghost-ink:#0b4ae1;
+  --ds-ink-on-light:#1c2129;
 
   /* Egyptian identity: warm sand and terracotta over the brand navy.
      Sand is a surface, terracotta is an accent; neither replaces the navy. */
-  --ds-sand:#e6e8eb;
-  --ds-sand-2:#dadde1;
-  --ds-sand-line:#e6d7c3;
-  --ds-sand-glow:#e0e2e580;
-  --ds-terracotta:#955725;
-  --ds-terracotta-ink:#7c481d;
-  --ds-terracotta-soft:#b7773d;
+  --ds-sand:#e6e8ec;
+  --ds-sand-2:#dadde2;
+  --ds-sand-line:#d1d9ef;
+  --ds-sand-glow:#e0e2e680;
+  --ds-terracotta:#2f5cd9;
+  --ds-terracotta-ink:#204abf;
+  --ds-terracotta-soft:#6482d5;
   --ds-navy:#171b22;
   --ds-navy-2:#212832;
-  --ds-on-navy:#e1e3e6;
-  --ds-shadow-card:0 12px 28px #20397410;
-  --ds-shadow-hover:0 8px 22px #1859f81a;
+  --ds-on-navy:#e1e3e7;
+  --ds-shadow-card:0 12px 28px #1a377e10;
+  --ds-shadow-hover:0 8px 22px #1458fd1a;
 
   /* Space */
   --ds-space-1:4px;
@@ -79,9 +79,9 @@
   --ds-radius-pill:999px;
 
   /* Elevation */
-  --ds-shadow-sm:0 5px 14px #1859f820;
-  --ds-shadow:0 18px 45px #2039740c;
-  --ds-shadow-lg:0 24px 50px #1a357616;
+  --ds-shadow-sm:0 5px 14px #1458fd20;
+  --ds-shadow:0 18px 45px #1a377e0c;
+  --ds-shadow-lg:0 24px 50px #14338016;
 
   /* Layout */
   --ds-container:1180px;
@@ -131,14 +131,14 @@
   --ds-leading-display:1.24;
   --ds-radius-xs:8px;
   --ds-radius-xl:20px;
-  --ds-cover-from:#0f3389;
-  --ds-cover-to:#1a4ce0;
+  --ds-cover-from:#063095;
+  --ds-cover-to:#0b4ae7;
   --ds-gradient-brand:linear-gradient(135deg,var(--ds-cover-from),var(--ds-cover-to));
   --ds-gradient-soft:linear-gradient(180deg,var(--ds-surface),var(--ds-surface-2));
-  --ds-gradient-bundle:linear-gradient(140deg,#0f3389,#1a4ce0);
-  --ds-gradient-os:linear-gradient(140deg,#252d38,#1859f8);
-  --ds-gradient-software:linear-gradient(140deg,#303948,#1166f7);
-  --ds-ring:0 0 0 3px #1859f833;
+  --ds-gradient-bundle:linear-gradient(140deg,#063095,#0b4ae7);
+  --ds-gradient-os:linear-gradient(140deg,#252d38,#1458fd);
+  --ds-gradient-software:linear-gradient(140deg,#303947,#2163fd);
+  --ds-ring:0 0 0 3px #1458fd33;
   --ds-shadow-bar:0 10px 30px #1e242d1f;
   --ds-chip-bg:var(--ds-surface);
   --ds-chip-ink:var(--ds-ink);
