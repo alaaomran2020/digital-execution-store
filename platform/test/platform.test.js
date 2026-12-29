@@ -23,3 +23,4 @@ test("admin guard + upsert",async()=>{const s=C.seedState();await C.register(s,"
 import{HTML}from"../src/ui.js";
 test("ui arabic egyptian only, no english toggle",()=>{assert.match(HTML,/Digital Execution/);assert.match(HTML,/#fbf7f0/);assert.match(HTML,/#a84a26/);assert.match(HTML,/alexandria-arabic-700/);assert.match(HTML,/أدوات عملية\. أفكار واضحة/);assert.match(HTML,/حط في السلة/);assert.doesNotMatch(HTML,/toggleLang|EN \/ عربي|Work faster/);});
 test("inline script parses",()=>{const s=HTML.match(/<script>([\s\S]*)<\/script>/)[1];assert.doesNotThrow(()=>new Function(s));});
+test("professional header/footer",()=>{assert.match(HTML,/mainNav/);assert.match(HTML,/toggleNav/);assert.match(HTML,/fgrid/);assert.match(HTML,/ليه تختارنا/);assert.match(HTML,/contact@digital-execution\.cc/);assert.match(HTML,/ارجع لفوق/);});

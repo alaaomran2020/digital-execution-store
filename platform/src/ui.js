@@ -77,11 +77,42 @@ dialog::backdrop{background:#081426aa}
 .empty{grid-column:1/-1;text-align:center;padding:44px 20px;background:#fff;border:1.5px dashed #c9d6e6;border-radius:20px;color:var(--muted)}
 @media(max-width:900px){.hgrid{grid-template-columns:1fr;padding:42px 20px}.panel{display:none}.acctwrap{grid-template-columns:1fr}nav{display:none}}
 @media(max-width:560px){.hgrid{padding:36px 16px 40px}.hero h1{font-size:30px}.stats{gap:18px}.stats b{font-size:21px}.badge{font-size:12.5px}.grid{grid-template-columns:1fr}.search{flex-wrap:wrap}.search select{max-width:none;flex:1}.search button{flex:1}.stats{gap:22px}.logo small{display:none}.hwrap{padding:10px 14px}main{padding-inline:14px}.hero p{font-size:16px}}
+
+.hactions{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.acctbtn{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.acctbtn:hover{border-color:#d8c9ae;background:#fffdf8}
+.burger{display:none;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;width:44px;height:44px;padding:0;font-size:20px}
+nav a.active{background:var(--sand);color:var(--terra-ink)}
+.announce .trust{display:flex;gap:18px;align-items:center}
+.announce .trust b{color:var(--terra-ink)}
+footer{position:relative;overflow:hidden}
+footer:before{content:"";display:block;height:10px;background:repeating-linear-gradient(45deg,#a84a2644 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#a84a2644 0 2px,transparent 2px 14px)}
+.fgrid{max-width:1220px;margin:auto;padding:56px 20px 34px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:38px}
+.fbrand .logo{color:#fff}.fbrand .logo small{color:#cbbfa8}
+.fbrand p{color:#d8c9ae;max-width:360px;margin:16px 0 0;font-size:15px}
+.fcol h4{margin:4px 0 14px;color:#fff;font-size:16px;font-family:"DE Display",sans-serif;position:relative;padding-bottom:9px}
+.fcol h4:after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:34px;height:3px;border-radius:2px;background:var(--terra)}
+.fcol a{color:#d8c9ae;text-decoration:none;display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+.fcol a:before{content:"";width:6px;height:6px;background:#a84a26;transform:rotate(45deg);flex:none}
+.fcol a:hover{color:#fff}
+.ftrust{display:grid;gap:10px}
+.ftrust div{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;padding:12px 14px;color:#eadfc9;font-size:14.5px}
+.ftrust b{color:#fff;display:block;font-size:15px}
+.fbottom{border-top:1px solid #ffffff1c}
+.fbottom .hwrap{padding:18px 20px;justify-content:space-between;color:#cbbfa8;font-size:13.5px;flex-wrap:wrap}
+.fbottom a{color:#eadfc9;text-decoration:none;font-weight:700}
+@media(max-width:900px){.burger{display:grid;place-items:center}.acctbtn{display:none}
+ nav{position:absolute;top:100%;inset-inline:12px;margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 55px #233b6826;padding:10px;flex-direction:column;gap:2px}
+ nav.open{display:flex}nav a{padding:13px 16px;font-size:16px}
+ .fgrid{grid-template-columns:1fr 1fr;padding:44px 20px 28px}}
+@media(max-width:560px){.announce .trust span:not(:first-child){display:none}.announce span:last-child{display:none}
+ .fgrid{grid-template-columns:1fr;gap:28px;padding:40px 16px 24px}.fbottom .hwrap{justify-content:center;text-align:center}
+ .logo b{font-size:16px}.cartbtn{padding:10px 14px}}
 </style></head><body>
-<header><div class="announce"><div class="hwrap"><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
-<a class="logo" href="#"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
-<nav><a href="#store">المنتجات</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a><a href="#how">إزاي بنشتغل؟</a><a href="#account">حسابك</a></nav>
-<button class="cartbtn" onclick="showCart()">سلتك <span id="cc">٠</span></button>
+<header><div class="announce"><div class="hwrap"><span class="trust"><span><b>✓</b> أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span>دفعة واحدة</span><span>تنزيل آمن من حسابك</span></span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
+<a class="logo" href="#" aria-label="Digital Execution — الرئيسية"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
+<nav id="mainNav" aria-label="التنقل الرئيسي"><a href="#store" class="active">المنتجات</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a><a href="#how">إزاي بنشتغل؟</a></nav>
+<div class="hactions"><a class="btn acctbtn" href="#account">حسابك</a><button class="cartbtn" onclick="showCart()" aria-label="افتح سلتك">سلتك <span id="cc">٠</span></button><button class="burger" onclick="toggleNav()" aria-label="افتح القائمة" aria-expanded="false" id="burger">☰</button></div>
 </div></header>
 <div class="hero"><div class="hgrid"><div>
 <span class="badge"><i></i> جاهز للشغل على طول — من غير شرح ولا تعقيد</span>
@@ -113,11 +144,13 @@ dialog::backdrop{background:#081426aa}
 <div class="plain"><h3>ليه تعمل حساب؟</h3><ul class="feats"><li>روابط تنزيل منتجاتك محفوظة ومؤمّنة</li><li>فواتيرك وسجل مشترياتك في أي وقت</li><li>تكمل شراءك من أي جهاز</li></ul></div></div></section>
 <section id="adminSec" hidden><div class="shead"><h2>لوحة الإدارة</h2></div><div class="plain" id="admin" style="margin-top:0"></div></section>
 </main>
-<footer><div class="fwrap">
-<div><b dir="ltr">Digital Execution</b><p style="max-width:340px">منتجات وأدوات رقمية عملية، معمولة عشان تشتغل لوحدها وتوفر وقتك.</p></div>
-<div><b style="font-size:15px">تصفح</b><a href="#store">المنتجات</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a></div>
-<div><b style="font-size:15px">حسابك</b><a href="#account">دخول / حساب جديد</a><a href="#how">إزاي بنشتغل؟</a></div>
-</div></footer>
+<footer><div class="fgrid">
+<div class="fbrand"><a class="logo" href="#"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
+<p>منتجات وأدوات رقمية عملية، معمولة عشان تشتغل لوحدها من أول فتح وتوفر وقتك — من غير شرح ولا دعم فني.</p></div>
+<div class="fcol"><h4>تصفح</h4><a href="#store">المنتجات الجاهزة</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات وقوالب مجانية</a><a href="#how">إزاي بنشتغل؟</a></div>
+<div class="fcol"><h4>حسابك</h4><a href="#account">دخول / حساب جديد</a><a href="#account">مشترياتك وفواتيرك</a><a href="#account">روابط التنزيل الآمنة</a><a href="mailto:contact@digital-execution.cc">كلمنا على البريد</a></div>
+<div class="fcol"><h4>ليه تختارنا؟</h4><div class="ftrust"><div><b>سعر واضح، دفعة واحدة</b>من غير اشتراكات ولا مفاجآت.</div><div><b>جاهز للشغل على طول</b>نزّل وابدأ في دقيقة.</div><div><b>محفوظ في حسابك</b>فواتيرك وتنزيلاتك في مكان واحد.</div></div></div>
+</div><div class="fbottom"><div class="hwrap"><span>© <span id="yr"></span> <span dir="ltr">Digital Execution</span> — كل الحقوق محفوظة</span><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><a href="#">ارجع لفوق ↑</a></div></div></footer>
 <dialog id="dlg"><div id="dlgBody"></div><div style="margin-top:16px"><button class="ghost" onclick="dlg.close()">اقفل</button></div></dialog>
 <div class="toast" id="toast"></div>
 <script>
@@ -182,5 +215,8 @@ function calcDisc(){const a=+$('a').value,c=+$('c').value;$('out').innerHTML='<d
 function countWords(){const v=$('a').value.trim();$('out').innerHTML='<div class="out">'+ar(v?v.split(/\s+/).length:0)+' كلمة — '+ar($('a').value.length)+' حرف</div>'}
 function genPw(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#';
  $('out').innerHTML='<div class="out" dir="ltr" style="text-align:left;word-break:break-all">'+[...crypto.getRandomValues(new Uint8Array(16))].map(x=>chars[x%chars.length]).join('')+'</div>'}
+function toggleNav(){const n=$('mainNav'),open=n.classList.toggle('open');$('burger').setAttribute('aria-expanded',open)}
+document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('#mainNav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');$('mainNav').classList.remove('open')}));
+$('yr').textContent=new Date().getFullYear().toLocaleString('ar-EG',{useGrouping:false});
 load();
 </script></body></html>`;
