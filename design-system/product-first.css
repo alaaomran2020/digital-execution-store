@@ -219,8 +219,10 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
 
 /* The card action is one line at every width, never a two-line button. */
 .pf-card-cta{white-space:nowrap;flex:0 0 auto}
-.pf-card-foot{flex-wrap:nowrap;gap:6px}
-.pf-price{white-space:nowrap}
+/* Footer never overlaps: if price + actions do not fit on one line the actions
+   drop to the next line instead of the button riding over the price. */
+.pf-card-foot{flex-wrap:wrap;gap:6px 10px}
+.pf-price{white-space:nowrap;flex:0 0 auto}
 
 /* A card whose product has no usable cover image gets a short band with the
    field name, not a tall empty frame: the title already carries the product. */
@@ -229,7 +231,7 @@ body:has(.pf-mobilebar) main{padding-bottom:78px}
 .pf-card[data-cover="blank"] .pf-cover small{font-size:13px;font-weight:700;opacity:.95;letter-spacing:.01em}
 
 /* Card actions: one order button, one quiet link to the details. */
-.pf-card-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.pf-card-actions{display:flex;align-items:center;gap:10px;min-width:0;flex:0 0 auto;flex-wrap:wrap;row-gap:6px}
 .pf-card-more{font-size:var(--ds-text-xs);font-weight:600;color:var(--ds-terracotta-ink);white-space:nowrap}
 .pf-card-actions .pf-card-cta{min-height:38px;padding:8px 14px;font-size:var(--ds-text-xs)}
 @media (max-width:430px){
@@ -307,7 +309,7 @@ p.pf-card-line{font-size:13px;line-height:1.75}
 .pf-clear{width:44px;height:44px;flex:none}
 .pf-all:focus-visible,.pf-card-more:focus-visible,.pf-filter:focus-visible,.pf-clear:focus-visible,h2.pf-card-name a:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px;border-radius:6px}
 @media(min-width:1280px){
-  .pf-card-foot{flex-wrap:nowrap}
+  .pf-card-foot{flex-wrap:wrap}
   .pf-card-actions{width:auto;justify-content:flex-end}
 }
 @media(hover:none){
