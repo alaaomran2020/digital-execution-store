@@ -16,3 +16,5 @@ Production/domain/DNS/secrets/real payments: NOT touched. No merge without owner
 ## BLOCKED / NEXT STEPS (owner decisions)
 - Real payment provider + keys (server env only), R2 product files for real downloads, ADMIN_EMAIL env, merge/deploy approval, analytics IDs/privacy, email verification/password reset, product images.
 - Rollback: delete preview Worker/DO; revert PR; production static site unchanged.
+- Header/Footer professional: trust announce strip, account+cart actions, mobile burger nav with active state, 4-column navy footer (brand/browse/account/why-us), contact email, copyright + back-to-top. Tests 7/7, Preview redeployed + health verified, PR #307 commit d430f07.
+- Hallmark-inspired refinement (skill install incomplete; principles applied manually, not claimed as skill use): editorial hero with oversized watermark, asymmetric panel, tactile offset shadows, staggered cards/steps, focus-visible + reduced-motion. Identity/Arabic Egyptian preserved. Tests 8/8, Preview redeployed + health verified.

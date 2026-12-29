@@ -108,6 +108,42 @@ footer:before{content:"";display:block;height:10px;background:repeating-linear-g
 @media(max-width:560px){.announce .trust span:not(:first-child){display:none}.announce span:last-child{display:none}
  .fgrid{grid-template-columns:1fr;gap:28px;padding:40px 16px 24px}.fbottom .hwrap{justify-content:center;text-align:center}
  .logo b{font-size:16px}.cartbtn{padding:10px 14px}}
+
+/* Hallmark-inspired refinement: editorial hierarchy, asymmetry, tactile detail — original DE identity preserved */
+::selection{background:#a84a26;color:#fff}
+:focus-visible{outline:3px solid #245de966;outline-offset:3px;border-radius:8px}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"تنفيذ";position:absolute;inset-inline-end:-.15em;bottom:-.32em;font-family:"DE Display",sans-serif;font-size:clamp(120px,18vw,260px);font-weight:900;line-height:1;color:#a84a260d;letter-spacing:-.04em;pointer-events:none}
+.hgrid{position:relative;grid-template-columns:1.35fr .72fr;gap:56px;padding:76px 20px 68px}
+.hero h1{font-size:clamp(34px,4.6vw,56px);line-height:1.38;letter-spacing:-.015em;max-width:680px}
+.hero h1 em{position:relative;white-space:nowrap}
+.hero h1 em:after{content:"";position:absolute;inset-inline:0;bottom:.08em;height:.22em;background:#f0d9b8;z-index:-1;transform:skewX(-12deg)}
+.badge{box-shadow:3px 3px 0 #e7dccb}
+.search{border-radius:16px;box-shadow:8px 8px 0 #efe3cf,0 18px 45px #233b6812}
+.stats{border-top:1px solid #e0d0b6;padding-top:20px;max-width:620px}
+.stats>div{position:relative;padding-inline-end:28px}
+.stats>div:not(:last-child):after{content:"";position:absolute;inset-inline-end:0;top:6px;width:7px;height:7px;background:var(--terra);transform:rotate(45deg);opacity:.55}
+.panel{transform:rotate(-1.2deg);border-radius:14px;box-shadow:12px 14px 0 #efe3cf,0 24px 50px #233b6814}
+.panel h3{font-family:"DE Display",sans-serif;font-size:21px}
+.mini{border-radius:12px;background:#fffdf8}
+main section{position:relative}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.45fr);align-items:end;gap:28px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.shead p{justify-self:end;max-width:380px}
+.kicker{letter-spacing:.02em}
+.grid{gap:22px}
+.card{border-radius:14px;box-shadow:0 1px 0 #fff inset,0 14px 30px #233b680d}
+.card:nth-child(3n+2){transform:translateY(10px)}
+.card:hover{transform:translateY(-3px) rotate(-.25deg);box-shadow:10px 12px 0 #f3e8d5,0 18px 36px #233b6816}
+.cover{height:126px}
+.cover:before{border-radius:18px;transform:rotate(18deg)}
+.cover .big{font-family:"DE Display",sans-serif;font-size:58px}
+.chip,.free{border-radius:8px}
+.step{border-radius:14px;box-shadow:8px 8px 0 #f3e8d5}
+.step:nth-child(2){transform:translateY(12px)}
+.plain{border-radius:14px}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.shead{grid-template-columns:1fr;gap:6px}.shead p{justify-self:start}.card:nth-child(3n+2),.step:nth-child(2){transform:none}}
+@media(max-width:560px){.hgrid{padding:44px 16px 48px}.hero h1{font-size:34px}.search{box-shadow:5px 5px 0 #efe3cf}.stats>div{padding-inline-end:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.card:hover,.panel{transform:none}}
 </style></head><body>
 <header><div class="announce"><div class="hwrap"><span class="trust"><span><b>✓</b> أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span>دفعة واحدة</span><span>تنزيل آمن من حسابك</span></span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
 <a class="logo" href="#" aria-label="Digital Execution — الرئيسية"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
