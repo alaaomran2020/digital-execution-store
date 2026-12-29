@@ -47,4 +47,4 @@ export default{async fetch(req,env){const u=new URL(req.url);
   if(u.pathname.startsWith("/api/")||u.pathname==="/sitemap.xml"||u.pathname==="/robots.txt")
     return env.PLATFORM.get(env.PLATFORM.idFromName("main")).fetch(req);
   return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff",
-   "content-security-policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:"}});}};
+   "content-security-policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https://digital-execution.cc; font-src https://digital-execution.cc"}});}};

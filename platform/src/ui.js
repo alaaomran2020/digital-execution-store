@@ -1,67 +1,74 @@
 export const HTML=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ديجيتال إكسيكيوشن — منتجات وأدوات رقمية جاهزة</title>
+<title>منتجات وأدوات جاهزة لشغلك | Digital Execution</title>
+<link rel="icon" href="https://digital-execution.cc/favicon/favicon.svg">
 <meta name="description" content="منتجات رقمية جاهزة وأدوات وملفات مجانية تساعدك تنظم شغلك وتشتغل أسرع، من غير تعقيد.">
 <style>
-:root{--navy:#081426;--navy2:#0d2138;--teal:#00b894;--teal2:#00d2a8;--amber:#ffb020;--bg:#f6f8fb;--ink:#12233a;--muted:#64748f;--line:#e3eaf3}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;font-family:"Segoe UI",system-ui,Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-button,.btn{font:inherit;background:linear-gradient(135deg,var(--teal),#009e83);color:#fff;border:0;border-radius:14px;padding:11px 20px;cursor:pointer;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 6px 16px #00b89433}
+@font-face{font-family:"DE Sans";font-weight:400;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2')}
+@font-face{font-family:"DE Sans";font-weight:600 900;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2')}
+@font-face{font-family:"DE Display";font-weight:700 900;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/alexandria-arabic-700-normal.woff2') format('woff2')}
+:root{--navy:#0b1c2e;--navy2:#12293f;--primary:#245de9;--primary2:#1948bf;--accent:#4c43dc;--terra:#a84a26;--terra-ink:#8d3c1e;--sand:#f6ecdb;--sand2:#f0e2cb;--bg:#fbf7f0;--ink:#17233b;--muted:#55657f;--line:#e7dccb;--success:#13765d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;font-family:"DE Sans",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+button,.btn{font:inherit;background:var(--primary);color:#fff;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 5px 14px #245de920}
 button:hover,.btn:hover{transform:translateY(-1px)}
-.ghost{background:#eef3f9;color:var(--ink);box-shadow:none}
-header{position:sticky;top:0;z-index:20;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.ghost{background:#f7f0e4;color:var(--ink);box-shadow:none}
+header{position:sticky;top:0;z-index:20;background:rgba(251,247,240,.97);backdrop-filter:blur(12px);border-bottom:1px solid #e6d7bf}
+header:after{content:"";display:block;height:10px;background:repeating-linear-gradient(45deg,#a84a2622 0 2px,transparent 2px 14px),repeating-linear-gradient(-45deg,#a84a2622 0 2px,transparent 2px 14px)}
+.announce{background:var(--sand2);color:var(--ink);font-size:13px;font-weight:600}
+.announce .hwrap{padding:7px 20px;justify-content:space-between}.announce span:last-child{color:var(--terra-ink);letter-spacing:.14em;font-size:11px}
 .hwrap{max-width:1220px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
 .logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
-.mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,var(--navy2),#123a5e);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;position:relative;overflow:hidden;flex:none}
-.mark:after{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:var(--teal2);opacity:.85;inset:auto -8px -14px auto}
-.logo b{font-size:18px;line-height:1.2;display:block}.logo small{color:var(--muted);font-size:12px}
-nav{display:flex;gap:4px;margin-inline-start:auto}nav a{padding:9px 14px;border-radius:11px;text-decoration:none;font-weight:600;color:#33465f}nav a:hover{background:#eef3f9}
-.cartbtn{white-space:nowrap}.cartbtn span{background:#fff;color:#00876d;border-radius:99px;padding:0 8px;font-size:13px}
-.hero{background:radial-gradient(700px 380px at 85% -10%,#00b89455,transparent 60%),radial-gradient(600px 340px at 5% 110%,#2563eb44,transparent 60%),linear-gradient(150deg,var(--navy),var(--navy2) 60%,#0a2e3f);color:#fff}
+.mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#17357f,#4c43dc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;letter-spacing:.04em;flex:none;font-family:"DE Display",sans-serif}
+
+.logo b{font-family:"DE Display",sans-serif;font-size:18px;line-height:1.2;display:block}.logo small{color:var(--muted);font-size:12px}
+nav{display:flex;gap:4px;margin-inline-start:auto}nav a{padding:9px 14px;border-radius:11px;text-decoration:none;font-weight:600;color:#33465f}nav a:hover{background:var(--sand)}
+.cartbtn{white-space:nowrap}.cartbtn span{background:#fff;color:var(--primary2);border-radius:99px;padding:0 8px;font-size:13px}
+.hero{background:radial-gradient(ellipse 70% 60% at 78% 8%,#f6e7cf,transparent 70%),radial-gradient(ellipse 55% 45% at 6% 92%,#f6e7cf88,transparent 72%),linear-gradient(120deg,var(--sand),var(--bg) 72%);color:var(--ink);border-bottom:1px solid #e6d7bf}
 .hgrid{max-width:1220px;margin:auto;padding:64px 20px 56px;display:grid;grid-template-columns:1.25fr .85fr;gap:44px;align-items:center}
-.badge{display:inline-flex;gap:8px;align-items:center;background:#ffffff1c;border:1px solid #ffffff33;padding:6px 14px;border-radius:99px;font-size:13.5px;font-weight:600}
-.badge i{width:8px;height:8px;border-radius:50%;background:var(--teal2)}
-.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.35;margin:18px 0 12px;font-weight:900}.hero h1 em{font-style:normal;color:var(--teal2)}
-.hero p{color:#c3d2e6;font-size:18px;margin:0 0 26px;max-width:560px}
-.search{display:flex;gap:10px;background:#fff;padding:8px;border-radius:18px;max-width:620px;box-shadow:0 18px 40px #0006}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);color:var(--terra-ink);padding:6px 14px;border-radius:99px;font-size:13.5px;font-weight:600}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--terra)}
+.hero h1{font-family:"DE Display",sans-serif;font-size:clamp(30px,4vw,48px);line-height:1.45;margin:18px 0 12px;font-weight:900}.hero h1 em{font-style:normal;color:var(--terra)}
+.hero p{color:var(--muted);font-size:18px;margin:0 0 26px;max-width:560px}
+.search{display:flex;gap:10px;background:#fff;padding:8px;border-radius:18px;max-width:620px;border:1px solid var(--line);box-shadow:0 18px 45px #233b6814}
 .search input{flex:1;border:0;outline:0;font:inherit;padding:8px 12px;min-width:0;color:var(--ink);background:transparent;margin:0}
-.search select{border:0;background:#eef3f9;border-radius:12px;font:inherit;padding:8px;color:var(--ink);max-width:150px;width:auto;margin:0}
-.stats{display:flex;gap:34px;margin-top:34px;flex-wrap:wrap}.stats b{font-size:26px;display:block;line-height:1.2}.stats small{color:#9fb4cf}
-.panel{background:#ffffff14;border:1px solid #ffffff2b;border-radius:26px;padding:24px}
-.panel h3{margin:0 0 4px}.panel p{font-size:14.5px;margin:0 0 8px;color:#b9cadd}
-.mini{display:flex;gap:13px;align-items:center;background:#ffffff12;border:1px solid #ffffff1f;border-radius:16px;padding:13px 15px;margin-top:11px}
+.search select{border:0;background:#f7f0e4;border-radius:12px;font:inherit;padding:8px;color:var(--ink);max-width:150px;width:auto;margin:0}
+.stats{display:flex;gap:34px;margin-top:34px;flex-wrap:wrap}.stats b{font-size:26px;display:block;line-height:1.2}.stats small{color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 45px #233b680c}
+.panel h3{margin:0 0 4px}.panel p{font-size:14.5px;margin:0 0 8px;color:var(--muted)}
+.mini{display:flex;gap:13px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:11px}
 .mini .ic{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff}
-.mini b{display:block;line-height:1.4}.mini small{color:#a9bed6}.mini .pr{margin-inline-start:auto;font-weight:800;color:var(--teal2);white-space:nowrap}
+.mini b{display:block;line-height:1.4}.mini small{color:var(--muted)}.mini .pr{margin-inline-start:auto;font-weight:800;color:var(--terra-ink);white-space:nowrap}
 main{max-width:1220px;margin:auto;padding:10px 20px 30px}section{margin:52px 0}
-.shead{margin-bottom:22px}.shead h2{font-size:clamp(23px,3vw,32px);margin:0;font-weight:900}.shead p{margin:2px 0 0;color:var(--muted)}
-.kicker{color:#00876d;font-weight:800;font-size:13.5px}
+.shead{margin-bottom:22px}.shead h2{font-family:"DE Display",sans-serif;font-size:clamp(23px,2.6vw,32px);margin:0;font-weight:800;position:relative;padding-bottom:10px}.shead h2:after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:46px;height:3px;border-radius:2px;background:var(--terra)}.shead p{margin:2px 0 0;color:var(--muted)}
+.kicker{color:var(--terra-ink);font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:8px}.kicker:before{content:"";width:7px;height:7px;background:var(--terra);transform:rotate(45deg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:20px}
-.card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:.22s}
-.card:hover{transform:translateY(-4px);box-shadow:0 20px 38px #12233a1c}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 28px #233b6810;overflow:hidden;display:flex;flex-direction:column;transition:.22s}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 22px #245de91a}
 .cover{height:138px;position:relative;display:flex;align-items:flex-end;padding:16px;color:#fff;overflow:hidden}
 .cover:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#ffffff22;inset:-90px auto auto -50px}
 .cover:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;border:22px solid #ffffff1c;inset:auto -40px -70px auto}
 .cover .big{font-size:52px;font-weight:900;line-height:1;position:relative;z-index:1;text-shadow:0 4px 18px #0005}
 .chip{position:absolute;top:14px;inset-inline-start:14px;z-index:2;background:#ffffffe6;color:var(--navy);font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:99px}
-.free{position:absolute;top:14px;inset-inline-end:14px;z-index:2;background:var(--amber);color:#5c3d00;font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:99px}
+.free{position:absolute;top:14px;inset-inline-end:14px;z-index:2;background:var(--sand2);color:var(--terra-ink);font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:99px}
 .cbody{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .cbody h3{margin:0;font-size:18.5px;line-height:1.5}.cbody p{margin:0;color:var(--muted);font-size:14.5px}.muted{color:var(--muted)}
-.feats{list-style:none;margin:4px 0;padding:0;font-size:13.5px;color:#3c526e}.feats li:before{content:"✓ ";color:var(--teal);font-weight:900}
+.feats{list-style:none;margin:4px 0;padding:0;font-size:13.5px;color:#3c526e}.feats li:before{content:"✓ ";color:var(--success);font-weight:900}
 .cfoot{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:10px}
 .price{font-size:23px;font-weight:900}.price small{font-size:13px;color:var(--muted);font-weight:600}
 .cfoot .btn,.cfoot button{margin-inline-start:auto;padding:10px 16px}
 .plain{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:20px}.plain h3{margin-top:0}
 input,select,textarea{font:inherit;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);background:#fbfcfe;color:var(--ink);width:100%;margin:6px 0;outline:0}
-input:focus,select:focus,textarea:focus{border-color:var(--teal);background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px #245de933;background:#fff}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:180px}.row button{flex:none}
 .out{background:#e9f9f4;border:1px solid #bdeadd;color:#065f4c;border-radius:14px;padding:14px 16px;font-weight:700;margin-top:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
 .step{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
-.step .n{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,var(--navy2),#14507e);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900;margin-bottom:13px}
+.step .n{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#17357f,#4c43dc);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900;margin-bottom:13px}
 .step h3{margin:0 0 6px}.step p{margin:0;color:var(--muted);font-size:14.5px}
 .acctwrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.acctwrap .plain{margin-top:0}
-footer{background:var(--navy);color:#b9cadd;margin-top:70px}
+footer{background:var(--navy);color:#f2e7d5;margin-top:70px}
 .fwrap{max-width:1220px;margin:auto;padding:44px 20px;display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
-footer b{color:#fff;font-size:18px}footer a{color:#b9cadd;text-decoration:none;display:block;margin-top:7px}footer a:hover{color:#fff}
+footer b{color:#fff;font-size:18px}footer a{color:#d8c9ae;text-decoration:none;display:block;margin-top:7px}footer a:hover{color:#fff}
 dialog{border:0;border-radius:24px;padding:26px;max-width:470px;width:92vw;color:var(--ink);box-shadow:0 30px 70px #0007}
 dialog::backdrop{background:#081426aa}
 .line{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -71,15 +78,15 @@ dialog::backdrop{background:#081426aa}
 @media(max-width:900px){.hgrid{grid-template-columns:1fr;padding:42px 20px}.panel{display:none}.acctwrap{grid-template-columns:1fr}nav{display:none}}
 @media(max-width:560px){.hgrid{padding:36px 16px 40px}.hero h1{font-size:30px}.stats{gap:18px}.stats b{font-size:21px}.badge{font-size:12.5px}.grid{grid-template-columns:1fr}.search{flex-wrap:wrap}.search select{max-width:none;flex:1}.search button{flex:1}.stats{gap:22px}.logo small{display:none}.hwrap{padding:10px 14px}main{padding-inline:14px}.hero p{font-size:16px}}
 </style></head><body>
-<header><div class="hwrap">
-<a class="logo" href="#"><span class="mark">د</span><span><b>ديجيتال إكسيكيوشن</b><small>منتجات وأدوات رقمية جاهزة</small></span></a>
+<header><div class="announce"><div class="hwrap"><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
+<a class="logo" href="#"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
 <nav><a href="#store">المنتجات</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a><a href="#how">إزاي بنشتغل؟</a><a href="#account">حسابك</a></nav>
 <button class="cartbtn" onclick="showCart()">سلتك <span id="cc">٠</span></button>
 </div></header>
 <div class="hero"><div class="hgrid"><div>
 <span class="badge"><i></i> جاهز للشغل على طول — من غير شرح ولا تعقيد</span>
-<h1>نظّم شغلك واشتغل أسرع<br>بأدوات <em>جاهزة من أول دقيقة</em></h1>
-<p>منتجات رقمية عملية للمحلات وأصحاب الشغل الحر والمكاتب، وأدوات وملفات مجانية تجربها دلوقتي. اختار اللي يناسبك، وابدأ على طول.</p>
+<h1>منتجات وأدوات جاهزة لشغلك<br><em>من مكان واحد</em></h1>
+<p>أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح، دفعة واحدة، وتحديثات مجانية.</p>
 <div class="search"><input id="q" placeholder="دوّر على منتج أو أداة…" oninput="load()">
 <select id="cat" onchange="load()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
 <button onclick="go('store')">دوّر</button></div>
@@ -107,7 +114,7 @@ dialog::backdrop{background:#081426aa}
 <section id="adminSec" hidden><div class="shead"><h2>لوحة الإدارة</h2></div><div class="plain" id="admin" style="margin-top:0"></div></section>
 </main>
 <footer><div class="fwrap">
-<div><b>ديجيتال إكسيكيوشن</b><p style="max-width:340px">منتجات وأدوات رقمية عملية، معمولة عشان تشتغل لوحدها وتوفر وقتك.</p></div>
+<div><b dir="ltr">Digital Execution</b><p style="max-width:340px">منتجات وأدوات رقمية عملية، معمولة عشان تشتغل لوحدها وتوفر وقتك.</p></div>
 <div><b style="font-size:15px">تصفح</b><a href="#store">المنتجات</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a></div>
 <div><b style="font-size:15px">حسابك</b><a href="#account">دخول / حساب جديد</a><a href="#how">إزاي بنشتغل؟</a></div>
 </div></footer>
@@ -119,7 +126,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c
 const ar=n=>Number(n).toLocaleString('ar-EG');
 const CATS={operations:'تشغيل ومخزون',business:'إدارة أعمال',creative:'تصميم',commerce:'بيع أونلاين',health:'عيادات',professional:'خدمات مهنية',education:'تعليم',agriculture:'زراعة'};
 const NAMES={'restock-desk':'ريستوك ديسك — إدارة المخزون وإعادة الطلب'};
-const COLORS=['linear-gradient(140deg,#0d3b5e,#00b894)','linear-gradient(140deg,#1b2a6b,#6c5cff)','linear-gradient(140deg,#5e2a84,#e05299)','linear-gradient(140deg,#8a4b00,#ffb020)','linear-gradient(140deg,#065f46,#34d399)','linear-gradient(140deg,#7c2d12,#f97316)','linear-gradient(140deg,#134e4a,#2dd4bf)','linear-gradient(140deg,#312e81,#818cf8)'];
+const COLORS=['linear-gradient(140deg,#17357f,#4c43dc)','linear-gradient(140deg,#0d2a5e,#245de9)','linear-gradient(140deg,#123a63,#0e7c86)','linear-gradient(140deg,#8d3c1e,#c4703f)','linear-gradient(140deg,#0b1c2e,#245de9)','linear-gradient(140deg,#17357f,#a84a26)','linear-gradient(140deg,#12293f,#4c43dc)','linear-gradient(140deg,#0d2a5e,#0e7c86)'];
 const ERR={invalid_credentials:'راجع البريد وكلمة المرور، وكلمة المرور لازم تكون ٨ حروف أو أكتر',email_exists:'البريد ده مسجل عندنا قبل كده، جرّب تسجل دخول',invalid_login:'البريد أو كلمة المرور مش صح',coupon_invalid:'الكوبون ده مش شغال، راجعه وجرّب تاني',unauthorized:'سجّل دخولك الأول عشان نكمل',not_entitled:'المنتج ده مش في مشترياتك المدفوعة'};
 const emsg=e=>ERR[e.message]||'حصلت مشكلة، جرّب تاني بعد شوية';
 const pname=p=>NAMES[p.id]||p.name;
@@ -130,7 +137,7 @@ async function load(){try{data=await api('/api/catalog?q='+encodeURIComponent($(
  $('stP').textContent=ar(data.products.length||10);$('stT').textContent=ar(data.tools.length);$('stR').textContent=ar(data.resources.length);
  $('topList').innerHTML=data.products.slice(0,3).map((p,i)=>'<div class="mini"><span class="ic" style="background:'+COLORS[i%8]+'">'+esc(pname(p).trim()[0]||'د')+'</span><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+'</small></span><span class="pr">'+ar(p.price)+' جنيه</span></div>').join('');
  $('products').innerHTML=data.products.map((p,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[i%8]+'"><span class="chip">'+esc(CATS[p.cat]||'منتج رقمي')+'</span><span class="big">'+esc(pname(p).trim()[0]||'د')+'</span></div><div class="cbody"><h3>'+esc(pname(p))+'</h3><p>'+esc(p.desc)+'</p><ul class="feats">'+(p.features||[]).slice(0,3).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><div class="cfoot"><span class="price">'+ar(p.price)+' <small>جنيه</small></span><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></div></div></article>').join('')||'<div class="empty">مفيش منتجات مطابقة لبحثك، جرّب كلمة تانية أو شوف كل المجالات.</div>';
- $('toolGrid').innerHTML=data.tools.map((t,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[(i+3)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(t.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p><div class="cfoot"><span class="price" style="color:#00876d">مجانًا</span><button onclick="tool(\\''+t.kind+'\\')">استخدمها دلوقتي</button></div></div></article>').join('');
+ $('toolGrid').innerHTML=data.tools.map((t,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[(i+3)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(t.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p><div class="cfoot"><span class="price" style="color:var(--success)">مجانًا</span><button onclick="tool(\\''+t.kind+'\\')">استخدمها دلوقتي</button></div></div></article>').join('');
  $('resGrid').innerHTML=data.resources.map((r,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[(i+5)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(r.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(r.name)+'</h3><p>'+esc(r.desc)+'</p><div class="cfoot"><span class="muted">ملف جاهز للتنزيل</span><a class="btn" href="/api/resource/'+r.id+'">نزّله مجانًا</a></div></div></article>').join('');
  $('cc').textContent=ar(cart.length);renderAcct();
  fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"type":"pageview"}'}).catch(()=>{});}
@@ -140,7 +147,7 @@ async function showCart(){let h='<h3 style="margin-top:0">سلتك</h3>';
  if(!cart.length)h+='<p class="muted">سلتك فاضية لسه. شوف المنتجات وحط اللي يناسبك.</p>';
  else{try{const c=await api('/api/cart/price',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})});
   h+=c.lines.map(l=>'<div class="line"><span>'+esc(NAMES[l.id]||l.name)+'</span><b>'+ar(l.price)+' جنيه</b></div>').join('');
-  if(c.discount)h+='<div class="line"><span>خصم الكوبون</span><b style="color:#00876d">− '+ar(c.discount)+' جنيه</b></div>';
+  if(c.discount)h+='<div class="line"><span>خصم الكوبون</span><b style="color:var(--success)">− '+ar(c.discount)+' جنيه</b></div>';
   h+='<div class="line" style="border:0;font-size:18px"><span>الإجمالي</span><b>'+ar(c.total)+' جنيه</b></div>';
   h+='<div class="row" style="margin-top:10px"><input id="coupon" placeholder="عندك كوبون خصم؟ اكتبه هنا" value="'+esc(localStorage.coupon||'')+'"><button class="ghost" onclick="localStorage.coupon=document.getElementById(\\'coupon\\').value.trim();showCart()">طبّق الخصم</button></div>';
   h+='<button style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">كمّل الشراء وادفع</button><p class="muted" style="font-size:13px;text-align:center">الدفع الحالي تجريبي للمراجعة، ومش هيتخصم منك حاجة.</p>';

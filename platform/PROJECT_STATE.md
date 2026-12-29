@@ -4,7 +4,7 @@ Production/domain/DNS/secrets/real payments: NOT touched. No merge without owner
 
 ## DONE / VERIFIED
 - P0 Audit: existing static store, 10 products, existing /products/<slug>/ URLs preserved in catalog.
-- P1 UX: Arabic (Egyptian dialect) ONLY, RTL, professional navy/teal identity, hero+search, product/tool/resource cards, cart dialog, toast. No English toggle.
+- P1 UX: Arabic (Egyptian dialect) ONLY, RTL, original store identity: warm sand #fbf7f0, terracotta #a84a26, navy #0b1c2e, primary #245de9, DE mark, Alexandria display + IBM Plex Sans Arabic, announcement strip + lattice divider, hero+search, product/tool/resource cards, cart dialog, toast. No English toggle.
 - P2 Catalog/CMS: products/tools/resources in Durable Object state; admin upsert API (role-guarded) adds/edits without code.
 - P3 Commerce: cart, coupons (WELCOME10/LAUNCH20), orders, invoices; sandbox payment with server-side HMAC verify + idempotent webhook. Real provider NOT activated.
 - P4 Accounts/Downloads: PBKDF2 passwords, sessions, order history; entitlement-checked expiring signed download tokens.
