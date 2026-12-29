@@ -7,9 +7,9 @@ export const HTML=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset=
 @font-face{font-family:"DE Sans";font-weight:400;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2')}
 @font-face{font-family:"DE Sans";font-weight:600 900;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2')}
 @font-face{font-family:"DE Display";font-weight:700 900;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/alexandria-arabic-700-normal.woff2') format('woff2')}
-:root{--navy:#0b1c2e;--navy2:#12293f;--primary:#245de9;--primary2:#1948bf;--accent:#4c43dc;--terra:#a84a26;--terra-ink:#8d3c1e;--sand:#f6ecdb;--sand2:#f0e2cb;--bg:#fbf7f0;--ink:#17233b;--muted:#55657f;--line:#e7dccb;--success:#13765d}
+:root{--navy:#0b1c2e;--navy2:#12293f;--primary:#245de9;--primary2:#1948bf;--accent:#4c43dc;--terra:#a84a26;--terra-ink:#8d3c1e;--sand:#f6ecdb;--sand2:#f0e2cb;--bg:#fbf7f0;--ink:#17233b;--muted:#465872;--line:#e7dccb;--success:#13765d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;font-family:"DE Sans",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-button,.btn{font:inherit;background:var(--primary);color:#fff;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 5px 14px #245de920}
+button,.btn{min-height:44px;font:inherit;background:var(--primary);color:#fff;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 5px 14px #245de920}
 button:hover,.btn:hover{transform:translateY(-1px)}
 .ghost{background:#f7f0e4;color:var(--ink);box-shadow:none}
 header{position:sticky;top:0;z-index:20;background:rgba(251,247,240,.97);backdrop-filter:blur(12px);border-bottom:1px solid #e6d7bf}
@@ -160,27 +160,33 @@ main section{position:relative}
 .freeband{background:linear-gradient(120deg,#0b1c2e,#17357f);color:#fff;border-radius:18px;padding:28px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:10px 12px 0 #efe3cf}
 .freeband h2{font-family:"DE Display",sans-serif;margin:0 0 6px}.freeband p{margin:0;color:#eadfc9;max-width:680px}
 @media(max-width:560px){.count{margin-inline-start:0;width:100%}.prow{grid-template-columns:1fr auto}.prow button{grid-column:1/-1}.freeband{padding:22px}}
-</style></head><body>
+ .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;top:-60px;inset-inline-start:16px;z-index:100;background:var(--navy);color:#fff;padding:12px 18px;border-radius:0 0 12px 12px}.skip:focus{top:0}
+.card:focus-within{outline:3px solid #245de955;outline-offset:3px}
+.quality{max-width:1220px;margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid var(--line);margin:34px 0 0}
+.quality div{padding:18px 20px}.quality div+div{border-inline-start:1px solid var(--line)}.quality b{font-family:"DE Display",sans-serif;display:block}.quality span{color:var(--muted);font-size:14px}
+@media(max-width:700px){html,body{max-width:100%;overflow-x:hidden}.announce .hwrap{overflow:hidden}.announce .trust{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hwrap{min-width:0}.logo{min-width:0}.hero h1{overflow-wrap:anywhere}.search{max-width:100%}.quality{width:calc(100% - 28px);grid-template-columns:1fr}.quality div+div{border-inline-start:0;border-top:1px solid var(--line)}}
+</style></head><body><a class="skip" href="#main">تخطي للمحتوى</a>
 <header><div class="announce"><div class="hwrap"><span class="trust"><span><b>✓</b> أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span>دفعة واحدة</span><span>تنزيل آمن من حسابك</span></span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
 <a class="logo" href="#" aria-label="Digital Execution — الرئيسية"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
 <nav id="mainNav" aria-label="التنقل الرئيسي"><a href="#store" class="active">المنتجات</a><a href="#free" onclick="setType(\'free\')">جرّب مجانًا</a><a href="#prices">الأسعار</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a><a href="#how">إزاي بنشتغل؟</a></nav>
-<div class="hactions"><a class="btn acctbtn" href="#account">حسابك</a><button class="cartbtn" onclick="showCart()" aria-label="افتح سلتك">سلتك <span id="cc">٠</span></button><button class="burger" onclick="toggleNav()" aria-label="افتح القائمة" aria-expanded="false" id="burger">☰</button></div>
+<div class="hactions"><a class="btn acctbtn" href="#account">حسابك</a><button class="cartbtn" onclick="showCart()" aria-label="افتح سلتك">سلتك <span id="cc">٠</span></button><button type="button" class="burger" onclick="toggleNav()" aria-label="افتح القائمة" aria-expanded="false" aria-controls="mainNav" id="burger">☰</button></div>
 </div></header>
 <div class="hero"><div class="hgrid"><div>
 <span class="badge"><i></i> جاهز للشغل على طول — من غير شرح ولا تعقيد</span>
 <h1>منتجات وأدوات جاهزة لشغلك<br><em>من مكان واحد</em></h1>
 <p>أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح، دفعة واحدة، وتحديثات مجانية.</p>
-<div class="search"><input id="q" placeholder="دوّر على منتج أو أداة…" oninput="render()">
-<select id="cat" onchange="render()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
-<button onclick="go('store')">دوّر</button></div>
+<form class="search" role="search" onsubmit="event.preventDefault();go('store')"><label class="sr-only" for="q">دوّر على منتج أو أداة</label><input id="q" type="search" autocomplete="off" placeholder="دوّر على منتج أو أداة…" oninput="render()">
+<label class="sr-only" for="cat">اختار المجال</label><select id="cat" onchange="render()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
+<button type="submit">دوّر</button></form>
 <p style="margin:16px 0 0"><a class="btn" href="#free" onclick="setType(\'free\')">جرّب مجانًا الأول</a> <a class="btn ghost" href="#prices">شوف كل الأسعار</a></p><div class="stats"><div><b id="stP">١٠</b><small>منتجات جاهزة</small></div><div><b id="stT">٤</b><small>أدوات مجانية</small></div><div><b id="stR">٣</b><small>ملفات مجانية</small></div><div><b>دقيقة</b><small>وتبدأ شغل</small></div></div>
 </div>
 <div class="panel"><h3>الأكثر طلبًا عندنا</h3><p>منتجات عملية اتعملت عشان توفر وقتك من أول يوم.</p><div id="topList"></div></div>
 </div></div>
-<main>
+<div class="quality" aria-label="ليه تختارنا"><div><b>سعر واضح</b><span>دفعة واحدة، من غير اشتراكات</span></div><div><b>يشتغل لوحده</b><span>من أول فتح، من غير شرح</span></div><div><b>محفوظ عندك</b><span>تنزيلاتك وفواتيرك في حسابك</span></div></div><main id="main" tabindex="-1">
 <section id="free"><div class="freeband"><div><div class="kicker" style="color:#f0d9b8">جرّب قبل الشراء</div><h2>ابدأ مجانًا، وادفع بس لما تتأكد</h2><p>أدوات وملفات مجانية تشتغل على طول، وكل واحدة موصلة بالمنتج المدفوع الأقرب لاحتياجك. الرابط ده قابل للمشاركة: <b dir="ltr">#free</b></p></div><button onclick="setType('free');go('store')">اعرض المجاني كله</button></div></section>
 <section id="store"><div class="shead"><div class="kicker">المتجر</div><h2>منتجات جاهزة تشتغل على طول</h2><p>كل منتج معمول يشتغل لوحده، من غير ما تحتاج شرح أو دعم فني.</p></div>
-<div class="filters" role="group" aria-label="تصفية المنتجات"><button class="fchip on" data-type="all" onclick="setType('all')">الكل</button><button class="fchip" data-type="paid" onclick="setType('paid')">مدفوع</button><button class="fchip" data-type="free" onclick="setType('free')">مجاني</button><span class="count" id="resultCount">بنجهز النتائج…</span></div>
+<div class="filters" role="group" aria-label="تصفية المنتجات"><button type="button" aria-pressed="true" class="fchip on" data-type="all" onclick="setType('all')">الكل</button><button type="button" aria-pressed="false" class="fchip" data-type="paid" onclick="setType('paid')">مدفوع</button><button type="button" aria-pressed="false" class="fchip" data-type="free" onclick="setType('free')">مجاني</button><span class="count" id="resultCount" role="status" aria-live="polite">بنجهز النتائج…</span></div>
 <div class="grid" id="products"><div class="empty">بنجهز المنتجات…</div></div></section>
 <section id="tools"><div class="shead"><div class="kicker">من غير ما تدفع حاجة</div><h2>أدوات مجانية، جرّبها دلوقتي</h2><p>بتشتغل هنا في الموقع على طول، وبياناتك مش بتطلع بره جهازك.</p></div>
 <div class="grid" id="toolGrid"></div>
@@ -206,8 +212,8 @@ main section{position:relative}
 <div class="fcol"><h4>حسابك</h4><a href="#account">دخول / حساب جديد</a><a href="#account">مشترياتك وفواتيرك</a><a href="#account">روابط التنزيل الآمنة</a><a href="mailto:contact@digital-execution.cc">كلمنا على البريد</a></div>
 <div class="fcol"><h4>ليه تختارنا؟</h4><div class="ftrust"><div><b>سعر واضح، دفعة واحدة</b>من غير اشتراكات ولا مفاجآت.</div><div><b>جاهز للشغل على طول</b>نزّل وابدأ في دقيقة.</div><div><b>محفوظ في حسابك</b>فواتيرك وتنزيلاتك في مكان واحد.</div></div></div>
 </div><div class="fbottom"><div class="hwrap"><span>© <span id="yr"></span> <span dir="ltr">Digital Execution</span> — كل الحقوق محفوظة</span><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><a href="#">ارجع لفوق ↑</a></div></div></footer>
-<dialog id="dlg"><div id="dlgBody"></div><div style="margin-top:16px"><button class="ghost" onclick="dlg.close()">اقفل</button></div></dialog>
-<div class="toast" id="toast"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div><div style="margin-top:16px"><button class="ghost" onclick="dlg.close()">اقفل</button></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let cart=JSON.parse(localStorage.cart||'[]'),token=localStorage.token||'',data={products:[],tools:[],resources:[]};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -215,7 +221,7 @@ const ar=n=>Number(n).toLocaleString('ar-EG');
 const CATS={operations:'تشغيل ومخزون',business:'إدارة أعمال',creative:'تصميم',commerce:'بيع أونلاين',health:'عيادات',professional:'خدمات مهنية',education:'تعليم',agriculture:'زراعة'};
 const NAMES={'restock-desk':'ريستوك ديسك — إدارة المخزون وإعادة الطلب'};
 const COLORS=['linear-gradient(140deg,#17357f,#4c43dc)','linear-gradient(140deg,#0d2a5e,#245de9)','linear-gradient(140deg,#123a63,#0e7c86)','linear-gradient(140deg,#8d3c1e,#c4703f)','linear-gradient(140deg,#0b1c2e,#245de9)','linear-gradient(140deg,#17357f,#a84a26)','linear-gradient(140deg,#12293f,#4c43dc)','linear-gradient(140deg,#0d2a5e,#0e7c86)'];
-const ERR={invalid_credentials:'راجع البريد وكلمة المرور، وكلمة المرور لازم تكون ٨ حروف أو أكتر',email_exists:'البريد ده مسجل عندنا قبل كده، جرّب تسجل دخول',invalid_login:'البريد أو كلمة المرور مش صح',coupon_invalid:'الكوبون ده مش شغال، راجعه وجرّب تاني',unauthorized:'سجّل دخولك الأول عشان نكمل',not_entitled:'المنتج ده مش في مشترياتك المدفوعة',payment_unavailable:'الدفع الإلكتروني لسه مش مفعّل، طلبك اتسجل ولسه ما اتدفعش'};
+const ERR={invalid_credentials:'راجع البريد وكلمة المرور، وكلمة المرور لازم تكون ٨ حروف أو أكتر',email_exists:'البريد ده مسجل عندنا قبل كده، جرّب تسجل دخول',invalid_login:'البريد أو كلمة المرور مش صح',coupon_invalid:'الكوبون ده مش شغال، راجعه وجرّب تاني',unauthorized:'سجّل دخولك الأول عشان نكمل',not_entitled:'المنتج ده مش في مشترياتك المدفوعة',payment_unavailable:'الدفع الإلكتروني لسه مش مفعّل، طلبك اتسجل ولسه ما اتدفعش',rate_limited:'استنى دقيقة وجرّب تاني',cart_invalid:'راجع سلتك وجرّب تاني'};
 const emsg=e=>ERR[e.message]||'حصلت مشكلة، جرّب تاني بعد شوية';
 const pname=p=>NAMES[p.id]||p.name;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
@@ -223,9 +229,9 @@ function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'application/json',authorization:'Bearer '+token}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'error');return j}
 let typeFilter=(location.hash=='#free'||new URLSearchParams(location.search).get('filter')=='free')?'free':'all';
 const norm=v=>String(v||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
-function setType(t){typeFilter=t;document.querySelectorAll('.fchip').forEach(b=>b.classList.toggle('on',b.dataset.type==t));render()}
+function setType(t){typeFilter=t;document.querySelectorAll('.fchip').forEach(b=>{const on=b.dataset.type==t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});render()}
 async function load(){try{data=await api('/api/catalog')}catch(e){$('products').innerHTML='<div class="empty">مش قادرين نعرض المنتجات دلوقتي، حدّث الصفحة وجرّب تاني.</div>';return}
- document.querySelectorAll('.fchip').forEach(b=>b.classList.toggle('on',b.dataset.type==typeFilter));
+ document.querySelectorAll('.fchip').forEach(b=>{const on=b.dataset.type==typeFilter;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('stP').textContent=ar(data.products.length);$('stT').textContent=ar(data.tools.length);$('stR').textContent=ar(data.resources.length);
  $('topList').innerHTML=data.products.slice(0,3).map((p,i)=>'<div class="mini"><span class="ic" style="background:'+COLORS[i%8]+'">'+esc(pname(p).trim()[0]||'د')+'</span><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+'</small></span><span class="pr">'+ar(p.price)+' جنيه</span></div>').join('');
  $('toolGrid').innerHTML=data.tools.map((t,i)=>toolCard(t,i)).join('');
@@ -266,7 +272,7 @@ function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;
 function addBundle(a,b){[a,b].forEach(id=>{if(!cart.find(x=>x.id==id))cart.push({id,qty:1})});localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
 function add(id){if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});toast('اتضاف لسلتك')}else toast('المنتج ده في سلتك أصلًا');
  localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
-async function showCart(){let h='<h3 style="margin-top:0">سلتك</h3>';
+async function showCart(){let h='<h3 id="dlgTitle" style="margin-top:0">سلتك</h3>';
  if(!cart.length)h+='<p class="muted">سلتك فاضية لسه. شوف المنتجات وحط اللي يناسبك.</p>';
  else{try{const c=await api('/api/cart/price',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})});
   h+=c.lines.map(l=>'<div class="line"><span>'+esc(NAMES[l.id]||l.name)+'</span><b>'+ar(l.price)+' جنيه</b></div>').join('');
@@ -285,7 +291,7 @@ async function checkout(){if(!token){$('dlg').close();go('account');toast('سج�
 async function dl(id){try{const t=await api('/api/download-token',{method:'POST',body:JSON.stringify({productId:id})});location.href=t.url}catch(e){toast(emsg(e))}}
 function renderAcct(){if(token){api('/api/me').then(m=>{$('acct').innerHTML='<h3>أهلًا بيك</h3><p class="muted">'+esc(m.user.email)+'</p>'+(m.orders.length?m.orders.map(o=>'<div class="line"><span>طلب بتاريخ '+new Date(o.createdAt).toLocaleDateString('ar-EG')+'</span><b>'+ar(o.total)+' جنيه — '+(o.status=='paid'?'مدفوع ✓':'لسه ما اتدفعش')+'</b></div>').join(''):'<p class="muted">لسه ما اشتريتش حاجة. أول منتج ليك مستنيك فوق.</p>')+'<button class="ghost" style="margin-top:14px" onclick="localStorage.token=\\'\\';token=\\'\\';load()">تسجيل الخروج</button>';
   if(m.user.role=='admin')renderAdmin()}).catch(()=>{token='';localStorage.token=''});return}
- $('acct').innerHTML='<h3>ادخل حسابك أو اعمل حساب جديد</h3><input id="email" type="email" placeholder="بريدك الإلكتروني"><input id="pw" type="password" placeholder="كلمة المرور (٨ حروف أو أكتر)"><div class="row" style="margin-top:8px"><button onclick="auth(\\'/api/login\\')">تسجيل الدخول</button><button class="ghost" onclick="auth(\\'/api/register\\')">حساب جديد</button></div>'}
+ $('acct').innerHTML='<h3>ادخل حسابك أو اعمل حساب جديد</h3><label class="sr-only" for="email">بريدك الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="بريدك الإلكتروني"><label class="sr-only" for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" placeholder="كلمة المرور (٨ حروف أو أكتر)"><div class="row" style="margin-top:8px"><button onclick="auth(\\'/api/login\\')">تسجيل الدخول</button><button class="ghost" onclick="auth(\\'/api/register\\')">حساب جديد</button></div>'}
 async function auth(p){try{if(p.endsWith('register'))await api(p,{method:'POST',body:JSON.stringify({email:$('email').value,password:$('pw').value})});
  const r=await api('/api/login',{method:'POST',body:JSON.stringify({email:$('email').value,password:$('pw').value})});
  token=r.token;localStorage.token=token;toast('أهلًا بيك، تم تسجيل دخولك');load()}catch(e){toast(emsg(e))}}

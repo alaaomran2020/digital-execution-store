@@ -40,3 +40,18 @@ test("P0 free deep link, filters, rich cards, trust, related/bundle, prices",()=
  assert.ok(s.products.every(p=>p.format&&p.language&&p.delivery&&p.license&&p.includes.length));
  for(const x of ["جرّب قبل الشراء","#free","بيعرض","resultCount","هتستلم إيه بالظبط؟","حزمة تكمل بعضها","منتجات قريبة","كل الأسعار في مكان واحد","setType"])assert.match(HTML,new RegExp(x));
 });
+
+test("ECC validation/security/accessibility regression",async()=>{
+ const s=C.seedState();
+ assert.throws(()=>C.priceCart(s,"x"),/cart_invalid/);
+ assert.throws(()=>C.priceCart(s,[{id:"restock-desk",qty:0}]),/cart_invalid/);
+ assert.equal(C.priceCart(s,[{id:"restock-desk",qty:1},{id:"restock-desk",qty:2}]).lines[0].qty,3);
+ assert.equal(C.safeEqual("abc","abc"),true);assert.equal(C.safeEqual("abc","abd"),false);
+ assert.throws(()=>C.adminUpsert(s,{role:"admin"},"users",{id:"x"}),/bad_kind/);
+ const clean=C.adminUpsert(s,{role:"admin"},"products",{id:"safe-one",name:"آمن",price:10,secret:"no",published:true});
+ assert.equal(clean.secret,undefined);
+ await assert.rejects(()=>C.register(s,"long@test.com","x".repeat(129)),/invalid_credentials/);
+ for(const x of ["skip","aria-live","aria-pressed","role=\"search\"","quality","dlgTitle","min-height:44px"])assert.match(HTML,new RegExp(x));
+ const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
+ for(const x of ["rate_limited","payload_too_large","x-frame-options","permissions-policy","invalid_json"])assert.match(w,new RegExp(x));
+});
