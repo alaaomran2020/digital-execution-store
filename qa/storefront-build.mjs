@@ -39,7 +39,7 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261226rich2';
+const ASSET_V = '20261229a';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 // The Arabic body and display faces are the two that move every headline on a

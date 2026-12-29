@@ -79,7 +79,7 @@
 
 /* ---------- surfaces that used to be cool blue now sit in the sand family ---------- */
 body .site-header-shell {
-  background: rgba(251, 247, 240, .97);
+  background: rgba(245,245,246,0.97);
   border-bottom: 1px solid var(--ds-sand-line);
 }
 .pf-head .pf-all,
