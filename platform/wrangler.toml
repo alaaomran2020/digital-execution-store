@@ -1,0 +1,13 @@
+name = "digital-execution-platform-preview"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+[[durable_objects.bindings]]
+name = "PLATFORM"
+class_name = "PlatformDO"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PlatformDO"]
+
+[vars]
+ALLOW_SANDBOX_PAYMENT = "true"
