@@ -20,3 +20,6 @@ test("admin guard + upsert",async()=>{const s=C.seedState();await C.register(s,"
  C.adminUpsert(s,user,"products",{id:"new",slug:"new",name:"جديد",price:100,published:true});
  assert.equal(C.searchCatalog(s,"جديد").length,1);
  assert.throws(()=>C.adminUpsert(s,{role:"customer"},"products",{id:"x"}),/forbidden/);});
+import{HTML}from"../src/ui.js";
+test("ui arabic egyptian only, no english toggle",()=>{assert.match(HTML,/ديجيتال إكسيكيوشن/);assert.match(HTML,/حط في السلة/);assert.doesNotMatch(HTML,/toggleLang|EN \/ عربي|Work faster/);});
+test("inline script parses",()=>{const s=HTML.match(/<script>([\s\S]*)<\/script>/)[1];assert.doesNotThrow(()=>new Function(s));});
