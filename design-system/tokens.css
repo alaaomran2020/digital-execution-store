@@ -25,42 +25,42 @@
   --ds-leading-tight:1.55;
 
   /* Colour */
-  --ds-bg:#fbf7f0;
-  --ds-surface:#fff;
-  --ds-surface-2:#f7f0e4;
-  --ds-surface-3:#f2e8d8;
-  --ds-ink:#17233b;
-  --ds-ink-strong:#0e192d;
-  --ds-muted:#55657f;
-  --ds-primary:#245de9;
-  --ds-primary-strong:#1948bf;
-  --ds-accent:#4c43dc;
-  --ds-border:#e7dccb;
-  --ds-border-strong:#d5c4a8;
+  --ds-bg:#f5f5f6;
+  --ds-surface:#ffffff;
+  --ds-surface-2:#ecedef;
+  --ds-surface-3:#e2e4e8;
+  --ds-ink:#1e242d;
+  --ds-ink-strong:#151920;
+  --ds-muted:#556487;
+  --ds-primary:#1859f8;
+  --ds-primary-strong:#0d44cc;
+  --ds-accent:#1a4ce0;
+  --ds-border:#d5d8dd;
+  --ds-border-strong:#d6c3ad;
   --ds-success:#13765d;
   --ds-danger:#b42332;
-  --ds-warn:#956000;
-  --ds-focus:#8b5cf6;
-  --ds-on-primary:#fff;
-  --ds-selection:#dce5ff;
-  --ds-btn-ink:#244376;
-  --ds-btn-ghost-ink:#2454bf;
-  --ds-ink-on-light:#152137;
+  --ds-warn:#9f5b04;
+  --ds-focus:#476ffd;
+  --ds-on-primary:#ffffff;
+  --ds-selection:#dbe5ff;
+  --ds-btn-ink:#214087;
+  --ds-btn-ghost-ink:#194fd1;
+  --ds-ink-on-light:#1c212a;
 
   /* Egyptian identity: warm sand and terracotta over the brand navy.
      Sand is a surface, terracotta is an accent; neither replaces the navy. */
-  --ds-sand:#f6ecdb;
-  --ds-sand-2:#f0e2cb;
-  --ds-sand-line:#e6d7bf;
-  --ds-sand-glow:#f6e7cf80;
-  --ds-terracotta:#a84a26;
-  --ds-terracotta-ink:#8d3c1e;
-  --ds-terracotta-soft:#c4703f;
-  --ds-navy:#0b1c2e;
-  --ds-navy-2:#12293f;
-  --ds-on-navy:#f2e7d5;
-  --ds-shadow-card:0 12px 28px #233b6810;
-  --ds-shadow-hover:0 8px 22px #245de91a;
+  --ds-sand:#e6e8eb;
+  --ds-sand-2:#dadde1;
+  --ds-sand-line:#e6d7c3;
+  --ds-sand-glow:#e0e2e580;
+  --ds-terracotta:#955725;
+  --ds-terracotta-ink:#7c481d;
+  --ds-terracotta-soft:#b7773d;
+  --ds-navy:#171b22;
+  --ds-navy-2:#212832;
+  --ds-on-navy:#e1e3e6;
+  --ds-shadow-card:0 12px 28px #20397410;
+  --ds-shadow-hover:0 8px 22px #1859f81a;
 
   /* Space */
   --ds-space-1:4px;
@@ -79,9 +79,9 @@
   --ds-radius-pill:999px;
 
   /* Elevation */
-  --ds-shadow-sm:0 5px 14px #245de920;
-  --ds-shadow:0 18px 45px #233b680c;
-  --ds-shadow-lg:0 24px 50px #1f376c16;
+  --ds-shadow-sm:0 5px 14px #1859f820;
+  --ds-shadow:0 18px 45px #2039740c;
+  --ds-shadow-lg:0 24px 50px #1a357616;
 
   /* Layout */
   --ds-container:1180px;
@@ -131,15 +131,15 @@
   --ds-leading-display:1.24;
   --ds-radius-xs:8px;
   --ds-radius-xl:20px;
-  --ds-cover-from:#17357f;
-  --ds-cover-to:#4c43dc;
+  --ds-cover-from:#0f3389;
+  --ds-cover-to:#1a4ce0;
   --ds-gradient-brand:linear-gradient(135deg,var(--ds-cover-from),var(--ds-cover-to));
   --ds-gradient-soft:linear-gradient(180deg,var(--ds-surface),var(--ds-surface-2));
-  --ds-gradient-bundle:linear-gradient(140deg,#17357f,#4c43dc);
-  --ds-gradient-os:linear-gradient(140deg,#0d2a5e,#245de9);
-  --ds-gradient-software:linear-gradient(140deg,#123a63,#0e7c86);
-  --ds-ring:0 0 0 3px #245de933;
-  --ds-shadow-bar:0 10px 30px #17233b1f;
+  --ds-gradient-bundle:linear-gradient(140deg,#0f3389,#1a4ce0);
+  --ds-gradient-os:linear-gradient(140deg,#252d38,#1859f8);
+  --ds-gradient-software:linear-gradient(140deg,#303948,#1166f7);
+  --ds-ring:0 0 0 3px #1859f833;
+  --ds-shadow-bar:0 10px 30px #1e242d1f;
   --ds-chip-bg:var(--ds-surface);
   --ds-chip-ink:var(--ds-ink);
   --ds-chip-active-bg:var(--ds-ink);
