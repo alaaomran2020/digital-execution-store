@@ -166,6 +166,38 @@ main section{position:relative}
 .quality{max-width:1220px;margin-inline:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid var(--line);margin:34px 0 0}
 .quality div{padding:18px 20px}.quality div+div{border-inline-start:1px solid var(--line)}.quality b{font-family:"DE Display",sans-serif;display:block}.quality span{color:var(--muted);font-size:14px}
 @media(max-width:700px){html,body{max-width:100%;overflow-x:hidden}.announce .hwrap{overflow:hidden}.announce .trust{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hwrap{min-width:0}.logo{min-width:0}.hero h1{overflow-wrap:anywhere}.search{max-width:100%}.quality{width:calc(100% - 28px);grid-template-columns:1fr}.quality div+div{border-inline-start:0;border-top:1px solid var(--line)}}
+
+/* Visible redesign v2 — dark editorial hero, showcase, featured cards */
+body{background:linear-gradient(#fbf7f0,#f6ecdb 420px,#fbf7f0 900px)}
+.hero{background:radial-gradient(circle at 12% 18%,#a84a2655,transparent 34%),radial-gradient(circle at 88% 90%,#245de955,transparent 38%),linear-gradient(135deg,#071524,#0b1c2e 55%,#17357f);color:#fff;border:0}
+.hero:before{color:#ffffff10}
+.hero p{color:#d8e2f2}.badge{background:#ffffff14;border-color:#ffffff33;color:#f0d9b8;box-shadow:none}
+.hero h1 em{color:#f0b27a}.hero h1 em:after{background:#a84a26}
+.search{box-shadow:0 24px 60px #0008;border:0}
+.stats{border-color:#ffffff2a}.stats small{color:#b9c7dc}.stats b{color:#fff}
+.panel{color:var(--ink);background:linear-gradient(160deg,#fff,#fff7ea);transform:rotate(-1deg);box-shadow:16px 18px 0 #a84a26,0 30px 70px #0009;border:0;padding:26px}
+.panel:before{content:"لوحة شغلك";display:inline-block;background:var(--navy);color:#f0d9b8;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:900;margin-bottom:10px}
+.mini{box-shadow:0 8px 20px #233b6812}
+.quickcats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.quickcats button{min-height:38px;padding:7px 14px;border-radius:99px;background:#ffffff16;border:1px solid #ffffff35;box-shadow:none;font-size:14px}
+.quickcats button:hover{background:#a84a26}
+.quality{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 45px #233b6812;margin-top:-28px;position:relative;z-index:3;width:min(1220px,calc(100% - 40px))}
+main section{margin:68px 0}
+.shead h2{font-size:clamp(28px,3.4vw,42px)}
+#store .grid{grid-template-columns:repeat(3,1fr)}
+#store .card:first-child{grid-column:span 2;flex-direction:row}
+#store .card:first-child .cover{width:46%;height:auto;min-height:280px}
+#store .card:first-child .cbody{padding:26px}
+#store .card:first-child h3{font-size:26px}
+.card{border:0;box-shadow:0 18px 42px #233b6814}
+.cover{height:164px}
+.cover .big{font-size:76px;opacity:.92}
+.cbody{padding:22px}.price{color:var(--terra-ink);font-size:27px}
+#tools,#prices{background:#fff;border:1px solid var(--line);border-radius:28px;padding:34px;box-shadow:0 20px 50px #233b680d}
+.freeband{padding:38px;border-radius:28px}
+.step{background:var(--navy);color:#fff;border:0}.step p{color:#cbd8ea}
+@media(max-width:900px){#store .grid{grid-template-columns:1fr 1fr}#store .card:first-child{grid-column:span 2}.panel{display:block;max-width:560px}}
+@media(max-width:560px){.hgrid{padding:38px 16px 64px}.hero h1{font-size:36px}.quality{margin-top:-22px;width:calc(100% - 28px)}#store .grid{grid-template-columns:1fr}#store .card:first-child{grid-column:auto;flex-direction:column}#store .card:first-child .cover{width:auto;min-height:190px}#tools,#prices{padding:22px 16px;border-radius:20px}.panel{transform:none;box-shadow:8px 10px 0 #a84a26}}
 </style></head><body><a class="skip" href="#main">تخطي للمحتوى</a>
 <header><div class="announce"><div class="hwrap"><span class="trust"><span><b>✓</b> أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span>دفعة واحدة</span><span>تنزيل آمن من حسابك</span></span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
 <a class="logo" href="#" aria-label="Digital Execution — الرئيسية"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
@@ -179,7 +211,7 @@ main section{position:relative}
 <form class="search" role="search" onsubmit="event.preventDefault();go('store')"><label class="sr-only" for="q">دوّر على منتج أو أداة</label><input id="q" type="search" autocomplete="off" placeholder="دوّر على منتج أو أداة…" oninput="render()">
 <label class="sr-only" for="cat">اختار المجال</label><select id="cat" onchange="render()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
 <button type="submit">دوّر</button></form>
-<p style="margin:16px 0 0"><a class="btn" href="#free" onclick="setType(\'free\')">جرّب مجانًا الأول</a> <a class="btn ghost" href="#prices">شوف كل الأسعار</a></p><div class="stats"><div><b id="stP">١٠</b><small>منتجات جاهزة</small></div><div><b id="stT">٤</b><small>أدوات مجانية</small></div><div><b id="stR">٣</b><small>ملفات مجانية</small></div><div><b>دقيقة</b><small>وتبدأ شغل</small></div></div>
+<div class="quickcats" aria-label="تصنيفات سريعة"><button type="button" onclick="document.getElementById('cat').value='operations';render();go('store')">تشغيل ومخزون</button><button type="button" onclick="document.getElementById('cat').value='business';render();go('store')">إدارة أعمال</button><button type="button" onclick="document.getElementById('cat').value='creative';render();go('store')">تصميم</button><button type="button" onclick="setType('free');go('store')">مجاني</button></div><p style="margin:16px 0 0"><a class="btn" href="#free" onclick="setType(\'free\')">جرّب مجانًا الأول</a> <a class="btn ghost" href="#prices">شوف كل الأسعار</a></p><div class="stats"><div><b id="stP">١٠</b><small>منتجات جاهزة</small></div><div><b id="stT">٤</b><small>أدوات مجانية</small></div><div><b id="stR">٣</b><small>ملفات مجانية</small></div><div><b>دقيقة</b><small>وتبدأ شغل</small></div></div>
 </div>
 <div class="panel"><h3>الأكثر طلبًا عندنا</h3><p>منتجات عملية اتعملت عشان توفر وقتك من أول يوم.</p><div id="topList"></div></div>
 </div></div>

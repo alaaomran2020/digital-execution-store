@@ -55,3 +55,7 @@ test("ECC validation/security/accessibility regression",async()=>{
  const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
  for(const x of ["rate_limited","payload_too_large","x-frame-options","permissions-policy","invalid_json"])assert.match(w,new RegExp(x));
 });
+
+test("visible redesign v2 dark hero featured card quick categories",()=>{
+ for(const x of ["Visible redesign v2","quickcats","لوحة شغلك","#store .card:first-child","تصنيفات سريعة"])assert.match(HTML,new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
+});
