@@ -17,7 +17,7 @@ export class PlatformDO{
    if(p==="/api/cart/price"&&req.method==="POST")return J(C.priceCart(s,body.items,body.coupon));
    if(p==="/api/orders"&&req.method==="POST"){if(!user)return J({error:"unauthorized"},401);
      const o=C.createOrder(s,user,body.items,body.coupon);C.track(s,"order_created",{total:o.total});await this.save();return J(o,201);}
-   if(p==="/api/pay/sandbox"&&req.method==="POST"){if(!user)return J({error:"unauthorized"},401);
+   if(p==="/api/pay/sandbox"&&req.method==="POST"){if(this.env.ALLOW_SANDBOX_PAYMENT!=="true")return J({error:"payment_unavailable"},403);if(!user)return J({error:"unauthorized"},401);
      const o=s.orders.find(x=>x.id===body.orderId&&x.userId===user.id);if(!o)return J({error:"not_found"},404);
      const pay=await C.sandboxPay(s,o.id);const done=await C.verifyPayment(s,pay.payload,pay.signature);
      C.track(s,"order_paid",{total:done.total});await this.save();return J(done);}

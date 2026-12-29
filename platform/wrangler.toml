@@ -8,3 +8,6 @@ class_name = "PlatformDO"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["PlatformDO"]
+
+[vars]
+ALLOW_SANDBOX_PAYMENT = "true"

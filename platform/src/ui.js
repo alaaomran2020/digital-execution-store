@@ -196,7 +196,7 @@ const ar=n=>Number(n).toLocaleString('ar-EG');
 const CATS={operations:'تشغيل ومخزون',business:'إدارة أعمال',creative:'تصميم',commerce:'بيع أونلاين',health:'عيادات',professional:'خدمات مهنية',education:'تعليم',agriculture:'زراعة'};
 const NAMES={'restock-desk':'ريستوك ديسك — إدارة المخزون وإعادة الطلب'};
 const COLORS=['linear-gradient(140deg,#17357f,#4c43dc)','linear-gradient(140deg,#0d2a5e,#245de9)','linear-gradient(140deg,#123a63,#0e7c86)','linear-gradient(140deg,#8d3c1e,#c4703f)','linear-gradient(140deg,#0b1c2e,#245de9)','linear-gradient(140deg,#17357f,#a84a26)','linear-gradient(140deg,#12293f,#4c43dc)','linear-gradient(140deg,#0d2a5e,#0e7c86)'];
-const ERR={invalid_credentials:'راجع البريد وكلمة المرور، وكلمة المرور لازم تكون ٨ حروف أو أكتر',email_exists:'البريد ده مسجل عندنا قبل كده، جرّب تسجل دخول',invalid_login:'البريد أو كلمة المرور مش صح',coupon_invalid:'الكوبون ده مش شغال، راجعه وجرّب تاني',unauthorized:'سجّل دخولك الأول عشان نكمل',not_entitled:'المنتج ده مش في مشترياتك المدفوعة'};
+const ERR={invalid_credentials:'راجع البريد وكلمة المرور، وكلمة المرور لازم تكون ٨ حروف أو أكتر',email_exists:'البريد ده مسجل عندنا قبل كده، جرّب تسجل دخول',invalid_login:'البريد أو كلمة المرور مش صح',coupon_invalid:'الكوبون ده مش شغال، راجعه وجرّب تاني',unauthorized:'سجّل دخولك الأول عشان نكمل',not_entitled:'المنتج ده مش في مشترياتك المدفوعة',payment_unavailable:'الدفع الإلكتروني لسه مش مفعّل، طلبك اتسجل ولسه ما اتدفعش'};
 const emsg=e=>ERR[e.message]||'حصلت مشكلة، جرّب تاني بعد شوية';
 const pname=p=>NAMES[p.id]||p.name;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
@@ -219,7 +219,7 @@ async function showCart(){let h='<h3 style="margin-top:0">سلتك</h3>';
   if(c.discount)h+='<div class="line"><span>خصم الكوبون</span><b style="color:var(--success)">− '+ar(c.discount)+' جنيه</b></div>';
   h+='<div class="line" style="border:0;font-size:18px"><span>الإجمالي</span><b>'+ar(c.total)+' جنيه</b></div>';
   h+='<div class="row" style="margin-top:10px"><input id="coupon" placeholder="عندك كوبون خصم؟ اكتبه هنا" value="'+esc(localStorage.coupon||'')+'"><button class="ghost" onclick="localStorage.coupon=document.getElementById(\\'coupon\\').value.trim();showCart()">طبّق الخصم</button></div>';
-  h+='<button style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">كمّل الشراء وادفع</button><p class="muted" style="font-size:13px;text-align:center">الدفع الحالي تجريبي للمراجعة، ومش هيتخصم منك حاجة.</p>';
+  h+='<button style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">كمّل الشراء وادفع</button><p class="muted" style="font-size:13px;text-align:center">هنأكد حالة الدفع في حسابك قبل ما يبقى الطلب مدفوع.</p>';
  }catch(e){h+='<p>'+esc(emsg(e))+'</p><button class="ghost" onclick="localStorage.coupon=\\'\\';showCart()">شيل الكوبون وجرّب تاني</button>'}}
  $('dlgBody').innerHTML=h;$('dlg').showModal()}
 async function checkout(){if(!token){$('dlg').close();go('account');toast('سجّل دخولك الأول عشان تكمل الشراء');return}
