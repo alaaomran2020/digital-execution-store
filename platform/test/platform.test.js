@@ -28,3 +28,15 @@ test("professional header/footer",()=>{assert.match(HTML,/mainNav/);assert.match
 test("hallmark refinement preserves identity",()=>{assert.match(HTML,/Hallmark-inspired/);assert.match(HTML,/prefers-reduced-motion/);assert.match(HTML,/#fbf7f0/);assert.match(HTML,/حط في السلة/);});
 
 import{readFileSync}from"node:fs";test("sandbox payment disabled unless explicitly enabled",()=>{const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");assert.match(w,/ALLOW_SANDBOX_PAYMENT!=="true"/);assert.match(w,/payment_unavailable/);});
+
+test("P0 free deep link, filters, rich cards, trust, related/bundle, prices",()=>{
+ const s=C.seedState();
+ assert.equal(C.searchCatalog(s,"إدارة").length>0,true);
+ assert.equal(C.searchCatalog(s,"اداره").length,C.searchCatalog(s,"إدارة").length);
+ assert.equal(C.searchCatalog(s,"","","free").length,0);
+ assert.equal(C.searchCatalog(s,"","","paid").length,10);
+ assert.equal(C.relatedProducts(s,"restock-desk").length,3);
+ const b=C.bundleFor(s,"restock-desk");assert.equal(b.items.length,2);assert.equal(b.total,798);
+ assert.ok(s.products.every(p=>p.format&&p.language&&p.delivery&&p.license&&p.includes.length));
+ for(const x of ["جرّب قبل الشراء","#free","بيعرض","resultCount","هتستلم إيه بالظبط؟","حزمة تكمل بعضها","منتجات قريبة","كل الأسعار في مكان واحد","setType"])assert.match(HTML,new RegExp(x));
+});

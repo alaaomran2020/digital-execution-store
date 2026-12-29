@@ -9,7 +9,7 @@ export class PlatformDO{
   const body=req.method==="POST"||req.method==="PUT"?await req.json().catch(()=>({})):{}; 
   const user=C.authUser(s,(req.headers.get("authorization")||"").replace("Bearer ",""));
   try{
-   if(p==="/api/catalog")return J({products:C.searchCatalog(s,u.searchParams.get("q")||"",u.searchParams.get("cat")||""),tools:s.tools.filter(t=>t.published),resources:s.resources.filter(r=>r.published).map(({body,...r})=>r)});
+   if(p==="/api/catalog"){const products=C.searchCatalog(s,u.searchParams.get("q")||"",u.searchParams.get("cat")||"",u.searchParams.get("type")||"");return J({products,total:s.products.filter(x=>x.published).length,shown:products.length,tools:s.tools.filter(t=>t.published),resources:s.resources.filter(r=>r.published).map(({body,...r})=>r)});}
    if(p.startsWith("/api/product/")){const pr=s.products.find(x=>x.slug===p.split("/")[3]&&x.published);return pr?J(pr):J({error:"not_found"},404);}
    if(p==="/api/register"&&req.method==="POST"){const r=await C.register(s,body.email,body.password,this.env.ADMIN_EMAIL);await this.save();return J(r,201);}
    if(p==="/api/login"&&req.method==="POST"){const r=await C.login(s,body.email,body.password);await this.save();return J(r);}
@@ -37,14 +37,15 @@ export class PlatformDO{
        analytics:{orders:s.orders.length,paid:s.orders.filter(o=>o.status==="paid").length,revenue:s.orders.filter(o=>o.status==="paid").reduce((a,o)=>a+o.total,0),events:s.events.slice(-50)}});}
    if(p==="/api/admin/upsert"&&req.method==="POST"){const r=C.adminUpsert(s,user,body.kind,body.item);await this.save();return J(r);}
    if(p==="/api/track"&&req.method==="POST"){C.track(s,String(body.type||"pageview").slice(0,40),{});await this.save();return J({ok:true});}
-   if(p==="/sitemap.xml"){const urls=["/","/tools","/resources",...s.products.map(x=>x.url)];
+   if(p==="/sitemap.xml"){const urls=["/","/#free","/#prices","/tools","/resources",...s.products.map(x=>x.url)];
      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(x=>`<url><loc>https://digital-execution.cc${x}</loc></url>`).join("")}</urlset>`,{headers:{"content-type":"application/xml"}});}
    if(p==="/robots.txt")return new Response("User-agent: *\nAllow: /\nSitemap: https://digital-execution.cc/sitemap.xml\n");
    if(p==="/api/health")return J({ok:true,products:s.products.length,tools:s.tools.length,resources:s.resources.length});
    return J({error:"not_found"},404);
   }catch(e){return J({error:e.message},400);}}}
 export default{async fetch(req,env){const u=new URL(req.url);
-  if(u.pathname.startsWith("/api/")||u.pathname==="/sitemap.xml"||u.pathname==="/robots.txt")
-    return env.PLATFORM.get(env.PLATFORM.idFromName("main")).fetch(req);
-  return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","x-content-type-options":"nosniff",
+  if(u.pathname.startsWith("/api/"))
+    return env.PLATFORM.get(env.PLATFORM.idFromName(env.DO_NAME||"main")).fetch(req);
+  if(u.pathname!=="/"&&u.pathname!=="/index.html")return fetch(req);
+  return new Response(HTML,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store, no-cache, must-revalidate","x-content-type-options":"nosniff",
    "content-security-policy":"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https://digital-execution.cc; font-src https://digital-execution.cc"}});}};

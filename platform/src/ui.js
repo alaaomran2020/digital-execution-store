@@ -144,31 +144,50 @@ main section{position:relative}
 @media(max-width:900px){.hgrid{grid-template-columns:1fr}.shead{grid-template-columns:1fr;gap:6px}.shead p{justify-self:start}.card:nth-child(3n+2),.step:nth-child(2){transform:none}}
 @media(max-width:560px){.hgrid{padding:44px 16px 48px}.hero h1{font-size:34px}.search{box-shadow:5px 5px 0 #efe3cf}.stats>div{padding-inline-end:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.card:hover,.panel{transform:none}}
+
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.fchip{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;padding:9px 16px}
+.fchip.on{background:var(--terra);color:#fff;border-color:var(--terra)}
+.count{margin-inline-start:auto;color:var(--muted);font-weight:700}
+.meta{display:flex;gap:7px;flex-wrap:wrap}.meta span{background:#f7f0e4;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:12.5px;color:#5b4a35;font-weight:700}
+.cardacts{display:flex;gap:8px;align-items:center}.detailsbtn{background:#fff;color:var(--terra-ink);border:1px solid #e3c9b8;box-shadow:none;padding:9px 13px}
+.trustgrid{display:grid;gap:10px;margin:14px 0}.trustgrid div{background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:11px 13px}.trustgrid b{display:block}
+.relgrid{display:grid;gap:9px}.rel{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rel b{flex:1}.rel button{padding:8px 12px}
+.bundle{background:var(--sand);border:1px solid #e3c9b8;border-radius:14px;padding:15px;margin-top:14px}
+.prices{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.prow:last-child{border:0}.prow small{color:var(--muted);display:block}.prow .amt{font-weight:900;white-space:nowrap}.prow button{padding:8px 13px}
+.freeband{background:linear-gradient(120deg,#0b1c2e,#17357f);color:#fff;border-radius:18px;padding:28px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:10px 12px 0 #efe3cf}
+.freeband h2{font-family:"DE Display",sans-serif;margin:0 0 6px}.freeband p{margin:0;color:#eadfc9;max-width:680px}
+@media(max-width:560px){.count{margin-inline-start:0;width:100%}.prow{grid-template-columns:1fr auto}.prow button{grid-column:1/-1}.freeband{padding:22px}}
 </style></head><body>
 <header><div class="announce"><div class="hwrap"><span class="trust"><span><b>✓</b> أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span>دفعة واحدة</span><span>تنزيل آمن من حسابك</span></span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
 <a class="logo" href="#" aria-label="Digital Execution — الرئيسية"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
-<nav id="mainNav" aria-label="التنقل الرئيسي"><a href="#store" class="active">المنتجات</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a><a href="#how">إزاي بنشتغل؟</a></nav>
+<nav id="mainNav" aria-label="التنقل الرئيسي"><a href="#store" class="active">المنتجات</a><a href="#free" onclick="setType(\'free\')">جرّب مجانًا</a><a href="#prices">الأسعار</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات مجانية</a><a href="#how">إزاي بنشتغل؟</a></nav>
 <div class="hactions"><a class="btn acctbtn" href="#account">حسابك</a><button class="cartbtn" onclick="showCart()" aria-label="افتح سلتك">سلتك <span id="cc">٠</span></button><button class="burger" onclick="toggleNav()" aria-label="افتح القائمة" aria-expanded="false" id="burger">☰</button></div>
 </div></header>
 <div class="hero"><div class="hgrid"><div>
 <span class="badge"><i></i> جاهز للشغل على طول — من غير شرح ولا تعقيد</span>
 <h1>منتجات وأدوات جاهزة لشغلك<br><em>من مكان واحد</em></h1>
 <p>أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح، دفعة واحدة، وتحديثات مجانية.</p>
-<div class="search"><input id="q" placeholder="دوّر على منتج أو أداة…" oninput="load()">
-<select id="cat" onchange="load()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
+<div class="search"><input id="q" placeholder="دوّر على منتج أو أداة…" oninput="render()">
+<select id="cat" onchange="render()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
 <button onclick="go('store')">دوّر</button></div>
-<div class="stats"><div><b id="stP">١٠</b><small>منتجات جاهزة</small></div><div><b id="stT">٤</b><small>أدوات مجانية</small></div><div><b id="stR">٣</b><small>ملفات مجانية</small></div><div><b>دقيقة</b><small>وتبدأ شغل</small></div></div>
+<p style="margin:16px 0 0"><a class="btn" href="#free" onclick="setType(\'free\')">جرّب مجانًا الأول</a> <a class="btn ghost" href="#prices">شوف كل الأسعار</a></p><div class="stats"><div><b id="stP">١٠</b><small>منتجات جاهزة</small></div><div><b id="stT">٤</b><small>أدوات مجانية</small></div><div><b id="stR">٣</b><small>ملفات مجانية</small></div><div><b>دقيقة</b><small>وتبدأ شغل</small></div></div>
 </div>
 <div class="panel"><h3>الأكثر طلبًا عندنا</h3><p>منتجات عملية اتعملت عشان توفر وقتك من أول يوم.</p><div id="topList"></div></div>
 </div></div>
 <main>
+<section id="free"><div class="freeband"><div><div class="kicker" style="color:#f0d9b8">جرّب قبل الشراء</div><h2>ابدأ مجانًا، وادفع بس لما تتأكد</h2><p>أدوات وملفات مجانية تشتغل على طول، وكل واحدة موصلة بالمنتج المدفوع الأقرب لاحتياجك. الرابط ده قابل للمشاركة: <b dir="ltr">#free</b></p></div><button onclick="setType('free');go('store')">اعرض المجاني كله</button></div></section>
 <section id="store"><div class="shead"><div class="kicker">المتجر</div><h2>منتجات جاهزة تشتغل على طول</h2><p>كل منتج معمول يشتغل لوحده، من غير ما تحتاج شرح أو دعم فني.</p></div>
+<div class="filters" role="group" aria-label="تصفية المنتجات"><button class="fchip on" data-type="all" onclick="setType('all')">الكل</button><button class="fchip" data-type="paid" onclick="setType('paid')">مدفوع</button><button class="fchip" data-type="free" onclick="setType('free')">مجاني</button><span class="count" id="resultCount">بنجهز النتائج…</span></div>
 <div class="grid" id="products"><div class="empty">بنجهز المنتجات…</div></div></section>
 <section id="tools"><div class="shead"><div class="kicker">من غير ما تدفع حاجة</div><h2>أدوات مجانية، جرّبها دلوقتي</h2><p>بتشتغل هنا في الموقع على طول، وبياناتك مش بتطلع بره جهازك.</p></div>
 <div class="grid" id="toolGrid"></div>
 <div class="plain" id="toolBox"><h3>اختار أداة من فوق ونبدأ</h3><p class="muted" style="margin:0">حاسبة ربح، حاسبة خصم، عداد كلمات، أو كلمة مرور قوية — كلها مجانية.</p></div></section>
 <section id="resources"><div class="shead"><div class="kicker">هدية مننا ليك</div><h2>ملفات وقوالب مجانية</h2><p>نزّلها واستخدمها في شغلك على طول.</p></div>
 <div class="grid" id="resGrid"></div></section>
+<section id="prices"><div class="shead"><div class="kicker">من غير مفاجآت</div><h2>كل الأسعار في مكان واحد</h2><p>دفعة واحدة، والسعر اللي يظهر عند إتمام الشراء هو السعر النهائي قبل أي كوبون خصم تطبقه بنفسك.</p></div><div class="prices" id="priceList"></div></section>
 <section id="how"><div class="shead"><div class="kicker">ببساطة</div><h2>إزاي بنشتغل؟</h2></div>
 <div class="steps">
 <div class="step"><div class="n">١</div><h3>اختار اللي يناسب شغلك</h3><p>تصفح المنتجات أو جرّب الأدوات والملفات المجانية الأول.</p></div>
@@ -183,7 +202,7 @@ main section{position:relative}
 <footer><div class="fgrid">
 <div class="fbrand"><a class="logo" href="#"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
 <p>منتجات وأدوات رقمية عملية، معمولة عشان تشتغل لوحدها من أول فتح وتوفر وقتك — من غير شرح ولا دعم فني.</p></div>
-<div class="fcol"><h4>تصفح</h4><a href="#store">المنتجات الجاهزة</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات وقوالب مجانية</a><a href="#how">إزاي بنشتغل؟</a></div>
+<div class="fcol"><h4>تصفح</h4><a href="#free">جرّب قبل الشراء</a><a href="#prices">كل الأسعار</a><a href="#store">المنتجات الجاهزة</a><a href="#tools">أدوات مجانية</a><a href="#resources">ملفات وقوالب مجانية</a><a href="#how">إزاي بنشتغل؟</a></div>
 <div class="fcol"><h4>حسابك</h4><a href="#account">دخول / حساب جديد</a><a href="#account">مشترياتك وفواتيرك</a><a href="#account">روابط التنزيل الآمنة</a><a href="mailto:contact@digital-execution.cc">كلمنا على البريد</a></div>
 <div class="fcol"><h4>ليه تختارنا؟</h4><div class="ftrust"><div><b>سعر واضح، دفعة واحدة</b>من غير اشتراكات ولا مفاجآت.</div><div><b>جاهز للشغل على طول</b>نزّل وابدأ في دقيقة.</div><div><b>محفوظ في حسابك</b>فواتيرك وتنزيلاتك في مكان واحد.</div></div></div>
 </div><div class="fbottom"><div class="hwrap"><span>© <span id="yr"></span> <span dir="ltr">Digital Execution</span> — كل الحقوق محفوظة</span><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><a href="#">ارجع لفوق ↑</a></div></div></footer>
@@ -202,14 +221,49 @@ const pname=p=>NAMES[p.id]||p.name;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'application/json',authorization:'Bearer '+token}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'error');return j}
-async function load(){try{data=await api('/api/catalog?q='+encodeURIComponent($('q').value)+'&cat='+$('cat').value)}catch(e){$('products').innerHTML='<div class="empty">مش قادرين نعرض المنتجات دلوقتي، حدّث الصفحة وجرّب تاني.</div>';return}
- $('stP').textContent=ar(data.products.length||10);$('stT').textContent=ar(data.tools.length);$('stR').textContent=ar(data.resources.length);
+let typeFilter=(location.hash=='#free'||new URLSearchParams(location.search).get('filter')=='free')?'free':'all';
+const norm=v=>String(v||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+function setType(t){typeFilter=t;document.querySelectorAll('.fchip').forEach(b=>b.classList.toggle('on',b.dataset.type==t));render()}
+async function load(){try{data=await api('/api/catalog')}catch(e){$('products').innerHTML='<div class="empty">مش قادرين نعرض المنتجات دلوقتي، حدّث الصفحة وجرّب تاني.</div>';return}
+ document.querySelectorAll('.fchip').forEach(b=>b.classList.toggle('on',b.dataset.type==typeFilter));
+ $('stP').textContent=ar(data.products.length);$('stT').textContent=ar(data.tools.length);$('stR').textContent=ar(data.resources.length);
  $('topList').innerHTML=data.products.slice(0,3).map((p,i)=>'<div class="mini"><span class="ic" style="background:'+COLORS[i%8]+'">'+esc(pname(p).trim()[0]||'د')+'</span><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+'</small></span><span class="pr">'+ar(p.price)+' جنيه</span></div>').join('');
- $('products').innerHTML=data.products.map((p,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[i%8]+'"><span class="chip">'+esc(CATS[p.cat]||'منتج رقمي')+'</span><span class="big">'+esc(pname(p).trim()[0]||'د')+'</span></div><div class="cbody"><h3>'+esc(pname(p))+'</h3><p>'+esc(p.desc)+'</p><ul class="feats">'+(p.features||[]).slice(0,3).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><div class="cfoot"><span class="price">'+ar(p.price)+' <small>جنيه</small></span><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></div></div></article>').join('')||'<div class="empty">مفيش منتجات مطابقة لبحثك، جرّب كلمة تانية أو شوف كل المجالات.</div>';
- $('toolGrid').innerHTML=data.tools.map((t,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[(i+3)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(t.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p><div class="cfoot"><span class="price" style="color:var(--success)">مجانًا</span><button onclick="tool(\\''+t.kind+'\\')">استخدمها دلوقتي</button></div></div></article>').join('');
- $('resGrid').innerHTML=data.resources.map((r,i)=>'<article class="card"><div class="cover" style="background:'+COLORS[(i+5)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(r.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(r.name)+'</h3><p>'+esc(r.desc)+'</p><div class="cfoot"><span class="muted">ملف جاهز للتنزيل</span><a class="btn" href="/api/resource/'+r.id+'">نزّله مجانًا</a></div></div></article>').join('');
- $('cc').textContent=ar(cart.length);renderAcct();
- fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"type":"pageview"}'}).catch(()=>{});}
+ $('toolGrid').innerHTML=data.tools.map((t,i)=>toolCard(t,i)).join('');
+ $('resGrid').innerHTML=data.resources.map((r,i)=>resCard(r,i)).join('');
+ renderPrices();render();$('cc').textContent=ar(cart.length);renderAcct();
+ fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"type":"pageview"}'}).catch(()=>{});
+ if(typeFilter=='free')setTimeout(()=>go('free'),50);}
+function meta(p){return '<div class="meta"><span>'+esc(p.format||'حزمة رقمية جاهزة')+'</span><span>'+esc(p.language||'عربي')+'</span><span>'+esc(p.updated||'الإصدار الحالي')+'</span><span>تنزيل آمن</span></div>'}
+function productCard(p,i){return '<article class="card"><div class="cover" style="background:'+COLORS[i%8]+'"><span class="chip">'+esc(CATS[p.cat]||'منتج رقمي')+'</span><span class="big">'+esc(pname(p).trim()[0]||'د')+'</span></div><div class="cbody"><h3>'+esc(pname(p))+'</h3><p>'+esc(p.desc)+'</p>'+meta(p)+'<ul class="feats">'+(p.features||[]).slice(0,3).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><div class="cfoot"><span class="price">'+ar(p.price)+' <small>جنيه</small></span><span class="cardacts"><button class="detailsbtn" onclick="details(\\''+p.id+'\\')">التفاصيل</button><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></span></div></div></article>'}
+function toolCard(t,i){return '<article class="card"><div class="cover" style="background:'+COLORS[(i+3)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(t.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p><div class="meta"><span>أداة في المتصفح</span><span>بياناتك على جهازك</span></div><div class="cfoot"><span class="price" style="color:var(--success)">مجانًا</span><button onclick="tool(\\''+t.kind+'\\')">استخدمها دلوقتي</button></div></div></article>'}
+function resCard(r,i){return '<article class="card"><div class="cover" style="background:'+COLORS[(i+5)%8]+'"><span class="free">مجاني</span><span class="big">'+esc(r.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(r.name)+'</h3><p>'+esc(r.desc)+'</p><div class="meta"><span>ملف '+esc(r.format||'')+'</span><span>جاهز للتنزيل</span></div><div class="cfoot"><span class="muted">من غير دفع</span><a class="btn" href="/api/resource/'+r.id+'">نزّله مجانًا</a></div></div></article>'}
+function render(){if(!data.products.length&&!data.tools.length)return;const q=norm($('q').value),cat=$('cat').value;
+ const match=x=>!q||norm(x.name+' '+x.desc+' '+(x.slug||'')).includes(q);
+ const paid=data.products.filter(p=>(!cat||p.cat==cat)&&match(p));
+ const free=[...data.tools.filter(match).map((t,i)=>toolCard(t,i)),...data.resources.filter(match).map((r,i)=>resCard(r,i))];
+ let cards=[],shown=0,total=data.products.length+data.tools.length+data.resources.length;
+ if(typeFilter=='free'){cards=free;shown=free.length;total=data.tools.length+data.resources.length}
+ else if(typeFilter=='paid'){cards=paid.map(productCard);shown=paid.length;total=data.products.length}
+ else{cards=[...paid.map(productCard),...free];shown=cards.length}
+ $('resultCount').textContent='بيعرض '+ar(shown)+' من '+ar(total);
+ $('products').innerHTML=cards.join('')||'<div class="empty">مفيش حاجة مطابقة لبحثك. جرّب كلمة تانية، أو <a href="#free" onclick="setType(\\'free\\')">ابدأ بالعيّنات المجانية</a>.</div>'}
+function renderPrices(){const rows=data.products.map(p=>'<div class="prow"><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+' — دفعة واحدة</small></span><span class="amt">'+ar(p.price)+' جنيه</span><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></div>');
+ rows.push('<div class="prow"><span><b>الأدوات والملفات المجانية</b><small>جرّب قبل الشراء</small></span><span class="amt" style="color:var(--success)">مجانًا</span><button class="ghost" onclick="setType(\\'free\\');go(\\'store\\')">جرّبها</button></div>');
+ $('priceList').innerHTML=rows.join('')}
+function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;
+ const rel=data.products.filter(x=>x.id!=id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)||a.price-b.price).slice(0,3);
+ const mate=data.products.find(x=>x.id=='business-os-unified'&&x.id!=id)||rel[0];
+ $('dlgBody').innerHTML='<h3 style="margin-top:0">'+esc(pname(p))+'</h3><p class="muted">'+esc(p.desc)+'</p>'+meta(p)
+ +'<div class="trustgrid"><div><b>هتستلم إيه بالظبط؟</b>'+(p.includes||['المنتج كاملًا بصيغته الرقمية']).map(esc).join('، ')+'</div>'
+ +'<div><b>التسليم</b>'+esc(p.delivery||'تنزيل آمن من حسابك بعد تأكيد الدفع')+'</div>'
+ +'<div><b>الترخيص</b>'+esc(p.license||'استخدام شخصي أو داخل نشاطك، من غير إعادة بيع أو مشاركة الملفات')+'</div>'
+ +'<div><b>الدعم</b>'+esc(p.support||'معمول يشتغل لوحده من أول فتح')+'</div></div>'
+ +'<div class="line"><span>السعر — دفعة واحدة</span><b>'+ar(p.price)+' جنيه</b></div>'
+ +'<button style="width:100%;margin-top:12px;padding:14px" onclick="add(\\''+p.id+'\\')">حط في السلة</button>'
+ +(mate?'<div class="bundle"><b>حزمة تكمل بعضها</b><p class="muted" style="margin:6px 0">واحد يركز على شغلك اليومي، والتاني ينظم الإدارة كلها من مكان واحد.</p><div class="line"><span>'+esc(pname(p))+'</span><b>'+ar(p.price)+' جنيه</b></div><div class="line"><span>'+esc(pname(mate))+'</span><b>'+ar(mate.price)+' جنيه</b></div><div class="line" style="border:0"><span>مجموع الحزمة</span><b>'+ar(p.price+mate.price)+' جنيه</b></div><button class="ghost" style="width:100%" onclick="addBundle(\\''+p.id+'\\',\\''+mate.id+'\\')">حط الاتنين في السلة</button></div>':'')
+ +'<h4>منتجات قريبة من احتياجك</h4><div class="relgrid">'+rel.map(r=>'<div class="rel"><b>'+esc(pname(r))+'<small class="muted" style="display:block">'+ar(r.price)+' جنيه</small></b><button class="ghost" onclick="details(\\''+r.id+'\\')">شوفه</button></div>').join('')+'</div>';
+ $('dlg').showModal()}
+function addBundle(a,b){[a,b].forEach(id=>{if(!cart.find(x=>x.id==id))cart.push({id,qty:1})});localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
 function add(id){if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});toast('اتضاف لسلتك')}else toast('المنتج ده في سلتك أصلًا');
  localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
 async function showCart(){let h='<h3 style="margin-top:0">سلتك</h3>';

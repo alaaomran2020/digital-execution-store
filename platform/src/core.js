@@ -10,7 +10,7 @@ export const PRODUCTS=[
 ["professional-services-office-os","باكدج إدارة مكاتب الخدمات المهنية","إدارة مكتب خدمات مهنية",299,"professional"],
 ["teacher-professional-toolkit","باكدج المدرس الاحترافي","تنظيم حصص وطلاب ومتابعة",299,"education"],
 ["agricultural-engineer-toolkit","باكدج المهندس الزراعي الاحترافي","أدوات متابعة وتخطيط زراعي",299,"agriculture"],
-].map(([slug,name,desc,price,cat])=>({id:slug,slug,name,desc,price,currency:"EGP",cat,type:"paid",published:true,url:`/products/${slug}/`,features:["تشغيل ذاتي دون شرح","قوالب جاهزة","تحديثات الإصدار"]}));
+].map(([slug,name,desc,price,cat])=>({id:slug,slug,name,desc,price,currency:"EGP",cat,type:"paid",published:true,url:`/products/${slug}/`,features:["تشغيل ذاتي دون شرح","قوالب جاهزة","تحديثات الإصدار"],format:"حزمة رقمية جاهزة",language:"عربي",updated:"الإصدار الحالي",delivery:"تنزيل آمن من حسابك بعد تأكيد الدفع",license:"استخدام شخصي أو داخل نشاطك، من غير إعادة بيع أو مشاركة الملفات",support:"معمول يشتغل لوحده من أول فتح، من غير شرح أو دعم فني",includes:["المنتج كاملًا بصيغته الرقمية","قوالب وأمثلة جاهزة للبدء","تحديثات الإصدار الحالي"]}));
 export const TOOLS=[
 {id:"profit-calc",name:"حاسبة الربح والهامش",desc:"احسب الربح ونسبة الهامش وسعر البيع",kind:"calculator",published:true},
 {id:"discount-calc",name:"حاسبة الخصم",desc:"احسب السعر بعد الخصم وقيمة التوفير",kind:"discount",published:true},
@@ -68,8 +68,14 @@ export async function downloadToken(state,user,productId){
   return{url:`/api/download/${productId}?u=${user.id}&exp=${exp}&sig=${sig}`,exp};}
 export async function verifyDownload(state,productId,u,exp,sig){
   if(+exp<Date.now())return false;return await hmac(state.secret,`${u}.${productId}.${exp}`)===sig;}
-export function searchCatalog(state,q="",cat=""){q=q.toLowerCase();
-  return state.products.filter(p=>p.published&&(!cat||p.cat===cat)&&(!q||(p.name+p.desc+p.slug).toLowerCase().includes(q)));}
+export const normalizeText=v=>String(v||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
+export function searchCatalog(state,q="",cat="",type=""){const nq=normalizeText(q);
+  return state.products.filter(p=>p.published&&(!cat||p.cat===cat)&&(!type||type==="all"||(type==="free"?p.price===0:p.price>0))&&(!nq||normalizeText(p.name+" "+p.desc+" "+p.slug+" "+(p.features||[]).join(" ")).includes(nq)));}
+export function relatedProducts(state,id,limit=3){const cur=state.products.find(p=>p.id===id);if(!cur)return[];
+  return state.products.filter(p=>p.published&&p.id!==id).sort((a,b)=>(b.cat===cur.cat)-(a.cat===cur.cat)||a.price-b.price).slice(0,limit);}
+export function bundleFor(state,id){const cur=state.products.find(p=>p.id===id);if(!cur)return null;
+  const mate=state.products.find(p=>p.id==="business-os-unified"&&p.id!==id)||relatedProducts(state,id,1)[0];if(!mate)return null;
+  return{items:[cur,mate],total:cur.price+mate.price,reason:"واحد يركز على شغلك اليومي، والتاني ينظم الإدارة كلها من مكان واحد"};}
 export function track(state,type,meta={}){state.events.push({type,meta,at:Date.now()});if(state.events.length>5000)state.events.splice(0,1000);}
 export function adminUpsert(state,user,kind,item){if(user?.role!=="admin")throw new Error("forbidden");
   const list=state[kind];if(!Array.isArray(list))throw new Error("bad_kind");
