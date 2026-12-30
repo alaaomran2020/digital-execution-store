@@ -1,19 +1,13 @@
 /* Digital Execution design tokens - single source of truth.
    Layer 1 of 2. Load before /design-system/components.css.
    No CSS imports and no CDN: every font file is local, same assets as site-premium.css. */
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:600 900;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:600 900;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2') format('woff2')}
-@font-face{font-family:"DE Display";font-style:normal;font-weight:700 900;font-display:swap;src:url('/assets/fonts/alexandria-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"DE Display";font-style:normal;font-weight:700 900;font-display:swap;src:url('/assets/fonts/alexandria-latin-700-normal.woff2') format('woff2')}
 
 :root{
   color-scheme:light;
 
   /* Type */
-  --ds-font-body:"DE Sans",Tahoma,Arial,sans-serif;
-  --ds-font-display:"DE Display","DE Sans",Tahoma,sans-serif;
+  --ds-font-body:"DE Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --ds-font-display:"DE Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
   --ds-text-xs:12px;
   --ds-text-sm:14px;
   --ds-text-md:16px;

@@ -33,7 +33,12 @@ const guides=fs.readFileSync('guides/index.html','utf8');
 assert.equal((guides.match(/data-catalog-item/g)||[]).length,guidePages.length,'All existing guides must be discoverable');
 const css=fs.readFileSync('site-premium.css','utf8');
 assert.ok(!/@import|https?:\/\//i.test(css),'Shared visual system must not depend on a CDN');
-const localFonts=[...css.matchAll(/url\('([^']+\.woff2)'\)/g)].map(match=>match[1]);
-assert.equal(localFonts.length,6,'Local Arabic and Latin body/display fonts');
+// The font family and its files moved to the one type layer (design-system/typography.css):
+// IBM Plex Sans Arabic at 400/500/600/700 in an Arabic and a Latin subset each, plus the
+// "DE Display" alias that resolves to the same family at 700. Ten faces, all local.
+const type=fs.readFileSync('design-system/typography.css','utf8');
+assert.ok(!/@import|https?:\/\//i.test(type),'The type layer must not depend on a CDN');
+const localFonts=[...type.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)].map(match=>match[1]);
+assert.equal(localFonts.length,10,'Local Arabic and Latin body/display fonts');
 for (const font of localFonts) assert.equal(fs.readFileSync('.'+font).subarray(0,4).toString(),'wOF2','Valid WOFF2 '+font);
 console.log('PASS premium site: '+files.length+' pages, '+links+' local links/assets, '+guidePages.length+' guide contents and local fonts');

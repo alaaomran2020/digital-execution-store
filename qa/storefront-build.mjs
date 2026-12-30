@@ -39,14 +39,14 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261229a';
+const ASSET_V = '20261230a';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 // The Arabic body and display faces are the two that move every headline on a
 // product page when they swap in (CLS 0.23 measured on the live product page).
 // Preloading them means the swap happens before the first paint instead of after.
-const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/alexandria-arabic-700-normal.woff2">';
-const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
+const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2">';
+const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/typography.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
 const walkthroughs = JSON.parse(read('qa/product-walkthroughs.json'));
@@ -233,7 +233,7 @@ ${FONT_PRELOAD}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../design-system/tokens.css?v=${ASSET_V}">
 <link rel="stylesheet" href="../../design-system/components.css?v=${ASSET_V}">
-<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/typography.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 ${story ? '<link rel="stylesheet" href="/design-system/product-walkthrough.css">' : ''}
@@ -336,7 +336,7 @@ ${STATS_META}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../design-system/tokens.css?v=${ASSET_V}">
 <link rel="stylesheet" href="../design-system/components.css?v=${ASSET_V}">
-<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../design-system/identity.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../design-system/identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/typography.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
