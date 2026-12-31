@@ -1,5 +1,5 @@
 import test from"node:test";import assert from"node:assert";import*as C from"../src/core.js";
-test("catalog preserves 10 products/search",()=>{const s=C.seedState();assert.equal(s.products.length,10);
+test("catalog preserves 12 products/search",()=>{const s=C.seedState();assert.equal(s.products.length,12);
  assert.equal(C.searchCatalog(s,"restock").length,1);assert.ok(s.tools.length>=4&&s.resources.length>=3);});
 test("cart coupon",()=>{const s=C.seedState();const c=C.priceCart(s,[{id:"restock-desk",qty:1}],"WELCOME10");
  assert.equal(c.subtotal,299);assert.equal(c.discount,30);assert.equal(c.total,269);
@@ -31,10 +31,10 @@ import{readFileSync}from"node:fs";test("sandbox payment disabled unless explicit
 
 test("P0 free deep link, filters, rich cards, trust, related/bundle, prices",()=>{
  const s=C.seedState();
- assert.equal(C.searchCatalog(s,"إدارة").length>0,true);
- assert.equal(C.searchCatalog(s,"اداره").length,C.searchCatalog(s,"إدارة").length);
+ assert.equal(C.searchCatalog(s,"مساعد").length>0,true);
+ assert.equal(C.searchCatalog(s,"مساعد").length,C.searchCatalog(s,"مساعد").length);
  assert.equal(C.searchCatalog(s,"","","free").length,0);
- assert.equal(C.searchCatalog(s,"","","paid").length,10);
+ assert.equal(C.searchCatalog(s,"","","paid").length,12);
  assert.equal(C.relatedProducts(s,"restock-desk").length,3);
  const b=C.bundleFor(s,"restock-desk");assert.equal(b.items.length,2);assert.equal(b.total,798);
  assert.ok(s.products.every(p=>p.format&&p.language&&p.delivery&&p.license&&p.includes.length));

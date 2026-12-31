@@ -4,7 +4,7 @@ const SEC={"x-content-type-options":"nosniff","referrer-policy":"no-referrer","x
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json; charset=utf-8",...SEC}});
 export class PlatformDO{
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.rates=new Map();}
- async state(){if(!this.s){this.s=await this.ctx.storage.get("state")||C.seedState();await this.save();}return this.s;}
+ async state(){if(!this.s){this.s=await this.ctx.storage.get("state")||C.seedState();if(C.syncCatalog(this.s))await this.save();}return this.s;}
  async save(){await this.ctx.storage.put("state",this.s);}
  async fetch(req){const s=await this.state(),u=new URL(req.url),p=u.pathname;
   const ip=req.headers.get("cf-connecting-ip")||"local",rk=ip+p,now=Date.now(),win=(this.rates.get(rk)||[]).filter(t=>now-t<60000);
