@@ -266,7 +266,7 @@ export function catalogCard(product, prefix = '../') {
   const parts = (product.offer?.contents || []).length;
   const trust = [
     parts ? `جواه ${partsLabel(parts)}` : '',
-    product.delivery?.update_policy ? 'تحديثات مجانية' : '',
+    product.delivery?.includes_updates ? 'تحديثات مجانية' : '',
     product.demo_url ? 'ديمو متاح' : '',
     'رابط تحميل بعد تأكيد التحويل',
   ].filter(Boolean).map((label) => `<li>${esc(label)}</li>`).join('');
