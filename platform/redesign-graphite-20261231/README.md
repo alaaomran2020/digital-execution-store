@@ -40,3 +40,11 @@ Per Alaa's decision, `social-seller-ecommerce-os` is the hero:
   334x210 with the body below.
 - Card copy is untouched: name, description, price, format, language, version and features all
   come from the live `/api/catalog` (products.json) at request time.
+
+## Grid and 1:1 covers
+
+- `#store .grid{align-items:start}`: cards keep their own height, so the full-width hero card no
+  longer stretches its row neighbour into a block of dead white space.
+- `#store .card .cover{aspect-ratio:1/1;height:auto}`: the cover slot is square, so the 1600x1600
+  covers land exactly as drawn. Verified on the preview with the live registry covers: box
+  379x379 at 1440 and 362x362 at 390, source 1600x1600, `object-fit:cover` -> no crop, no stretch.
