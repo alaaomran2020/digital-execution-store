@@ -20,6 +20,8 @@ const REVIEW_PATHS = new Set([
   '/products/graphic-designer-business-os/',
   '/products/professional-services-office-os/',
   '/products/business-os-unified/',
+  '/products/accountant-professional-toolkit/',
+  '/products/civil-engineer-toolkit/',
 ]);
 
 // Apply the nonce only to executable, reviewed first-party script paths already
