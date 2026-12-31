@@ -54,3 +54,6 @@ Per Alaa's decision, `social-seller-ecommerce-os` is the hero:
 - `#store .card .cover.hasimg .chip,#store .card .cover.hasimg .free{display:none}`: a card with
   cover art draws neither the category chip nor the free badge over the image; the card body
   already carries the category, "من غير دفع" and the price.
+
+- `#store .card .cover.hasimg:after{display:none}`: the dark gradient made for the old text covers
+  is off, so the app screenshots are not dimmed at the bottom.

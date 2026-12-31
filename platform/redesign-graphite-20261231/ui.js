@@ -178,6 +178,7 @@ main section{margin:68px 0}
 #store .grid{grid-template-columns:repeat(3,1fr);align-items:start}
 #store .card .cover{aspect-ratio:16/10;height:auto;min-height:0}
 #store .card .cover.hasimg .chip,#store .card .cover.hasimg .free{display:none}
+#store .card .cover.hasimg:after{display:none}
 #store .card .cover img{object-position:top center}
 #store .card:first-child{grid-column:span 2;flex-direction:row}
 #store .card:first-child .cover{width:46%;height:auto;min-height:280px}
