@@ -48,3 +48,7 @@ Per Alaa's decision, `social-seller-ecommerce-os` is the hero:
 - `#store .card .cover{aspect-ratio:1/1;height:auto}`: the cover slot is square, so the 1600x1600
   covers land exactly as drawn. Verified on the preview with the live registry covers: box
   379x379 at 1440 and 362x362 at 390, source 1600x1600, `object-fit:cover` -> no crop, no stretch.
+
+- `#store .card .cover.hasimg .chip{display:none}`: a card with a cover art no longer draws the
+  category chip over it (the cover already names the category, and the chip sat on its corner).
+  The price stays in the card body and on the cover art.
