@@ -659,7 +659,7 @@
   "short_description": "نظام عربي للبيع أونلاين: منتجات ومخزون وطلبات وشحن ومرتجعات وتحصيل وربح لكل طلب، في ملف واحد يعمل بدون إنترنت.",
   "price": 299,
   "currency": "EGP",
-  "version": "5.0.0",
+  "version": "6.1.0",
   "source_type": "Original",
   "license_type": "Professional Use",
   "resell_allowed": false,
