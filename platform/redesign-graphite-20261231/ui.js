@@ -180,6 +180,24 @@ main section{margin:68px 0}
 #store .card:first-child .cover{width:46%;height:auto;min-height:280px}
 #store .card:first-child .cbody{padding:26px}
 #store .card:first-child h3{font-size:26px}
+.cover.heroCover{padding:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#0d1014,#171b22 52%,#1b2a5e)}
+.cover.heroCover:before,.cover.heroCover:after{display:none}
+#store .card:first-child .cover.heroCover{min-height:280px}
+.appwin{background:#fff;border-radius:12px;overflow:hidden;width:100%;box-shadow:0 18px 40px #00000059;display:flex;flex-direction:column;align-self:center}
+.appbar{background:#171b22;color:#cfdcff;display:flex;align-items:center;gap:7px;padding:9px 11px;font-size:12px}
+.appbar .dots{display:flex;gap:4px}
+.appbar .dots i{width:7px;height:7px;border-radius:50%;background:#4a5361}
+.appbar b{font-size:12px;color:#cfdcff}
+.appbar .appurl{margin-inline-start:auto;color:#7f8ea8;font-size:11px;direction:ltr}
+.appstats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e6e8ee}
+.appstats>div{background:#f7f8fb;padding:10px 6px;text-align:center}
+.appstats small{display:block;font-size:10.5px;color:#6b7280}
+.appstats b{font-size:17px;color:#171b22}
+.apptable{font-size:12px;color:#171b22}
+.apptable .tr{display:grid;grid-template-columns:1.45fr .5fr 1fr .9fr;gap:3px;padding:7px 10px;border-top:1px solid #eef0f4;align-items:center}
+.apptable .tr.th{background:#eef2ff;color:#1b3a8f;font-weight:700;border-top:0;font-size:11px}
+.apptable .pill{background:#e6f4ea;color:#137a3f;border-radius:20px;padding:2px 7px;font-size:9.5px;justify-self:start;white-space:nowrap}
+.apptable .pill.warn{background:#fff3e0;color:#a45b00}
 .card{border:0;box-shadow:0 18px 42px #20397414}
 .cover{height:164px}
 .cover .big{font-size:76px;opacity:.92}
@@ -257,7 +275,7 @@ async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'
 let typeFilter=(location.hash=='#free'||new URLSearchParams(location.search).get('filter')=='free')?'free':'all';
 const norm=v=>String(v||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 function setType(t){typeFilter=t;document.querySelectorAll('.fchip').forEach(b=>{b.classList.toggle('on',b.dataset.type==t);b.setAttribute('aria-pressed',String(b.dataset.type==t))});render()}
-async function load(){try{data=await api('/api/catalog?v=3')}catch(e){$('products').innerHTML='<div class="empty">مش قادرين نعرض المنتجات دلوقتي، حدّث الصفحة وجرّب تاني.</div>';return}
+async function load(){try{data=await api('/api/catalog?v=3');data.products.sort((a,b)=>(b.id===HERO)-(a.id===HERO))}catch(e){$('products').innerHTML='<div class="empty">مش قادرين نعرض المنتجات دلوقتي، حدّث الصفحة وجرّب تاني.</div>';return}
  document.querySelectorAll('.fchip').forEach(b=>{b.classList.toggle('on',b.dataset.type==typeFilter);b.setAttribute('aria-pressed',String(b.dataset.type==typeFilter))});
  $('stP').textContent=ar(data.products.length);$('stT').textContent=ar(data.tools.length);$('stR').textContent=ar(data.resources.length);
  $('topList').innerHTML=data.products.slice(0,3).map((p,i)=>'<div class="mini"><span class="ic" style="background:'+COLORS[i%8]+'">'+esc(pname(p).trim()[0]||'د')+'</span><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+'</small></span><span class="pr">'+ar(p.price)+' جنيه</span></div>').join('');
@@ -267,6 +285,9 @@ async function load(){try{data=await api('/api/catalog?v=3')}catch(e){$('product
  fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"type":"pageview"}'}).catch(()=>{});
  if(typeFilter=='free')setTimeout(()=>go('free'),50);}
 function meta(p){return '<div class="meta"><span>'+esc(p.format||'حزمة رقمية جاهزة')+'</span><span>'+esc(p.language||'عربي')+'</span><span>'+esc(p.updated||'الإصدار الحالي')+'</span><span>تنزيل آمن</span></div>'}
+const HERO='social-seller-ecommerce-os';
+function heroCover(){return '<div class="cover heroCover"><div class="appwin"><div class="appbar"><span class="dots"><i></i><i></i><i></i></span><b>لوحة البيع أونلاين</b><span class="appurl">store/orders</span></div><div class="appstats"><div><small>طلبات النهاردة</small><b>١٢</b></div><div><small>إيراد</small><b>٤٫٨٠٠</b></div><div><small>شحن معلّق</small><b>٣</b></div></div><div class="apptable"><div class="tr th"><span>المنتج</span><span>الكمية</span><span>الإجمالي</span><span>الحالة</span></div><div class="tr"><span>تيشيرت أوفرسايز</span><span>٢</span><span>٧٤٠</span><span class="pill ok">اتشحن</span></div><div class="tr"><span>حقيبة جلد</span><span>١</span><span>٦٢٠</span><span class="pill warn">قيد التجهيز</span></div><div class="tr"><span>ساعة كلاسيك</span><span>٣</span><span>١٫٢٦٠</span><span class="pill ok">اتشحن</span></div></div></div></div>'}
+function productCardHero(p,i){const h=productCard(p,i);const a=h.indexOf('<div class="cover');const b=h.indexOf('</span></div>',a);return h.slice(0,a)+heroCover()+h.slice(b+'</span></div>'.length)}
 function productCard(p,i){return '<article class="card"><div class="cover'+(p.image?' hasimg':'')+'" style="background:'+COLORS[i%8]+'">'+(p.image?'<img src="'+esc(IMG(p.image))+'" alt="'+esc(pname(p))+'" loading="lazy" decoding="async">':'')+'<span class="chip">'+esc(CATS[p.cat]||'منتج رقمي')+'</span><span class="big">'+esc(pname(p).trim()[0]||'د')+'</span></div><div class="cbody"><h3>'+esc(pname(p))+'</h3><p>'+esc(p.desc)+'</p>'+meta(p)+'<ul class="feats">'+(p.features||[]).slice(0,3).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><div class="cfoot"><span class="price">'+ar(p.price)+' <small>جنيه</small></span><span class="cardacts"><button class="detailsbtn" onclick="details(\\''+p.id+'\\')">التفاصيل</button><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></span></div></div></article>'}
 function toolCard(t,i){return '<article class="card"><div class="cover'+(t.image?' hasimg':'')+'" style="background:'+COLORS[(i+3)%8]+'">'+(t.image?'<img src="'+esc(IMG(t.image))+'" alt="'+esc(t.name)+'" loading="lazy" decoding="async">':'')+'<span class="free">مجاني</span><span class="big">'+esc(t.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p><div class="meta"><span>أداة في المتصفح</span><span>بياناتك على جهازك</span></div><div class="cfoot"><span class="price" style="color:var(--success)">مجانًا</span><button onclick="tool(\\''+t.kind+'\\')">استخدمها دلوقتي</button></div></div></article>'}
 function resCard(r,i){return '<article class="card"><div class="cover'+(r.image?' hasimg':'')+'" style="background:'+COLORS[(i+5)%8]+'">'+(r.image?'<img src="'+esc(IMG(r.image))+'" alt="'+esc(r.name)+'" loading="lazy" decoding="async">':'')+'<span class="free">مجاني</span><span class="big">'+esc(r.name.trim()[0])+'</span></div><div class="cbody"><h3>'+esc(r.name)+'</h3><p>'+esc(r.desc)+'</p><div class="meta"><span>ملف '+esc(r.format||'')+'</span><span>جاهز للتنزيل</span></div><div class="cfoot"><span class="muted">من غير دفع</span><a class="btn" href="/api/resource/'+r.id+'">نزّله مجانًا</a></div></div></article>'}
@@ -276,8 +297,8 @@ function render(){if(!data.products.length&&!data.tools.length)return;const q=no
  const free=[...data.tools.filter(match).map((t,i)=>toolCard(t,i)),...data.resources.filter(match).map((r,i)=>resCard(r,i))];
  let cards=[],shown=0,total=data.products.length+data.tools.length+data.resources.length;
  if(typeFilter=='free'){cards=free;shown=free.length;total=data.tools.length+data.resources.length}
- else if(typeFilter=='paid'){cards=paid.map(productCard);shown=paid.length;total=data.products.length}
- else{cards=[...paid.map(productCard),...free];shown=cards.length}
+ else if(typeFilter=='paid'){cards=paid.map((p,i)=>p.id===HERO?productCardHero(p,i):productCard(p,i));shown=paid.length;total=data.products.length}
+ else{cards=[...paid.map((p,i)=>p.id===HERO?productCardHero(p,i):productCard(p,i)),...free];shown=cards.length}
  $('resultCount').textContent='بيعرض '+ar(shown)+' من '+ar(total);
  $('products').innerHTML=cards.join('')||'<div class="empty">مفيش حاجة مطابقة لبحثك. جرّب كلمة تانية، أو <a href="#free" onclick="setType(\\'free\\')">ابدأ بالعيّنات المجانية</a>.</div>'}
 function renderPrices(){const rows=data.products.map(p=>'<div class="prow"><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+' — دفعة واحدة</small></span><span class="amt">'+ar(p.price)+' جنيه</span><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></div>');
