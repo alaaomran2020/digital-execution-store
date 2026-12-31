@@ -28,3 +28,15 @@ Per Alaa's decision, `social-seller-ecommerce-os` is the hero:
   it is a picture of the interface, not a claim about the product's data.
 - `productCardHero()` swaps that cover into the normal card markup, so the featured card keeps
   its real title, description, meta, features, price and both buttons.
+
+## Hero card image: real app screenshot (v6.1.0, orders screen)
+
+- The hand-drawn mock is gone. The featured card now shows the real screenshot of the product's
+  orders screen (dark mode, 22 orders), supplied by Alaa.
+- It is embedded in `ui.js` as `HERO_SHOT` (a data URI of an 880x550 JPEG, ~51 KB), so the preview
+  renders it without any new asset upload, and a later live deploy needs no asset step either.
+- The featured card became a full-width card: screenshot across the top (751x470 at 1440), then
+  title, description, meta, features, price and the two buttons underneath. On 390 the shot is
+  334x210 with the body below.
+- Card copy is untouched: name, description, price, format, language, version and features all
+  come from the live `/api/catalog` (products.json) at request time.
