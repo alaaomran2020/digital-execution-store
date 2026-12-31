@@ -172,7 +172,7 @@ ${firstSteps ? `<div class="pf-why-col"><h2>${story ? 'إزاي بتستخدمه
   const billing = product.commerce?.billing === 'one_time' ? `لأ. ${price} جنيه مرة واحدة.` : `طريقة الدفع: ${product.commerce?.billing || 'حسب صفحة الدفع'}.`;
   const license = product.trust?.license || {};
   const faq = [
-    ['إزاي أستلم المنتج؟', 'اطلب على واتساب، وحوّل على فودافون كاش، وابعت صورة التحويل. بعد التحقق اليدوي من الدفع، رابط التحميل بيتبعتلك على واتساب.'],
+    ['إزاي أستلم المنتج؟', 'حوّل مبلغ المنتج على فودافون كاش 01011673107، وبعد التحويل ابعت لنا على واتساب صورة أو رقم عملية التحويل ورقم الموبايل اللي حوّلت منه واسم المنتج. هنأكد استلام المبلغ من سجل المحفظة، وبعدها يوصلك المنتج مباشرة على نفس المحادثة. مهم: التسليم بيتم بعد تأكيد وصول المبلغ فعليًا في المحفظة، مش بصورة التحويل لوحدها.'],
     ['فيه اشتراك شهري؟', billing],
     ['التحديثات؟', product.delivery?.update_policy || ''],
     ['الترخيص؟', license.type ? (license.resell_allowed ? `ترخيص ${license.type}، ويسمح بإعادة البيع.` : `ترخيص ${license.type}، وإعادة البيع أو التوزيع غير مسموح.`) : ''],
@@ -264,8 +264,9 @@ ${whyBlock}
 ${productWalkthrough(product, story)}
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
-<h2>الدفع والتحويل</h2>
+<h2>الدفع بفودافون كاش</h2>
 <div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">انسخ الرقم</button></div>
+<ol class="pf-steps"><li>حوّل مبلغ ${price} جنيهًا إلى رقم فودافون كاش: ${PHONE}</li><li>بعد التحويل، ابعت لنا على واتساب: صورة أو رقم عملية التحويل + رقم الموبايل اللي حوّلت منه + اسم المنتج.</li><li>هنأكد استلام المبلغ من سجل المحفظة، وبعدها يوصلك المنتج مباشرة على نفس المحادثة.</li></ol><p>مهم: التسليم بيتم بعد تأكيد وصول المبلغ فعليًا في المحفظة، مش بصورة التحويل لوحدها.</p>
 <p class="pf-release">${release(product)}</p>
 ${selfService ? selfService + '\n' : ''}</div>
 <div class="pf-buy-cta">
@@ -358,7 +359,7 @@ ${header}
 <div class="pf-sections">
 ${sections}
 </div>
-<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وبعد التحقق اليدوي من الدفع هنبعتلك رابط التحميل على واتساب.</li></ol></div>
+<div class="pf-how"><p><strong>الدفع بفودافون كاش</strong></p><ol class="pf-steps"><li>حوّل مبلغ المنتج إلى رقم فودافون كاش: 01011673107</li><li>بعد التحويل، ابعت لنا على واتساب: صورة أو رقم عملية التحويل + رقم الموبايل اللي حوّلت منه + اسم المنتج.</li><li>هنأكد استلام المبلغ من سجل المحفظة، وبعدها يوصلك المنتج مباشرة على نفس المحادثة.</li></ol><p>مهم: التسليم بيتم بعد تأكيد وصول المبلغ فعليًا في المحفظة، مش بصورة التحويل لوحدها.</p></div>
 <div class="ds-empty" data-catalog-empty hidden>
 <strong>مفيش حاجة بالاسم ده</strong>
 <p>جرّب كلمة أقصر، أو اضغط «الكل» تشوف كل المنتجات.</p>
