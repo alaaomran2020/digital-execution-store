@@ -45,10 +45,12 @@ Per Alaa's decision, `social-seller-ecommerce-os` is the hero:
 
 - `#store .grid{align-items:start}`: cards keep their own height, so the full-width hero card no
   longer stretches its row neighbour into a block of dead white space.
-- `#store .card .cover{aspect-ratio:1/1;height:auto}`: the cover slot is square, so the 1600x1600
-  covers land exactly as drawn. Verified on the preview with the live registry covers: box
-  379x379 at 1440 and 362x362 at 390, source 1600x1600, `object-fit:cover` -> no crop, no stretch.
+- `#store .card .cover{aspect-ratio:16/10;height:auto}` with `img{object-position:top center}`:
+  the card slot matches `.pf-card-media` in `design-system/product-first.css`. The site covers are
+  the web build at 1200x750 (16:10), which fill it exactly; verified box 379x237 at 1440 and
+  362x226 at 390 with a 1200x750 source -> no crop, no stretch. The 1600x1600 covers are for
+  social / marketplaces only.
 
-- `#store .card .cover.hasimg .chip{display:none}`: a card with a cover art no longer draws the
-  category chip over it (the cover already names the category, and the chip sat on its corner).
-  The price stays in the card body and on the cover art.
+- `#store .card .cover.hasimg .chip,#store .card .cover.hasimg .free{display:none}`: a card with
+  cover art draws neither the category chip nor the free badge over the image; the card body
+  already carries the category, "من غير دفع" and the price.

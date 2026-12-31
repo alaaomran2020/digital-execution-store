@@ -176,8 +176,9 @@ body{background:linear-gradient(#f7f7f9,#ecedf1 420px,#f7f7f9 900px)}
 main section{margin:68px 0}
 .shead h2{font-size:clamp(28px,3.4vw,42px)}
 #store .grid{grid-template-columns:repeat(3,1fr);align-items:start}
-#store .card .cover{aspect-ratio:1/1;height:auto;min-height:0}
-#store .card .cover.hasimg .chip{display:none}
+#store .card .cover{aspect-ratio:16/10;height:auto;min-height:0}
+#store .card .cover.hasimg .chip,#store .card .cover.hasimg .free{display:none}
+#store .card .cover img{object-position:top center}
 #store .card:first-child{grid-column:span 2;flex-direction:row}
 #store .card:first-child .cover{width:46%;height:auto;min-height:280px}
 #store .card:first-child .cbody{padding:26px}
