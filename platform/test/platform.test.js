@@ -29,6 +29,31 @@ test("hallmark refinement preserves identity",()=>{assert.match(HTML,/Hallmark-i
 
 import{readFileSync}from"node:fs";test("sandbox payment disabled unless explicitly enabled",()=>{const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");assert.match(w,/ALLOW_SANDBOX_PAYMENT!=="true"/);assert.match(w,/payment_unavailable/);});
 
+test("syncCatalog merges catalogue and leaves user data alone",()=>{
+ const s=C.seedState();
+ s.catalogVersion=0;
+ // Simulate an old stored catalogue: seed fields drifted, tools/resources lost their images.
+ s.products=s.products.map(({image,...p})=>p);
+ s.tools=s.tools.map(({image,...t})=>({...t,name:"اسم قديم"}));
+ s.resources=s.resources.map(({image,...r})=>({...r,name:"اسم قديم"}));
+ s.tools.push({id:"legacy-tool",name:"أداة قديمة",published:false});
+ s.users.push({id:"u1",role:"admin"});
+ s.orders.push({id:"o1",total:299});
+ const before={users:JSON.stringify(s.users),orders:JSON.stringify(s.orders),secret:s.secret,tools:s.tools.length};
+ assert.equal(C.syncCatalog(s),true);
+ assert.equal(s.catalogVersion,C.CATALOG_VERSION);
+ assert.deepEqual(s.tools.map(t=>t.name).slice(0,C.TOOLS.length),C.TOOLS.map(t=>t.name),"tool names come back from the seed");
+ assert.deepEqual(s.resources.map(r=>r.name),C.RESOURCES.map(r=>r.name),"resource names come back from the seed");
+ assert.deepEqual(s.tools.slice(0,C.TOOLS.length).map(t=>t.image),C.TOOLS.map(t=>t.image),"tool images follow the seed");
+ assert.deepEqual(s.resources.map(r=>r.image),C.RESOURCES.map(r=>r.image),"resource images follow the seed");
+ assert.deepEqual(s.products.map(p=>p.image),C.PRODUCTS.map(p=>p.image),"product images follow the seed");
+ assert.equal(s.tools.length,before.tools,"an unknown stored tool is kept, not deleted");
+ assert.equal(JSON.stringify(s.users),before.users,"users untouched");
+ assert.equal(JSON.stringify(s.orders),before.orders,"orders untouched");
+ assert.equal(s.secret,before.secret,"secret untouched");
+ assert.equal(C.syncCatalog(s),false,"second call is a no-op");
+});
+
 test("P0 free deep link, filters, rich cards, trust, related/bundle, prices",()=>{
  const s=C.seedState();
  assert.equal(C.searchCatalog(s,"مساعد").length>0,true);
