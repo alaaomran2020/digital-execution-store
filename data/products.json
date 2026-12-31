@@ -7,7 +7,7 @@
   "short_description": "برنامج عربي على جهازك يوريك الناقص في المخزن ويجمّع طلب كل مورد في خطوة واحدة.",
   "price": 299,
   "currency": "EGP",
-  "image": "assets/social/product-restock-desk-20261230.png",
+  "image": "assets/opt/restock-desk-inventory-1200x750-4cc05985.png",
   "version": "1.2.2",
   "source_type": "Original",
   "license_type": "Commercial Use",
@@ -19,7 +19,7 @@
   "demo_url": "https://restock-desk.pages.dev",
   "product_url": "products/restock-desk/",
   "featured": true,
-  "last_updated": "2026-09-22",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "software",
@@ -214,7 +214,7 @@
   "short_description": "نظام عربي لمكتب المحاماة: قضايا وجلسات ومستندات وأتعاب وتحصيل، في ملف واحد بدون إنترنت.",
   "price": 299,
   "currency": "EGP",
-  "image": "assets/social/product-lawyer-professional-toolkit-20261230.png",
+  "image": "assets/opt/lawyer-professional-toolkit-1200x750-eaea2918.png",
   "version": "2.0.0",
   "source_type": "Original",
   "license_type": "Professional Use",
@@ -226,7 +226,7 @@
   "demo_url": null,
   "product_url": "products/lawyer-professional-toolkit/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "professional_legal_management_bundle",
@@ -329,7 +329,7 @@
   "brandable": false,
   "lifetime_updates": true,
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "schema_version": 3,
   "short_description": "نظام عربي للمزارع: حقول ومواسم وعمليات وري وتسميد، عمالة ومخزون، وتكلفة وربح الموسم، في ملف واحد بدون إنترنت.",
@@ -429,7 +429,7 @@
    "includes_updates": true,
    "update_policy": "تحديثات المنتج الرسمية لنفس خط المنتج متاحة للعملاء الحاليين."
   },
-  "image": "assets/social/product-agricultural-engineer-toolkit-20261230.png"
+  "image": "assets/opt/agricultural-engineer-toolkit-1200x750-6d489f0b.png"
  },
  {
   "schema_version": 3,
@@ -450,7 +450,7 @@
   "lifetime_updates": true,
   "product_url": "products/teacher-professional-toolkit/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "professional_teacher_management_bundle",
@@ -539,7 +539,7 @@
    "stage": "PUBLISHED",
    "published_version": "4.0.0"
   },
-  "image": "assets/social/product-teacher-professional-toolkit-20261230.png"
+  "image": "assets/opt/teacher-professional-toolkit-1200x750-7cc85faf.png"
  },
  {
   "schema_version": 3,
@@ -560,7 +560,7 @@
   "lifetime_updates": true,
   "product_url": "products/freelancer-business-os/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "freelancer_business_os",
@@ -648,7 +648,7 @@
    "stage": "PUBLISHED",
    "published_version": "6.0.0"
   },
-  "image": "assets/social/product-freelancer-business-os-20261230.png"
+  "image": "assets/opt/freelancer-business-os-1200x750-7359732c.png"
  },
  {
   "schema_version": 3,
@@ -669,7 +669,7 @@
   "lifetime_updates": true,
   "product_url": "products/social-seller-ecommerce-os/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "social_seller_ecommerce_operations_os",
@@ -754,7 +754,7 @@
    "stage": "PUBLISHED",
    "published_version": "5.0.0"
   },
-  "image": "assets/social/product-social-seller-ecommerce-os-20261230.png"
+  "image": "assets/opt/social-seller-ecommerce-os-1200x750-e6d85bc6.png"
  },
  {
   "schema_version": 3,
@@ -775,7 +775,7 @@
   "lifetime_updates": true,
   "product_url": "products/clinic-medical-center-os/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "clinic_medical_center_operations_os",
@@ -864,7 +864,7 @@
    "stage": "PUBLISHED",
    "published_version": "7.0.0"
   },
-  "image": "assets/social/product-clinic-medical-center-os-20261230.png"
+  "image": "assets/opt/clinic-medical-center-os-1200x750-9882394a.png"
  },
  {
   "schema_version": 3,
@@ -885,7 +885,7 @@
   "lifetime_updates": true,
   "product_url": "products/graphic-designer-business-os/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "graphic_designer_business_os",
@@ -975,7 +975,7 @@
    "stage": "PUBLISHED",
    "published_version": "8.0.0"
   },
-  "image": "assets/social/product-graphic-designer-business-os-20261230.png"
+  "image": "assets/opt/graphic-designer-business-os-1200x750-4c000804.png"
  },
  {
   "schema_version": 3,
@@ -996,7 +996,7 @@
   "lifetime_updates": true,
   "product_url": "products/professional-services-office-os/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "professional_services_office_os",
@@ -1091,7 +1091,7 @@
    "stage": "PUBLISHED",
    "published_version": "9.0.0"
   },
-  "image": "assets/social/product-professional-services-office-os-20261230.png"
+  "image": "assets/opt/professional-services-office-os-1200x750-d1801167.png"
  },
  {
   "schema_version": 3,
@@ -1697,7 +1697,7 @@
   "lifetime_updates": true,
   "product_url": "products/business-os-unified/",
   "featured": true,
-  "last_updated": "2026-12-30",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "business_os_unified",
@@ -1783,6 +1783,6 @@
    "stage": "PUBLISHED",
    "published_version": "2.0.0"
   },
-  "image": "assets/social/product-business-os-unified-20261230.png"
+  "image": "assets/opt/business-os-unified-1200x750-e3db8d61.png"
  }
 ]
