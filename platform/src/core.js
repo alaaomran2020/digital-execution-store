@@ -10,7 +10,7 @@ export const PRODUCTS=[
 ["professional-services-office-os","باكدج إدارة مكاتب الخدمات المهنية","إدارة مكتب خدمات مهنية",299,"professional"],
 ["teacher-professional-toolkit","باكدج المدرس الاحترافي","تنظيم حصص وطلاب ومتابعة",299,"education"],
 ["agricultural-engineer-toolkit","باكدج المهندس الزراعي الاحترافي","أدوات متابعة وتخطيط زراعي",299,"agriculture"],
-].map(([slug,name,desc,price,cat])=>({id:slug,slug,name,desc,price,currency:"EGP",cat,type:"paid",published:true,url:`/products/${slug}/`,features:["تشغيل ذاتي دون شرح","قوالب جاهزة","تحديثات الإصدار"]}));
+].map(([slug,name,desc,price,cat])=>({id:slug,slug,name,desc,price,currency:"EGP",cat,type:"paid",published:true,url:`/products/${slug}/`,features:["تشغيل ذاتي دون شرح","قوالب جاهزة","تحديثات الإصدار"],format:"حزمة رقمية جاهزة",language:"عربي",updated:"الإصدار الحالي",delivery:"تنزيل آمن من حسابك بعد تأكيد الدفع",license:"استخدام شخصي أو داخل نشاطك، من غير إعادة بيع أو مشاركة الملفات",support:"معمول يشتغل لوحده من أول فتح، من غير شرح أو دعم فني",includes:["المنتج كاملًا بصيغته الرقمية","قوالب وأمثلة جاهزة للبدء","تحديثات الإصدار الحالي"]}));
 export const TOOLS=[
 {id:"profit-calc",name:"حاسبة الربح والهامش",desc:"احسب الربح ونسبة الهامش وسعر البيع",kind:"calculator",published:true},
 {id:"discount-calc",name:"حاسبة الخصم",desc:"احسب السعر بعد الخصم وقيمة التوفير",kind:"discount",published:true},
@@ -23,10 +23,15 @@ export const RESOURCES=[
 export const COUPONS={WELCOME10:{pct:10,active:true},LAUNCH20:{pct:20,active:true}};
 export function seedState(){return{products:structuredClone(PRODUCTS),tools:structuredClone(TOOLS),resources:structuredClone(RESOURCES),users:[],sessions:{},orders:[],events:[],secret:crypto.randomUUID()+crypto.randomUUID()};}
 export const uid=()=>crypto.randomUUID();
+export function safeEqual(a,b){a=String(a||"");b=String(b||"");let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0;}
+const bad=m=>{throw new Error(m)};
 export function priceCart(state,items,coupon){
-  let subtotal=0;const lines=[];
-  for(const it of items||[]){const p=state.products.find(x=>x.id===it.id&&x.published);if(!p)throw new Error("product_not_found:"+it.id);
-    const qty=Math.min(99,Math.max(1,it.qty|0||1));lines.push({id:p.id,name:p.name,price:p.price,qty});subtotal+=p.price*qty;}
+  if(!Array.isArray(items)||items.length>20)bad("cart_invalid");
+  if(coupon&&String(coupon).length>32)bad("coupon_invalid");
+  let subtotal=0;const lines=[];const seen=new Map();
+  for(const it of items){if(!it||typeof it.id!=="string")bad("cart_invalid");const p=state.products.find(x=>x.id===it.id&&x.published);if(!p)bad("product_not_found");
+    const qty=it.qty===undefined?1:it.qty;if(!Number.isInteger(qty)||qty<1||qty>99)bad("cart_invalid");
+    if(seen.has(p.id)){seen.get(p.id).qty+=qty;if(seen.get(p.id).qty>99)bad("cart_invalid");}else{const l={id:p.id,name:p.name,price:p.price,qty};seen.set(p.id,l);lines.push(l);}subtotal+=p.price*qty;}
   let discount=0;const c=coupon?COUPONS[String(coupon).toUpperCase()]:null;
   if(coupon&&(!c||!c.active))throw new Error("coupon_invalid");
   if(c)discount=Math.round(subtotal*c.pct/100);
@@ -36,12 +41,13 @@ async function pbkdf2(pw,salt){const k=await crypto.subtle.importKey("raw",new T
   return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 export async function register(state,email,pw,adminEmail){
   email=String(email||"").toLowerCase().trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||String(pw).length<8)throw new Error("invalid_credentials");
+  if(email.length>254||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||String(pw).length<8||String(pw).length>128)throw new Error("invalid_credentials");
   if(state.users.some(u=>u.email===email))throw new Error("email_exists");
   const salt=uid();const u={id:uid(),email,salt,hash:await pbkdf2(pw,salt),role:adminEmail&&email===adminEmail.toLowerCase()?"admin":"customer",createdAt:Date.now()};
   state.users.push(u);return publicUser(u);}
 export async function login(state,email,pw){const u=state.users.find(x=>x.email===String(email).toLowerCase().trim());
-  if(!u||await pbkdf2(pw,u.salt)!==u.hash)throw new Error("invalid_login");
+  if(!u||!safeEqual(await pbkdf2(String(pw||"").slice(0,128),u.salt),u.hash))throw new Error("invalid_login");
+  for(const[k,v]of Object.entries(state.sessions))if(v.exp<Date.now())delete state.sessions[k];
   const token=uid()+uid();state.sessions[token]={userId:u.id,exp:Date.now()+7*864e5};return{token,user:publicUser(u)};}
 export const publicUser=u=>({id:u.id,email:u.email,role:u.role});
 export function authUser(state,token){const s=token&&state.sessions[token];if(!s||s.exp<Date.now())return null;
@@ -57,7 +63,8 @@ export async function sandboxPay(state,orderId){const o=state.orders.find(x=>x.i
   const payload={orderId,amount:o.total,status:"paid",ref:"sandbox_"+uid().slice(0,8)};
   return{payload,signature:await hmac(state.secret,JSON.stringify(payload))};}
 export async function verifyPayment(state,payload,signature){
-  if(await hmac(state.secret,JSON.stringify(payload))!==signature)throw new Error("bad_signature");
+  if(!payload||payload.status!=="paid"||typeof payload.orderId!=="string"||!Number.isFinite(payload.amount))throw new Error("bad_signature");
+  if(!safeEqual(await hmac(state.secret,JSON.stringify(payload)),signature))throw new Error("bad_signature");
   const o=state.orders.find(x=>x.id===payload.orderId);if(!o||o.total!==payload.amount)throw new Error("amount_mismatch");
   if(o.status==="paid")return o; // idempotent webhook
   o.status="paid";o.paidAt=Date.now();o.paymentRef=payload.ref;return o;}
@@ -67,10 +74,20 @@ export async function downloadToken(state,user,productId){
   const exp=Date.now()+15*60e3;const sig=await hmac(state.secret,`${user.id}.${productId}.${exp}`);
   return{url:`/api/download/${productId}?u=${user.id}&exp=${exp}&sig=${sig}`,exp};}
 export async function verifyDownload(state,productId,u,exp,sig){
-  if(+exp<Date.now())return false;return await hmac(state.secret,`${u}.${productId}.${exp}`)===sig;}
-export function searchCatalog(state,q="",cat=""){q=q.toLowerCase();
-  return state.products.filter(p=>p.published&&(!cat||p.cat===cat)&&(!q||(p.name+p.desc+p.slug).toLowerCase().includes(q)));}
-export function track(state,type,meta={}){state.events.push({type,meta,at:Date.now()});if(state.events.length>5000)state.events.splice(0,1000);}
+  const e=+exp;if(!Number.isFinite(e)||e<Date.now()||e>Date.now()+16*60e3)return false;return safeEqual(await hmac(state.secret,`${u}.${productId}.${exp}`),sig);}
+export const normalizeText=v=>String(v||"").toLowerCase().replace(/[ً-ٰٟ]/g,"").replace(/[إأآا]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
+export function searchCatalog(state,q="",cat="",type=""){const nq=normalizeText(String(q).slice(0,120));
+  return state.products.filter(p=>p.published&&(!cat||p.cat===cat)&&(!type||type==="all"||(type==="free"?p.price===0:p.price>0))&&(!nq||normalizeText(p.name+" "+p.desc+" "+p.slug+" "+(p.features||[]).join(" ")).includes(nq)));}
+export function relatedProducts(state,id,limit=3){const cur=state.products.find(p=>p.id===id);if(!cur)return[];
+  return state.products.filter(p=>p.published&&p.id!==id).sort((a,b)=>(b.cat===cur.cat)-(a.cat===cur.cat)||a.price-b.price).slice(0,limit);}
+export function bundleFor(state,id){const cur=state.products.find(p=>p.id===id);if(!cur)return null;
+  const mate=state.products.find(p=>p.id==="business-os-unified"&&p.id!==id)||relatedProducts(state,id,1)[0];if(!mate)return null;
+  return{items:[cur,mate],total:cur.price+mate.price,reason:"واحد يركز على شغلك اليومي، والتاني ينظم الإدارة كلها من مكان واحد"};}
+export function track(state,type,meta={}){if(!["pageview","order_created","order_paid","download","resource_download"].includes(type))type="pageview";state.events.push({type,meta:{},at:Date.now()});if(state.events.length>5000)state.events.splice(0,1000);}
 export function adminUpsert(state,user,kind,item){if(user?.role!=="admin")throw new Error("forbidden");
-  const list=state[kind];if(!Array.isArray(list))throw new Error("bad_kind");
-  const i=list.findIndex(x=>x.id===item.id);if(i>=0)list[i]={...list[i],...item};else list.push(item);return item;}
+  if(!["products","tools","resources"].includes(kind)||!item||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(item.id||""))throw new Error("bad_kind");
+  const clean={...item};delete clean.secret;delete clean.hash;delete clean.salt;
+  if(clean.name!==undefined)clean.name=String(clean.name).slice(0,160);
+  if(clean.desc!==undefined)clean.desc=String(clean.desc).slice(0,500);
+  if(clean.price!==undefined&&(!Number.isFinite(clean.price)||clean.price<0||clean.price>1000000))throw new Error("bad_kind");
+  const list=state[kind];const i=list.findIndex(x=>x.id===clean.id);if(i>=0)list[i]={...list[i],...clean};else list.push(clean);return clean;}
