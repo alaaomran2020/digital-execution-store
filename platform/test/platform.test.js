@@ -21,11 +21,11 @@ test("admin guard + upsert",async()=>{const s=C.seedState();await C.register(s,"
  assert.equal(C.searchCatalog(s,"جديد").length,1);
  assert.throws(()=>C.adminUpsert(s,{role:"customer"},"products",{id:"x"}),/forbidden/);});
 import{HTML}from"../src/ui.js";
-test("ui arabic egyptian only, no english toggle",()=>{assert.match(HTML,/Digital Execution/);assert.match(HTML,/#fbf7f0/);assert.match(HTML,/#a84a26/);assert.match(HTML,/alexandria-arabic-700/);assert.match(HTML,/أدوات عملية\. أفكار واضحة/);assert.match(HTML,/حط في السلة/);assert.doesNotMatch(HTML,/toggleLang|EN \/ عربي|Work faster/);});
+test("ui arabic egyptian only, no english toggle",()=>{assert.match(HTML,/Digital Execution/);assert.match(HTML,/#171b22/);assert.match(HTML,/#1859f8/);assert.match(HTML,/ibm-plex-sans-arabic/);assert.match(HTML,/أدوات عملية\. أفكار واضحة/);assert.match(HTML,/حط في السلة/);assert.doesNotMatch(HTML,/toggleLang|EN \/ عربي|Work faster/);});
 test("inline script parses",()=>{const s=HTML.match(/<script>([\s\S]*)<\/script>/)[1];assert.doesNotThrow(()=>new Function(s));});
 test("professional header/footer",()=>{assert.match(HTML,/mainNav/);assert.match(HTML,/toggleNav/);assert.match(HTML,/fgrid/);assert.match(HTML,/ليه تختارنا/);assert.match(HTML,/contact@digital-execution\.cc/);assert.match(HTML,/ارجع لفوق/);});
 
-test("hallmark refinement preserves identity",()=>{assert.match(HTML,/Hallmark-inspired/);assert.match(HTML,/prefers-reduced-motion/);assert.match(HTML,/#fbf7f0/);assert.match(HTML,/حط في السلة/);});
+test("hallmark refinement preserves identity",()=>{assert.match(HTML,/Hallmark-inspired/);assert.match(HTML,/prefers-reduced-motion/);assert.match(HTML,/#171b22/);assert.match(HTML,/حط في السلة/);});
 
 import{readFileSync}from"node:fs";test("sandbox payment disabled unless explicitly enabled",()=>{const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");assert.match(w,/ALLOW_SANDBOX_PAYMENT!=="true"/);assert.match(w,/payment_unavailable/);});
 
@@ -51,7 +51,7 @@ test("ECC validation/security/accessibility regression",async()=>{
  const clean=C.adminUpsert(s,{role:"admin"},"products",{id:"safe-one",name:"آمن",price:10,secret:"no",published:true});
  assert.equal(clean.secret,undefined);
  await assert.rejects(()=>C.register(s,"long@test.com","x".repeat(129)),/invalid_credentials/);
- for(const x of ["skip","aria-live","aria-pressed","role=\"search\"","quality","dlgTitle","min-height:44px"])assert.match(HTML,new RegExp(x));
+ for(const x of ["skip","aria-live","aria-pressed","role=\"search\"","stats","dlgTitle","min-height:44px"])assert.match(HTML,new RegExp(x));
  const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
  for(const x of ["rate_limited","payload_too_large","x-frame-options","permissions-policy","invalid_json"])assert.match(w,new RegExp(x));
 });

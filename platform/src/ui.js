@@ -3,10 +3,10 @@ export const HTML=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset=
 <title>منتجات وأدوات جاهزة لشغلك | Digital Execution</title>
 <link rel="icon" href="https://digital-execution.cc/favicon/favicon.svg">
 <meta name="description" content="منتجات رقمية جاهزة وأدوات وملفات مجانية تساعدك تنظم شغلك وتشتغل أسرع، من غير تعقيد.">
-<style>
+<style>@font-face{font-family:"DE Sans";font-weight:400;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2')}@font-face{font-family:"DE Sans";font-weight:600 900;font-display:swap;src:url('https://digital-execution.cc/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2')}
 :root{--navy:#171b22;--navy2:#212832;--primary:#1859f8;--primary2:#0d44cc;--accent:#1a4ce0;--terra:#2c5cde;--terra-ink:#1c49c4;--sand:#ecedf1;--sand2:#e1e4ea;--bg:#f7f7f9;--ink:#1e242d;--muted:#556487;--line:#dbdde5;--success:#13765d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;font-family:"DE Sans",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
-button,.btn{font:inherit;background:var(--primary);color:#ffffff;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 5px 14px #1859f820}
+button,.btn{font:inherit;background:var(--primary);color:#ffffff;border:0;border-radius:12px;padding:11px 20px;min-height:44px;cursor:pointer;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 5px 14px #1859f820}
 button:hover,.btn:hover{transform:translateY(-1px)}
 .ghost{background:#f0f1f4;color:var(--ink);box-shadow:none}
 header{position:sticky;top:0;z-index:20;background:rgba(247,247,249,0.97);backdrop-filter:blur(12px);border-bottom:1px solid #d0d9f0}
@@ -209,7 +209,7 @@ main section{margin:68px 0}
 <span class="badge"><i></i> جاهز للشغل على طول — من غير شرح ولا تعقيد</span>
 <h1>منتجات وأدوات جاهزة لشغلك<br><em>من مكان واحد</em></h1>
 <p>أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح، دفعة واحدة، وتحديثات مجانية.</p>
-<div class="search"><input id="q" type="search" aria-label="ابحث عن منتج أو أداة" placeholder="دوّر على منتج أو أداة…" oninput="render()">
+<div class="search" role="search"><input id="q" type="search" aria-label="ابحث عن منتج أو أداة" placeholder="دوّر على منتج أو أداة…" oninput="render()">
 <select id="cat" aria-label="المجال" onchange="render()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
 <button onclick="go('store')">دوّر</button></div>
 <div class="quickcats" aria-label="تصنيفات سريعة"><button type="button" onclick="document.getElementById('cat').value='operations';render();go('store')">تشغيل ومخزون</button><button type="button" onclick="document.getElementById('cat').value='business';render();go('store')">إدارة أعمال</button><button type="button" onclick="document.getElementById('cat').value='creative';render();go('store')">تصميم</button><button type="button" onclick="setType('free');go('store')">مجاني</button></div>
@@ -246,7 +246,7 @@ main section{margin:68px 0}
 <div class="fcol"><h4>حسابك</h4><a href="#account">دخول / حساب جديد</a><a href="#account">مشترياتك وفواتيرك</a><a href="#account">روابط التنزيل الآمنة</a><a href="mailto:contact@digital-execution.cc">كلمنا على البريد</a></div>
 <div class="fcol"><h4>ليه تختارنا؟</h4><div class="ftrust"><div><b>سعر واضح، دفعة واحدة</b>من غير اشتراكات ولا مفاجآت.</div><div><b>جاهز للشغل على طول</b>نزّل وابدأ في دقيقة.</div><div><b>محفوظ في حسابك</b>فواتيرك وتنزيلاتك في مكان واحد.</div></div></div>
 </div><div class="fbottom"><div class="hwrap"><span>© <span id="yr"></span> <span dir="ltr">Digital Execution</span> — كل الحقوق محفوظة</span><span>أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><a href="#">ارجع لفوق ↑</a></div></div></footer>
-<dialog id="dlg" aria-label="سلة المشتريات"><div id="dlgBody"></div><div style="margin-top:16px"><button class="ghost" onclick="dlg.close()">اقفل</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div><div style="margin-top:16px"><button class="ghost" onclick="dlg.close()">اقفل</button></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let cart=JSON.parse(localStorage.cart||'[]'),token=localStorage.token||'',data={products:[],tools:[],resources:[]};
@@ -297,7 +297,7 @@ function renderPrices(){const rows=data.products.map(p=>'<div class="prow"><span
 function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;
  const rel=data.products.filter(x=>x.id!=id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)||a.price-b.price).slice(0,3);
  const mate=data.products.find(x=>x.id=='business-os-unified'&&x.id!=id)||rel[0];
- $('dlgBody').innerHTML='<h3 style="margin-top:0">'+esc(pname(p))+'</h3><p class="muted">'+esc(p.desc)+'</p>'+meta(p)
+ $('dlgBody').innerHTML='<h3 id="dlgTitle" style="margin-top:0">'+esc(pname(p))+'</h3><p class="muted">'+esc(p.desc)+'</p>'+meta(p)
  +'<div class="trustgrid"><div><b>هتستلم إيه بالظبط؟</b>'+(p.includes||['المنتج كاملًا بصيغته الرقمية']).map(esc).join('، ')+'</div>'
  +'<div><b>التسليم</b>'+esc(p.delivery||'تنزيل آمن من حسابك بعد تأكيد الدفع')+'</div>'
  +'<div><b>الترخيص</b>'+esc(p.license||'استخدام شخصي أو داخل نشاطك، من غير إعادة بيع أو مشاركة الملفات')+'</div>'
@@ -310,7 +310,7 @@ function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;
 function addBundle(a,b){[a,b].forEach(id=>{if(!cart.find(x=>x.id==id))cart.push({id,qty:1})});localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
 function add(id){if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});toast('اتضاف لسلتك')}else toast('المنتج ده في سلتك أصلًا');
  localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
-async function showCart(){let h='<h3 style="margin-top:0">سلتك</h3>';
+async function showCart(){let h='<h3 id="dlgTitle" style="margin-top:0">سلتك</h3>';
  if(!cart.length)h+='<p class="muted">سلتك فاضية لسه. شوف المنتجات وحط اللي يناسبك.</p>';
  else{try{const c=await api('/api/cart/price',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})});
   h+=c.lines.map(l=>'<div class="line"><span>'+esc(NAMES[l.id]||l.name)+'</span><b>'+ar(l.price)+' جنيه</b></div>').join('');
@@ -324,7 +324,7 @@ async function checkout(){if(!token){$('dlg').close();go('account');toast('سج�
  try{const o=await api('/api/orders',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})});
  const paid=await api('/api/pay/sandbox',{method:'POST',body:JSON.stringify({orderId:o.id})});
  cart=[];localStorage.cart='[]';localStorage.coupon='';
- $('dlgBody').innerHTML='<h3 style="margin-top:0">تمام، طلبك اكتمل ✓</h3><p class="muted">فاتورتك محفوظة في حسابك، ونزّل منتجاتك من هنا:</p>'+paid.lines.map(l=>'<button style="margin:5px" onclick="dl(\\''+l.id+'\\')">نزّل '+esc(NAMES[l.id]||l.name)+'</button>').join('');load()}
+ $('dlgBody').innerHTML='<h3 id="dlgTitle" style="margin-top:0">تمام، طلبك اكتمل ✓</h3><p class="muted">فاتورتك محفوظة في حسابك، ونزّل منتجاتك من هنا:</p>'+paid.lines.map(l=>'<button style="margin:5px" onclick="dl(\\''+l.id+'\\')">نزّل '+esc(NAMES[l.id]||l.name)+'</button>').join('');load()}
  catch(e){toast(emsg(e))}}
 async function dl(id){try{const t=await api('/api/download-token',{method:'POST',body:JSON.stringify({productId:id})});location.href=t.url}catch(e){toast(emsg(e))}}
 function renderAcct(){if(token){api('/api/me').then(m=>{$('acct').innerHTML='<h3>أهلًا بيك</h3><p class="muted">'+esc(m.user.email)+'</p>'+(m.orders.length?m.orders.map(o=>'<div class="line"><span>طلب بتاريخ '+new Date(o.createdAt).toLocaleDateString('ar-EG')+'</span><b>'+ar(o.total)+' جنيه — '+(o.status=='paid'?'مدفوع ✓':'لسه ما اتدفعش')+'</b></div>').join(''):'<p class="muted">لسه ما اشتريتش حاجة. أول منتج ليك مستنيك فوق.</p>')+'<button class="ghost" style="margin-top:14px" onclick="localStorage.token=\\'\\';token=\\'\\';load()">تسجيل الخروج</button>';
