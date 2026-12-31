@@ -7,7 +7,7 @@
   "short_description": "برنامج عربي على جهازك يوريك الناقص في المخزن ويجمّع طلب كل مورد في خطوة واحدة.",
   "price": 299,
   "currency": "EGP",
-  "image": "assets/social/product-restock-desk-20261230.png",
+  "image": "assets/opt/restock-desk-inventory-1200x750-4cc05985.png",
   "version": "1.2.2",
   "source_type": "Original",
   "license_type": "Commercial Use",
@@ -19,7 +19,7 @@
   "demo_url": "https://restock-desk.pages.dev",
   "product_url": "products/restock-desk/",
   "featured": true,
-  "last_updated": "2026-09-22",
+  "last_updated": "2026-12-31",
   "status": "published",
   "identity": {
    "product_type": "software",
@@ -214,7 +214,7 @@
   "short_description": "نظام عربي لمكتب المحاماة: قضايا وجلسات ومستندات وأتعاب وتحصيل، في ملف واحد بدون إنترنت.",
   "price": 299,
   "currency": "EGP",
-  "image": "assets/social/product-lawyer-professional-toolkit-20261230.png",
+  "image": "assets/opt/lawyer-professional-toolkit-1200x750-eaea2918.png",
   "version": "1.3.0",
   "source_type": "Original",
   "license_type": "Professional Use",
@@ -429,7 +429,7 @@
    "includes_updates": false,
    "update_policy": "لا وعد بتحديثات مدى الحياة؛ أي تحديث رسمي يُعلن بشروطه وقت صدوره."
   },
-  "image": "assets/social/product-agricultural-engineer-toolkit-20261230.png"
+  "image": "assets/opt/agricultural-engineer-toolkit-1200x750-6d489f0b.png"
  },
  {
   "schema_version": 3,
@@ -539,7 +539,7 @@
    "stage": "PUBLISHED",
    "published_version": "3.3.0"
   },
-  "image": "assets/social/product-teacher-professional-toolkit-20261230.png"
+  "image": "assets/opt/teacher-professional-toolkit-1200x750-7cc85faf.png"
  },
  {
   "schema_version": 3,
@@ -648,7 +648,7 @@
    "stage": "PUBLISHED",
    "published_version": "5.3.0"
   },
-  "image": "assets/social/product-freelancer-business-os-20261230.png"
+  "image": "assets/opt/freelancer-business-os-1200x750-7359732c.png"
  },
  {
   "schema_version": 3,
@@ -659,7 +659,7 @@
   "short_description": "نظام عربي للبيع أونلاين: منتجات ومخزون وطلبات وشحن ومرتجعات وتحصيل وربح لكل طلب، في ملف واحد يعمل بدون إنترنت.",
   "price": 299,
   "currency": "EGP",
-  "version": "4.3.0",
+  "version": "6.1.0",
   "source_type": "Original",
   "license_type": "Professional Use",
   "resell_allowed": false,
@@ -752,9 +752,9 @@
   },
   "lifecycle": {
    "stage": "PUBLISHED",
-   "published_version": "4.3.0"
+   "published_version": "6.1.0"
   },
-  "image": "assets/social/product-social-seller-ecommerce-os-20261230.png"
+  "image": "assets/opt/social-seller-ecommerce-os-1200x750-e6d85bc6.png"
  },
  {
   "schema_version": 3,
@@ -864,7 +864,7 @@
    "stage": "PUBLISHED",
    "published_version": "6.3.0"
   },
-  "image": "assets/social/product-clinic-medical-center-os-20261230.png"
+  "image": "assets/opt/clinic-medical-center-os-1200x750-9882394a.png"
  },
  {
   "schema_version": 3,
@@ -975,7 +975,7 @@
    "stage": "PUBLISHED",
    "published_version": "7.3.0"
   },
-  "image": "assets/social/product-graphic-designer-business-os-20261230.png"
+  "image": "assets/opt/graphic-designer-business-os-1200x750-4c000804.png"
  },
  {
   "schema_version": 3,
@@ -1091,7 +1091,7 @@
    "stage": "PUBLISHED",
    "published_version": "8.2.0"
   },
-  "image": "assets/social/product-professional-services-office-os-20261230.png"
+  "image": "assets/opt/professional-services-office-os-1200x750-d1801167.png"
  },
  {
   "schema_version": 3,
@@ -1783,7 +1783,7 @@
    "stage": "PUBLISHED",
    "published_version": "1.0.0"
   },
-  "image": "assets/social/product-business-os-unified-20261230.png"
+  "image": "assets/opt/business-os-unified-1200x750-e3db8d61.png"
  },
  {
   "schema_version": 3,
