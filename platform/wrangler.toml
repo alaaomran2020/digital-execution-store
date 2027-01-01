@@ -12,3 +12,7 @@ new_sqlite_classes = ["PlatformDO"]
 [vars]
 ALLOW_SANDBOX_PAYMENT = "true"
 DO_NAME = "main-p0"
+
+[[r2_buckets]]
+binding = "PAID_DELIVERY"
+bucket_name = "digital-execution-paid-delivery"
