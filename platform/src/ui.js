@@ -198,6 +198,18 @@ main section{margin:68px 0}
 .step{background:var(--navy);color:#fff;border:0}.step p{color:#cbd8ea}
 @media(max-width:900px){#store .grid{grid-template-columns:1fr 1fr}#store .card:first-child{grid-column:span 2}.panel{display:block;max-width:560px}}
 @media(max-width:560px){.hgrid{padding:38px 16px 64px}.hero h1{font-size:36px}.quality{margin-top:-22px;width:calc(100% - 28px)}#store .grid{grid-template-columns:1fr}#store .card:first-child{grid-column:auto;flex-direction:column}#store .card:first-child .cover{width:auto;min-height:190px}#tools,#prices{padding:22px 16px;border-radius:20px}.panel{transform:none;box-shadow:8px 10px 0 #a84a26}}
+
+/* Phase 4: selling product details */
+dialog{max-width:640px;max-height:92dvh;overflow:auto;padding:0}
+#dlgBody{padding:22px 22px 8px}
+dialog>div:last-child{padding:0 22px 20px}
+.pcover{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+.pvalue{font-size:19px;font-weight:800;line-height:1.6;margin:12px 0 4px}
+.buybar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0 14px;display:flex;gap:10px;align-items:center;margin-top:16px}
+.buybar .price{white-space:nowrap}.buybar button{flex:1;padding:14px}
+.faq details{border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:9px;background:#fffdf8}
+.faq summary{font-weight:800;cursor:pointer}.faq p{margin:8px 0 2px;color:var(--muted)}
+.buysteps{margin:8px 0;padding-inline-start:22px;color:#3c526e}.buysteps li{margin:5px 0}
 </style></head><body><a class="skip" href="#main">تخطي للمحتوى</a>
 <header><div class="announce"><div class="hwrap"><span class="trust"><span><b>✓</b> أدوات عملية. أفكار واضحة. تنفيذ يليق بشغلك.</span><span>دفعة واحدة</span><span>تنزيل آمن من حسابك</span></span><span dir="ltr">MADE FOR YOUR NEXT STEP</span></div></div><div class="hwrap">
 <a class="logo" href="#" aria-label="Digital Execution — الرئيسية"><span class="mark" dir="ltr">DE</span><span><b dir="ltr">Digital Execution</b><small>أدوات رقمية وخدمات تصميم</small></span></a>
@@ -207,13 +219,13 @@ main section{margin:68px 0}
 <div class="hero"><div class="hgrid"><div>
 <span class="badge"><i></i> جاهز للشغل على طول — من غير شرح ولا تعقيد</span>
 <h1>منتجات وأدوات جاهزة لشغلك<br><em>من مكان واحد</em></h1>
-<p>أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح، دفعة واحدة، وتحديثات مجانية.</p>
+<p>أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح ودفعة واحدة، من غير اشتراك شهري.</p>
 <form class="search" role="search" onsubmit="event.preventDefault();go('store')"><label class="sr-only" for="q">دوّر على منتج أو أداة</label><input id="q" type="search" autocomplete="off" placeholder="دوّر على منتج أو أداة…" oninput="render()">
 <label class="sr-only" for="cat">اختار المجال</label><select id="cat" onchange="render()"><option value="">كل المجالات</option><option value="operations">تشغيل ومخزون</option><option value="business">إدارة أعمال</option><option value="creative">تصميم</option><option value="commerce">بيع أونلاين</option><option value="health">عيادات</option><option value="professional">خدمات مهنية</option><option value="education">تعليم</option><option value="agriculture">زراعة</option></select>
 <button type="submit">دوّر</button></form>
 <div class="quickcats" aria-label="تصنيفات سريعة"><button type="button" onclick="document.getElementById('cat').value='operations';render();go('store')">تشغيل ومخزون</button><button type="button" onclick="document.getElementById('cat').value='business';render();go('store')">إدارة أعمال</button><button type="button" onclick="document.getElementById('cat').value='creative';render();go('store')">تصميم</button><button type="button" onclick="setType('free');go('store')">مجاني</button></div><p style="margin:16px 0 0"><a class="btn" href="#free" onclick="setType(\'free\')">جرّب مجانًا الأول</a> <a class="btn ghost" href="#prices">شوف كل الأسعار</a></p><div class="stats"><div><b id="stP">١٠</b><small>منتجات جاهزة</small></div><div><b id="stT">٤</b><small>أدوات مجانية</small></div><div><b id="stR">٣</b><small>ملفات مجانية</small></div><div><b>دقيقة</b><small>وتبدأ شغل</small></div></div>
 </div>
-<div class="panel"><h3>الأكثر طلبًا عندنا</h3><p>منتجات عملية اتعملت عشان توفر وقتك من أول يوم.</p><div id="topList"></div></div>
+<div class="panel"><h3>منتجات مختارة لشغلك</h3><p>منتجات عملية اتعملت عشان توفر وقتك من أول يوم.</p><div id="topList"></div></div>
 </div></div>
 <div class="quality" aria-label="ليه تختارنا"><div><b>سعر واضح</b><span>دفعة واحدة، من غير اشتراكات</span></div><div><b>يشتغل لوحده</b><span>من أول فتح، من غير شرح</span></div><div><b>محفوظ عندك</b><span>تنزيلاتك وفواتيرك في حسابك</span></div></div><main id="main" tabindex="-1">
 <section id="free"><div class="freeband"><div><div class="kicker" style="color:#f0d9b8">جرّب قبل الشراء</div><h2>ابدأ مجانًا، وادفع بس لما تتأكد</h2><p>أدوات وملفات مجانية تشتغل على طول، وكل واحدة موصلة بالمنتج المدفوع الأقرب لاحتياجك. الرابط ده قابل للمشاركة: <b dir="ltr">#free</b></p></div><button onclick="setType('free');go('store')">اعرض المجاني كله</button></div></section>
@@ -229,8 +241,8 @@ main section{margin:68px 0}
 <section id="how"><div class="shead"><div class="kicker">ببساطة</div><h2>إزاي بنشتغل؟</h2></div>
 <div class="steps">
 <div class="step"><div class="n">١</div><h3>اختار اللي يناسب شغلك</h3><p>تصفح المنتجات أو جرّب الأدوات والملفات المجانية الأول.</p></div>
-<div class="step"><div class="n">٢</div><h3>ادفع بأمان</h3><p>حط المنتج في السلة وادفع، وهيوصلك تأكيد وفاتورة في حسابك.</p></div>
-<div class="step"><div class="n">٣</div><h3>نزّل وابدأ</h3><p>رابط تنزيل آمن بيظهر في حسابك، والمنتج جاهز للشغل من أول فتح.</p></div>
+<div class="step"><div class="n">٢</div><h3>ادفع بأمان</h3><p>حوّل على فودافون كاش وابعت إثبات التحويل على واتساب، وبعد تأكيد وصول المبلغ يبدأ التسليم.</p></div>
+<div class="step"><div class="n">٣</div><h3>نزّل وابدأ</h3><p>يوصلك رابط تحميل على واتساب بعد تأكيد الدفع، والمنتج جاهز للشغل من أول فتح.</p></div>
 </div></section>
 <section id="account"><div class="shead"><div class="kicker">حسابك عندنا</div><h2>مشترياتك وفواتيرك في مكان واحد</h2><p>اعمل حسابك في ثواني، وكل اللي اشتريته هيفضل محفوظ عندك.</p></div>
 <div class="acctwrap"><div class="plain" id="acct"></div>
@@ -294,16 +306,24 @@ function renderPrices(){const rows=data.products.map(p=>'<div class="prow"><span
  $('priceList').innerHTML=rows.join('')}
 function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;trackF('product_view',id);
  const rel=data.products.filter(x=>x.id!=id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)||a.price-b.price).slice(0,3);
- const mate=data.products.find(x=>x.id=='business-os-unified'&&x.id!=id)||rel[0];
- $('dlgBody').innerHTML='<h3 style="margin-top:0">'+esc(pname(p))+'</h3><p class="muted">'+esc(p.desc)+'</p>'+meta(p)
- +'<div class="trustgrid"><div><b>هتستلم إيه بالظبط؟</b>'+(p.includes||['المنتج كاملًا بصيغته الرقمية']).map(esc).join('، ')+'</div>'
- +'<div><b>التسليم</b>'+esc(p.delivery||'تنزيل آمن من حسابك بعد تأكيد الدفع')+'</div>'
- +'<div><b>الترخيص</b>'+esc(p.license||'استخدام شخصي أو داخل نشاطك، من غير إعادة بيع أو مشاركة الملفات')+'</div>'
- +'<div><b>الدعم</b>'+esc(p.support||'معمول يشتغل لوحده من أول فتح')+'</div></div>'
- +'<div class="line"><span>السعر — دفعة واحدة</span><b>'+ar(p.price)+' جنيه</b></div>'
- +'<button style="width:100%;margin-top:12px;padding:14px" onclick="add(\\''+p.id+'\\')">حط في السلة</button>'
- +(mate?'<div class="bundle"><b>حزمة تكمل بعضها</b><p class="muted" style="margin:6px 0">واحد يركز على شغلك اليومي، والتاني ينظم الإدارة كلها من مكان واحد.</p><div class="line"><span>'+esc(pname(p))+'</span><b>'+ar(p.price)+' جنيه</b></div><div class="line"><span>'+esc(pname(mate))+'</span><b>'+ar(mate.price)+' جنيه</b></div><div class="line" style="border:0"><span>مجموع الحزمة</span><b>'+ar(p.price+mate.price)+' جنيه</b></div><button class="ghost" style="width:100%" onclick="addBundle(\\''+p.id+'\\',\\''+mate.id+'\\')">حط الاتنين في السلة</button></div>':'')
- +'<h4>منتجات قريبة من احتياجك</h4><div class="relgrid">'+rel.map(r=>'<div class="rel"><b>'+esc(pname(r))+'<small class="muted" style="display:block">'+ar(r.price)+' جنيه</small></b><button class="ghost" onclick="details(\\''+r.id+'\\')">شوفه</button></div>').join('')+'</div>';
+ const manual=p.id=='restock-desk';
+ const wa='https://wa.me/201011673107?text='+encodeURIComponent('أهلًا، عايز أطلب: '+pname(p)+' — السعر: '+p.price+' جنيه');
+ $('dlgBody').innerHTML=(p.image?'<img class="pcover" src="/'+esc(p.image)+'" alt="غلاف '+esc(pname(p))+'" loading="lazy">':'')
+ +'<h3 id="dlgTitle" style="margin:14px 0 0;font-size:24px">'+esc(pname(p))+'</h3>'
+ +'<p class="pvalue">'+esc(p.desc)+'</p>'+meta(p)
+ +(p.audience?'<div class="trustgrid"><div><b>لمن المنتج ده؟</b>'+esc(p.audience)+'.</div></div>':'')
+ +((p.features||[]).length?'<h4>جواه إيه؟</h4><ul class="feats">'+p.features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')
+ +'<div class="trustgrid"><div><b>هتستلم إيه بالظبط؟</b>'+(p.includes||['المنتج كاملًا بصيغته الرقمية']).map(esc).join('، ')+' — الإصدار '+esc(p.version||'الحالي')+'.</div>'
+ +'<div><b>إزاي تشتري وتستلم؟</b><ol class="buysteps"><li>حط المنتج في السلة وكمّل الطلب من حسابك، أو اطلب على واتساب على طول.</li><li>حوّل '+ar(p.price)+' جنيه على فودافون كاش <b dir="ltr">01011673107</b>.</li><li>ابعت إثبات التحويل على واتساب، وهنأكد وصول المبلغ من سجل المحفظة.</li><li>'+(manual?'التسليم يدوي: المنتج يوصلك على واتساب بعد تأكيد الدفع.':'يوصلك رابط تحميل على واتساب بعد تأكيد الدفع، وتنزّل المنتج بنفسك.')+'</li></ol></div></div>'
+ +(p.trial?'<p><a class="btn ghost" href="'+esc(p.trial)+'" target="_blank" rel="noopener">جرّب النسخة التجريبية مجانًا</a></p>':'')
+ +'<div class="faq"><h4>أسئلة بتتكرر</h4>'
+ +'<details><summary>فيه اشتراك شهري؟</summary><p>لأ. '+ar(p.price)+' جنيه مرة واحدة، والسعر اللي في السلة هو النهائي قبل أي كوبون تطبقه بنفسك.</p></details>'
+ +'<details><summary>إمتى أستلم المنتج؟</summary><p>'+(manual?'بعد ما نأكد وصول التحويل في المحفظة، بنبعتلك المنتج يدوي على واتساب.':'بعد ما نأكد وصول التحويل في المحفظة، يوصلك رابط تحميل على واتساب. التسليم بعد تأكيد وصول المبلغ فعليًا، مش بصورة التحويل لوحدها.')+'</p></details>'
+ +'<details><summary>التحديثات؟</summary><p>مفيش وعد بتحديثات مدى الحياة؛ أي تحديث رسمي هيتعلن بشروطه وقت صدوره. الإصدار الحالي '+esc(p.version||'')+'.</p></details>'
+ +'<details><summary>الترخيص والدعم؟</summary><p>'+esc(p.license||'استخدام شخصي أو داخل نشاطك، من غير إعادة بيع أو مشاركة الملفات')+'. '+esc(p.support||'معمول يشتغل لوحده من أول فتح')+'.</p></details></div>'
+ +'<p style="margin:14px 0 0"><a href="'+esc(p.url||'#')+'">شوف صفحة المنتج الكاملة بالصور والتفاصيل ←</a></p>'
+ +'<h4>منتجات قريبة من احتياجك</h4><div class="relgrid">'+rel.map(r=>'<div class="rel"><b>'+esc(pname(r))+'<small class="muted" style="display:block">'+ar(r.price)+' جنيه</small></b><button class="ghost" onclick="details(\\''+r.id+'\\')">شوفه</button></div>').join('')+'</div>'
+ +'<div class="buybar"><span class="price">'+ar(p.price)+' <small>جنيه مرة واحدة</small></span><button onclick="add(\\''+p.id+'\\')">حط في السلة</button><a class="btn ghost" href="'+wa+'" target="_blank" rel="noopener">اطلب واتساب</a></div>';
  $('dlg').showModal()}
 function addBundle(a,b){[a,b].forEach(id=>{if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});trackF('add_to_cart',id)}});localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
 function add(id){if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});trackF('add_to_cart',id);toast('اتضاف لسلتك')}else toast('المنتج ده في سلتك أصلًا');
@@ -319,11 +339,20 @@ async function showCart(){let h='<h3 id="dlgTitle" style="margin-top:0">سلتك
  }catch(e){h+='<p>'+esc(emsg(e))+'</p><button class="ghost" onclick="localStorage.coupon=\\'\\';showCart()">شيل الكوبون وجرّب تاني</button>'}}
  $('dlgBody').innerHTML=h;$('dlg').showModal()}
 async function checkout(){trackF('checkout_start');if(!token){$('dlg').close();go('account');toast('سجّل دخولك الأول عشان تكمل الشراء');return}
- try{const o=await api('/api/orders',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})});
- const paid=await api('/api/pay/sandbox',{method:'POST',body:JSON.stringify({orderId:o.id})});
- cart=[];localStorage.cart='[]';localStorage.coupon='';
+ let o;try{o=await api('/api/orders',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})})}
+ catch(e){toast(emsg(e));return}
+ try{const paid=await api('/api/pay/sandbox',{method:'POST',body:JSON.stringify({orderId:o.id})});
+ cart=[];localStorage.cart='[]';localStorage.coupon='';$('cc').textContent=ar(0);
  $('dlgBody').innerHTML='<h3 style="margin-top:0">تمام، طلبك اكتمل ✓</h3><p class="muted">فاتورتك محفوظة في حسابك، ونزّل منتجاتك من هنا:</p>'+paid.lines.map(l=>'<button style="margin:5px" onclick="dl(\\''+l.id+'\\')">نزّل '+esc(NAMES[l.id]||l.name)+'</button>').join('');load()}
- catch(e){toast(emsg(e))}}
+ catch(e){if(e.message!='payment_unavailable'){toast(emsg(e));return}
+ const names=o.lines.map(l=>NAMES[l.id]||l.name).join('، ');
+ const wa='https://wa.me/201011673107?text='+encodeURIComponent('أهلًا، عملت طلب في المتجر: '+names+' — الإجمالي: '+o.total+' جنيه — رقم الطلب: '+(o.invoice||'')+'. هبعت إثبات تحويل فودافون كاش هنا.');
+ cart=[];localStorage.cart='[]';localStorage.coupon='';$('cc').textContent=ar(0);
+ $('dlgBody').innerHTML='<h3 style="margin-top:0">طلبك اتسجل ✓ باقي خطوة الدفع</h3>'
+ +'<p class="muted">رقم طلبك <b>'+esc(o.invoice||'')+'</b> والإجمالي <b>'+ar(o.total)+' جنيه</b>. الطلب لسه ما اتدفعش، ودي خطوات إتمامه:</p>'
+ +'<ol class="buysteps"><li>حوّل <b>'+ar(o.total)+' جنيه</b> على فودافون كاش <b dir="ltr">01011673107</b>.</li><li>ابعت إثبات التحويل على واتساب من الزر اللي تحت.</li><li>بعد تأكيد وصول المبلغ في المحفظة، يوصلك رابط التحميل على واتساب (وReStock Desk تسليمه يدوي على واتساب).</li></ol>'
+ +'<a class="btn" style="width:100%;padding:14px" href="'+wa+'" target="_blank" rel="noopener">ابعت إثبات التحويل على واتساب</a>'
+ +'<p class="muted" style="font-size:13px">مش بنطلب منك الرقم السري للمحفظة ولا أي كود تحقق. طلبك محفوظ في حسابك بحالة «لسه ما اتدفعش» لحد ما نأكد الدفع.</p>';load()}}
 async function dl(id){try{const t=await api('/api/download-token',{method:'POST',body:JSON.stringify({productId:id})});location.href=t.url}catch(e){toast(emsg(e))}}
 function renderAcct(){if(token){api('/api/me').then(m=>{$('acct').innerHTML='<h3>أهلًا بيك</h3><p class="muted">'+esc(m.user.email)+'</p>'+(m.orders.length?m.orders.map(o=>'<div class="line"><span>طلب بتاريخ '+new Date(o.createdAt).toLocaleDateString('ar-EG')+'</span><b>'+ar(o.total)+' جنيه — '+(o.status=='paid'?'مدفوع ✓':'لسه ما اتدفعش')+'</b></div>'+(o.status=='paid'?o.lines.map(l=>'<button class="ghost" style="margin:4px" onclick="dl(\\''+l.id+'\\')">نزّل '+esc(NAMES[l.id]||l.name)+'</button>').join(''):'')).join(''):'<p class="muted">لسه ما اشتريتش حاجة. أول منتج ليك مستنيك فوق.</p>')+'<button class="ghost" style="margin-top:14px" onclick="localStorage.token=\\'\\';token=\\'\\';load()">تسجيل الخروج</button>';
   if(m.user.role=='admin')renderAdmin()}).catch(()=>{token='';localStorage.token=''});return}
