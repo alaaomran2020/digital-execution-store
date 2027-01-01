@@ -286,6 +286,8 @@ async function load(){try{data=await api('/api/catalog')}catch(e){$('products').
  $('resGrid').innerHTML=data.resources.map((r,i)=>resCard(r,i)).join('');
  renderPrices();render();$('cc').textContent=ar(cart.length);renderAcct();
  trackF('visit');
+ const camp=new URLSearchParams(location.search).get('utm_campaign');
+ if(camp&&data.products.some(p=>p.id==camp))details(camp);
  if(typeFilter=='free')setTimeout(()=>go('free'),50);}
 function meta(p){return '<div class="meta"><span>'+esc(p.format||'حزمة رقمية جاهزة')+'</span><span>'+esc(p.language||'عربي')+'</span><span>'+esc(p.updated||'الإصدار الحالي')+'</span><span>تنزيل آمن</span></div>'}
 function productCard(p,i){return '<article class="card"><div class="cover" style="background:'+COLORS[i%8]+'"><span class="chip">'+esc(CATS[p.cat]||'منتج رقمي')+'</span><span class="big">'+esc(pname(p).trim()[0]||'د')+'</span></div><div class="cbody"><h3>'+esc(pname(p))+'</h3><p>'+esc(p.desc)+'</p>'+meta(p)+'<ul class="feats">'+(p.features||[]).slice(0,3).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><div class="cfoot"><span class="price">'+ar(p.price)+' <small>جنيه</small></span><span class="cardacts"><button class="detailsbtn" onclick="details(\\''+p.id+'\\')">التفاصيل</button><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></span></div></div></article>'}
@@ -371,10 +373,17 @@ async function renderAdmin(){const a=await api('/api/admin');$('adminSec').hidde
  $('admin').innerHTML='<p>الطلبات: <b>'+ar(a.analytics.orders)+'</b> — المدفوعة: <b>'+ar(a.analytics.paid)+'</b> — الإيراد: <b>'+ar(a.analytics.revenue)+' جنيه</b> — العملاء: <b>'+ar(a.users.length)+'</b></p>'
  +funnelHtml(a.analytics.funnel7,'قمع الطلب — آخر ٧ أيام')+funnelHtml(a.analytics.funnel30,'قمع الطلب — آخر ٣٠ يومًا')
  +'<p class="muted">قياس داخلي مجمّع يوميًا: عدّادات فقط، من غير هوية زائر أو كوكيز أو أدوات خارجية.</p>'
+ +'<h4>مولّد روابط الحملة المقاسة</h4><p class="muted">اختر المنتج والقناة، وانسخ الرابط وحطه في المنشور. كل زيارة منه تظهر في مصادر القمع فوق بصيغة قناة-منتج، والرابط يفتح تفاصيل المنتج على طول.</p>'
+ +'<div class="row"><select id="campP" onchange="campGen()">'+a.products.filter(p=>p.published).map(p=>'<option value="'+esc(p.id)+'">'+esc(NAMES[p.id]||p.name)+'</option>').join('')+'</select>'
+ +'<select id="campC" onchange="campGen()"><option value="facebook">فيسبوك — الصفحة</option><option value="groups">مجموعات فيسبوك</option><option value="whatsapp">واتساب</option><option value="email">بريد إلكتروني</option></select></div>'
+ +'<div class="row" style="margin-top:8px"><input id="campUrl" readonly dir="ltr" style="text-align:left"><button onclick="campCopy()">انسخ الرابط</button></div>'
  +'<h4>الطلبات وتأكيد الدفع اليدوي</h4>'+(a.orders.length?a.orders.slice().reverse().map(o=>'<div class="line"><span>'+esc(o.invoice||'')+' — '+o.lines.map(l=>esc(NAMES[l.id]||l.name)).join('، ')+'</span><b>'+ar(o.total)+' جنيه — '+(o.status=='paid'?'مدفوع ✓':'لسه ما اتدفعش')+'</b></div>'
  +(o.status=='paid'?'<div class="row"><button class="ghost" onclick="reissue(\\''+o.id+'\\')">رابط تسليم جديد</button><button class="ghost" onclick="revokeD(\\''+o.id+'\\')">إلغاء الرابط</button></div>'
  :'<div class="row"><input id="ph-'+o.id+'" placeholder="واتساب العميل 01xxxxxxxxx" value="'+esc(o.phone||'')+'"><button onclick="confirmPay(\\''+o.id+'\\')">أكّد الدفع وابعت التسليم</button></div>')).join(''):'<p class="muted">لسه مفيش طلبات.</p>')
- +'<div id="waBox"></div><h4>إضافة أو تعديل منتج</h4><div class="row"><input id="an" placeholder="اسم المنتج"><input id="ap" type="number" placeholder="السعر بالجنيه"><button onclick="addProduct()">احفظ المنتج</button></div>'}
+ +'<div id="waBox"></div><h4>إضافة أو تعديل منتج</h4><div class="row"><input id="an" placeholder="اسم المنتج"><input id="ap" type="number" placeholder="السعر بالجنيه"><button onclick="addProduct()">احفظ المنتج</button></div>';campGen()}
+function campGen(){const p=$('campP'),c=$('campC');if(!p||!c)return;
+ $('campUrl').value=location.origin+'/?utm_source='+c.value+'-'+p.value+'&utm_medium=campaign&utm_campaign='+p.value+'#store'}
+async function campCopy(){const i=$('campUrl');try{await navigator.clipboard.writeText(i.value);toast('اتنسخ رابط الحملة')}catch(e){i.select();document.execCommand('copy');toast('اتنسخ رابط الحملة')}}
 async function confirmPay(id){try{const r=await api('/api/admin/confirm',{method:'POST',body:JSON.stringify({orderId:id,phone:document.getElementById('ph-'+id).value})});
  toast('اتأكد الدفع واتعمل رابط التسليم');showWa(r);renderAdmin()}catch(e){toast(emsg(e))}}
 async function reissue(id){try{const r=await api('/api/admin/delivery/reissue',{method:'POST',body:JSON.stringify({orderId:id})});
