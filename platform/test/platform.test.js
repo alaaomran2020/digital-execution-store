@@ -38,7 +38,7 @@ test("P0 free deep link, filters, rich cards, trust, related/bundle, prices",()=
  assert.equal(C.relatedProducts(s,"restock-desk").length,3);
  const b=C.bundleFor(s,"restock-desk");assert.equal(b.items.length,2);assert.equal(b.total,798);
  assert.ok(s.products.every(p=>p.format&&p.language&&p.delivery&&p.license&&p.includes.length));
- for(const x of ["جرّب قبل الشراء","#free","بيعرض","resultCount","هتستلم إيه بالظبط؟","حزمة تكمل بعضها","منتجات قريبة","كل الأسعار في مكان واحد","setType"])assert.match(HTML,new RegExp(x));
+ for(const x of ["جرّب قبل الشراء","#free","بيعرض","resultCount","هتستلم إيه بالظبط؟","منتجات قريبة","كل الأسعار في مكان واحد","setType"])assert.match(HTML,new RegExp(x));
 });
 
 test("ECC validation/security/accessibility regression",async()=>{
@@ -59,8 +59,8 @@ test("ECC validation/security/accessibility regression",async()=>{
 test("visible redesign v2 dark hero featured card quick categories",()=>{
  for(const x of ["Visible redesign v2","quickcats","لوحة شغلك","#store .card:first-child","تصنيفات سريعة"])assert.match(HTML,new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
 });
-test("catalog v3 redesign covers, prices, sync preserves orders",()=>{
- assert.equal(C.CATALOG_VERSION,3);
+test("catalog v4 redesign covers, prices, sync preserves orders",()=>{
+ assert.equal(C.CATALOG_VERSION,4);
  const s=C.seedState();assert.equal(s.products.length,12);
  assert.equal(s.products.filter(p=>p.price===299).length,11);
  assert.equal(s.products.find(p=>p.id==="business-os-unified").price,499);
@@ -69,10 +69,10 @@ test("catalog v3 redesign covers, prices, sync preserves orders",()=>{
  assert.equal(s.products.filter(p=>p.image.startsWith("assets/opt/")&&p.image.endsWith(".png")).length,10);
  for(const id of ["accountant-professional-toolkit","civil-engineer-toolkit"])
   assert.match(s.products.find(p=>p.id===id).image,/^assets\/social\/.*\.webp$/);
- const old=C.seedState();old.catalogVersion=2;old.orders=[{id:"keep"}];old.users=[{id:"u1"}];
+ const old=C.seedState();old.catalogVersion=3;old.orders=[{id:"keep"}];old.users=[{id:"u1"}];
  old.products.find(p=>p.id==="social-seller-ecommerce-os").version="4.3.0";
  assert.equal(C.syncCatalog(old),true);
- assert.equal(old.catalogVersion,3);assert.deepEqual(old.orders,[{id:"keep"}]);assert.deepEqual(old.users,[{id:"u1"}]);
+ assert.equal(old.catalogVersion,4);assert.deepEqual(old.orders,[{id:"keep"}]);assert.deepEqual(old.users,[{id:"u1"}]);
  assert.equal(old.products.find(p=>p.id==="social-seller-ecommerce-os").version,"6.1.0");
  assert.equal(C.syncCatalog(old),false);});
 
@@ -183,3 +183,17 @@ test("phase3 privacy: no identity stored, legacy events purged, no external trac
   assert.doesNotMatch(src,/googletagmanager|google-analytics|gtag\(|fbq\(|connect\.facebook|metricool/i);
  assert.match(w,/clientSteps/);assert.match(w,/isBotUA/);assert.match(w,/funnelReport\(s,7\)/);
  assert.match(ui,/لا بيانات بعد/);assert.match(ui,/قمع الطلب/);assert.match(ui,/trackF\('product_view'/);});
+
+test("phase4 selling details: audience, honest delivery, FAQ, manual checkout",()=>{
+ const s=C.seedState();
+ assert.ok(s.products.every(p=>p.audience&&p.audience.length>10));
+ assert.equal(s.products.filter(p=>p.trial).length,1);
+ assert.equal(s.products.find(p=>p.id==="restock-desk").trial,"https://restock-desk.pages.dev");
+ assert.match(s.products.find(p=>p.id==="restock-desk").delivery,/يدوي/);
+ assert.ok(s.products.filter(p=>p.id!=="restock-desk").every(p=>/رابط تحميل/.test(p.delivery)));
+ for(const x of ["لمن المنتج ده؟","إزاي تشتري وتستلم؟","أسئلة بتتكرر","فيه اشتراك شهري؟","مفيش وعد بتحديثات مدى الحياة",
+  "01011673107","wa.me/201011673107","طلبك اتسجل","buybar","pcover","صفحة المنتج الكاملة","جرّب النسخة التجريبية"])
+  assert.ok(HTML.includes(x),x);
+ for(const bad of ["الأكثر طلبًا","تحديثات مجانية","مدى الحياة مجانًا"])assert.equal(HTML.includes(bad),false,bad);
+ assert.equal(s.products.filter(p=>p.price===299).length,11);
+ assert.equal(s.products.find(p=>p.id==="business-os-unified").price,499);});
