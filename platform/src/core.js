@@ -11,7 +11,7 @@ export const RESOURCES=[
 {id:"content-calendar",name:"تقويم محتوى 30 يوم",desc:"هيكل تخطيط محتوى شهري",format:"CSV",published:true,body:"day,idea,channel,status\n1,تعريف بالمنتج,Facebook,draft\n2,نصيحة عملية,Instagram,draft"},
 {id:"invoice-template",name:"قالب فاتورة بسيط",desc:"فاتورة نصية قابلة للتعديل",format:"TXT",published:true,body:"فاتورة رقم: \nالعميل: \nالبند | الكمية | السعر\nالإجمالي: "}];
 export const COUPONS={WELCOME10:{pct:10,active:true},LAUNCH20:{pct:20,active:true}};
-export function seedState(){return{catalogVersion:CATALOG_VERSION,products:structuredClone(PRODUCTS),tools:structuredClone(TOOLS),resources:structuredClone(RESOURCES),users:[],sessions:{},orders:[],deliveries:[],events:[],secret:crypto.randomUUID()+crypto.randomUUID()};}
+export function seedState(){return{catalogVersion:CATALOG_VERSION,products:structuredClone(PRODUCTS),tools:structuredClone(TOOLS),resources:structuredClone(RESOURCES),users:[],sessions:{},orders:[],deliveries:[],events:[],funnel:{},secret:crypto.randomUUID()+crypto.randomUUID()};}
 export const uid=()=>crypto.randomUUID();
 export function safeEqual(a,b){a=String(a||"");b=String(b||"");let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0;}
 const bad=m=>{throw new Error(m)};
@@ -73,7 +73,65 @@ export function relatedProducts(state,id,limit=3){const cur=state.products.find(
 export function bundleFor(state,id){const cur=state.products.find(p=>p.id===id);if(!cur)return null;
   const mate=state.products.find(p=>p.id==="business-os-unified"&&p.id!==id)||relatedProducts(state,id,1)[0];if(!mate)return null;
   return{items:[cur,mate],total:cur.price+mate.price,reason:"واحد يركز على شغلك اليومي، والتاني ينظم الإدارة كلها من مكان واحد"};}
-export function track(state,type,meta={}){if(!["pageview","order_created","order_paid","download","resource_download"].includes(type))type="pageview";state.events.push({type,meta:{},at:Date.now()});if(state.events.length>5000)state.events.splice(0,1000);}
+// --- Aggregated funnel measurement (factory phase 3) ---
+// Privacy by design: daily counters only. No IP, user-agent, cookie,
+// fingerprint, visitor id, email or phone is ever stored here, and no
+// external analytics service is contacted. Retention: 90 days.
+export const FUNNEL_STEPS=["visit","product_view","add_to_cart","checkout_start","order_created","payment_confirmed","delivery_download"];
+export const FUNNEL_RETENTION_DAYS=90;
+export function cairoDay(now=Date.now()){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(now));
+  const g=k=>parts.find(x=>x.type===k).value;return `${g("year")}-${g("month")}-${g("day")}`;}
+export function cleanSource(v){
+  let s=String(v||"").trim().toLowerCase().slice(0,200);
+  if(!s)return"direct";
+  try{if(s.includes("://"))s=new URL(s).hostname;}catch{return"direct";}
+  s=s.replace(/^www\./,"").replace(/[^a-z0-9.-]/g,"").slice(0,60);
+  if(!s||s==="digital-execution.cc"||s.endsWith(".digital-execution.cc"))return"direct";
+  return s;}
+export const isBotUA=ua=>/bot|crawl|spider|slurp|headless|preview|monitor|pingdom|uptime|curl|wget|python-requests|facebookexternalhit/i.test(String(ua||""));
+export function countFunnel(state,step,opts={}){
+  if(!FUNNEL_STEPS.includes(step))return false;
+  if(opts.bot)return false;
+  const now=opts.now||Date.now(),day=cairoDay(now);
+  state.funnel??={};delete state.events; // purge legacy raw event timestamps
+  const cutoff=cairoDay(now-FUNNEL_RETENTION_DAYS*864e5);
+  for(const d of Object.keys(state.funnel))if(d<cutoff)delete state.funnel[d];
+  const b=state.funnel[day]??={steps:{},products:{},sources:{}};
+  if(opts.countStep!==false)b.steps[step]=(b.steps[step]||0)+1;
+  const pid=opts.productId;
+  if(pid&&state.products.some(x=>x.id===pid)){
+    const pr=b.products[pid]??={views:0,cart:0,orders:0};
+    if(step==="product_view")pr.views++;
+    else if(step==="add_to_cart")pr.cart++;
+    else if(step==="order_created")pr.orders++;}
+  if(step==="visit"){
+    let src=cleanSource(opts.source);
+    if(!(src in b.sources)&&Object.keys(b.sources).length>=20)src="other";
+    b.sources[src]=(b.sources[src]||0)+1;}
+  return true;}
+const LEGACY_TRACK={pageview:"visit",order_created:"order_created",order_paid:"payment_confirmed",download:"delivery_download"};
+export function track(state,type,meta={}){
+  const step=LEGACY_TRACK[type];if(!step)return false;
+  return countFunnel(state,step,{productId:meta.id,source:meta.source,bot:meta.bot,now:meta.now});}
+export function funnelReport(state,days=7,now=Date.now()){
+  const n=[7,30].includes(days)?days:7,steps={},products={},sources={};
+  for(const s of FUNNEL_STEPS)steps[s]=0;
+  for(let i=0;i<n;i++){
+    const b=(state.funnel||{})[cairoDay(now-i*864e5)];if(!b)continue;
+    for(const s of FUNNEL_STEPS)steps[s]+=b.steps?.[s]||0;
+    for(const[id,pr]of Object.entries(b.products||{})){
+      const t=products[id]??={views:0,cart:0,orders:0};
+      t.views+=pr.views||0;t.cart+=pr.cart||0;t.orders+=pr.orders||0;}
+    for(const[src,c]of Object.entries(b.sources||{}))sources[src]=(sources[src]||0)+c;}
+  const funnel=FUNNEL_STEPS.map((s,i)=>({step:s,count:steps[s],
+    conversion:i===0||!steps[FUNNEL_STEPS[i-1]]?null:Math.round(steps[s]/steps[FUNNEL_STEPS[i-1]]*1000)/10}));
+  const name=id=>state.products.find(x=>x.id===id)?.name||id;
+  const top=key=>Object.entries(products).filter(([,v])=>v[key]>0)
+    .sort((a,b)=>b[1][key]-a[1][key]).slice(0,5).map(([id,v])=>({id,name:name(id),count:v[key]}));
+  return{days:n,hasData:FUNNEL_STEPS.some(s=>steps[s]>0),funnel,
+    topViewed:top("views"),topOrdered:top("orders"),
+    sources:Object.entries(sources).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([source,count])=>({source,count}))};}
 export function adminUpsert(state,user,kind,item){if(user?.role!=="admin")throw new Error("forbidden");
   if(!["products","tools","resources"].includes(kind)||!item||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(item.id||""))throw new Error("bad_kind");
   const clean={...item};delete clean.secret;delete clean.hash;delete clean.salt;

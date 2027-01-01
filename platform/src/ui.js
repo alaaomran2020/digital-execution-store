@@ -259,6 +259,10 @@ const pname=p=>NAMES[p.id]||p.name;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'application/json',authorization:'Bearer '+token}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'error');return j}
+function trackF(step,productId){try{const utm=new URLSearchParams(location.search).get('utm_source');
+ const src=utm||(document.referrer?new URL(document.referrer).hostname:'');
+ fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
+ body:JSON.stringify({step,productId:productId||null,source:src})}).catch(()=>{})}catch(e){}}
 let typeFilter=(location.hash=='#free'||new URLSearchParams(location.search).get('filter')=='free')?'free':'all';
 const norm=v=>String(v||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 function setType(t){typeFilter=t;document.querySelectorAll('.fchip').forEach(b=>{const on=b.dataset.type==t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});render()}
@@ -269,7 +273,7 @@ async function load(){try{data=await api('/api/catalog')}catch(e){$('products').
  $('toolGrid').innerHTML=data.tools.map((t,i)=>toolCard(t,i)).join('');
  $('resGrid').innerHTML=data.resources.map((r,i)=>resCard(r,i)).join('');
  renderPrices();render();$('cc').textContent=ar(cart.length);renderAcct();
- fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body:'{"type":"pageview"}'}).catch(()=>{});
+ trackF('visit');
  if(typeFilter=='free')setTimeout(()=>go('free'),50);}
 function meta(p){return '<div class="meta"><span>'+esc(p.format||'حزمة رقمية جاهزة')+'</span><span>'+esc(p.language||'عربي')+'</span><span>'+esc(p.updated||'الإصدار الحالي')+'</span><span>تنزيل آمن</span></div>'}
 function productCard(p,i){return '<article class="card"><div class="cover" style="background:'+COLORS[i%8]+'"><span class="chip">'+esc(CATS[p.cat]||'منتج رقمي')+'</span><span class="big">'+esc(pname(p).trim()[0]||'د')+'</span></div><div class="cbody"><h3>'+esc(pname(p))+'</h3><p>'+esc(p.desc)+'</p>'+meta(p)+'<ul class="feats">'+(p.features||[]).slice(0,3).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul><div class="cfoot"><span class="price">'+ar(p.price)+' <small>جنيه</small></span><span class="cardacts"><button class="detailsbtn" onclick="details(\\''+p.id+'\\')">التفاصيل</button><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></span></div></div></article>'}
@@ -288,7 +292,7 @@ function render(){if(!data.products.length&&!data.tools.length)return;const q=no
 function renderPrices(){const rows=data.products.map(p=>'<div class="prow"><span><b>'+esc(pname(p))+'</b><small>'+esc(CATS[p.cat]||'منتج رقمي')+' — دفعة واحدة</small></span><span class="amt">'+ar(p.price)+' جنيه</span><button onclick="add(\\''+p.id+'\\')">حط في السلة</button></div>');
  rows.push('<div class="prow"><span><b>الأدوات والملفات المجانية</b><small>جرّب قبل الشراء</small></span><span class="amt" style="color:var(--success)">مجانًا</span><button class="ghost" onclick="setType(\\'free\\');go(\\'store\\')">جرّبها</button></div>');
  $('priceList').innerHTML=rows.join('')}
-function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;
+function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;trackF('product_view',id);
  const rel=data.products.filter(x=>x.id!=id).sort((a,b)=>(b.cat==p.cat)-(a.cat==p.cat)||a.price-b.price).slice(0,3);
  const mate=data.products.find(x=>x.id=='business-os-unified'&&x.id!=id)||rel[0];
  $('dlgBody').innerHTML='<h3 style="margin-top:0">'+esc(pname(p))+'</h3><p class="muted">'+esc(p.desc)+'</p>'+meta(p)
@@ -301,8 +305,8 @@ function details(id){const p=data.products.find(x=>x.id==id);if(!p)return;
  +(mate?'<div class="bundle"><b>حزمة تكمل بعضها</b><p class="muted" style="margin:6px 0">واحد يركز على شغلك اليومي، والتاني ينظم الإدارة كلها من مكان واحد.</p><div class="line"><span>'+esc(pname(p))+'</span><b>'+ar(p.price)+' جنيه</b></div><div class="line"><span>'+esc(pname(mate))+'</span><b>'+ar(mate.price)+' جنيه</b></div><div class="line" style="border:0"><span>مجموع الحزمة</span><b>'+ar(p.price+mate.price)+' جنيه</b></div><button class="ghost" style="width:100%" onclick="addBundle(\\''+p.id+'\\',\\''+mate.id+'\\')">حط الاتنين في السلة</button></div>':'')
  +'<h4>منتجات قريبة من احتياجك</h4><div class="relgrid">'+rel.map(r=>'<div class="rel"><b>'+esc(pname(r))+'<small class="muted" style="display:block">'+ar(r.price)+' جنيه</small></b><button class="ghost" onclick="details(\\''+r.id+'\\')">شوفه</button></div>').join('')+'</div>';
  $('dlg').showModal()}
-function addBundle(a,b){[a,b].forEach(id=>{if(!cart.find(x=>x.id==id))cart.push({id,qty:1})});localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
-function add(id){if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});toast('اتضاف لسلتك')}else toast('المنتج ده في سلتك أصلًا');
+function addBundle(a,b){[a,b].forEach(id=>{if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});trackF('add_to_cart',id)}});localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
+function add(id){if(!cart.find(x=>x.id==id)){cart.push({id,qty:1});trackF('add_to_cart',id);toast('اتضاف لسلتك')}else toast('المنتج ده في سلتك أصلًا');
  localStorage.cart=JSON.stringify(cart);$('cc').textContent=ar(cart.length);showCart()}
 async function showCart(){let h='<h3 id="dlgTitle" style="margin-top:0">سلتك</h3>';
  if(!cart.length)h+='<p class="muted">سلتك فاضية لسه. شوف المنتجات وحط اللي يناسبك.</p>';
@@ -314,7 +318,7 @@ async function showCart(){let h='<h3 id="dlgTitle" style="margin-top:0">سلتك
   h+='<button style="width:100%;margin-top:14px;padding:14px" onclick="checkout()">كمّل الشراء وادفع</button><p class="muted" style="font-size:13px;text-align:center">هنأكد حالة الدفع في حسابك قبل ما يبقى الطلب مدفوع.</p>';
  }catch(e){h+='<p>'+esc(emsg(e))+'</p><button class="ghost" onclick="localStorage.coupon=\\'\\';showCart()">شيل الكوبون وجرّب تاني</button>'}}
  $('dlgBody').innerHTML=h;$('dlg').showModal()}
-async function checkout(){if(!token){$('dlg').close();go('account');toast('سجّل دخولك الأول عشان تكمل الشراء');return}
+async function checkout(){trackF('checkout_start');if(!token){$('dlg').close();go('account');toast('سجّل دخولك الأول عشان تكمل الشراء');return}
  try{const o=await api('/api/orders',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})});
  const paid=await api('/api/pay/sandbox',{method:'POST',body:JSON.stringify({orderId:o.id})});
  cart=[];localStorage.cart='[]';localStorage.coupon='';
@@ -327,8 +331,17 @@ function renderAcct(){if(token){api('/api/me').then(m=>{$('acct').innerHTML='<h3
 async function auth(p){try{if(p.endsWith('register'))await api(p,{method:'POST',body:JSON.stringify({email:$('email').value,password:$('pw').value})});
  const r=await api('/api/login',{method:'POST',body:JSON.stringify({email:$('email').value,password:$('pw').value})});
  token=r.token;localStorage.token=token;toast('أهلًا بيك، تم تسجيل دخولك');load()}catch(e){toast(emsg(e))}}
+const STEP_AR={visit:'زيارة المتجر',product_view:'مشاهدة منتج',add_to_cart:'إضافة للسلة',checkout_start:'بدء إتمام الشراء',order_created:'إنشاء طلب',payment_confirmed:'تأكيد دفع',delivery_download:'تحميل التسليم'};
+function funnelHtml(f,title){if(!f||!f.hasData)return '<h4>'+title+'</h4><p class="muted">لا بيانات بعد — القياس الداخلي يبدأ يجمع من أول زيارة بعد النشر.</p>';
+ let h='<h4>'+title+'</h4>'+f.funnel.map(x=>'<div class="line"><span>'+STEP_AR[x.step]+'</span><b>'+ar(x.count)+(x.conversion==null?'':' — تحويل '+ar(x.conversion)+'٪ من الخطوة اللي قبلها')+'</b></div>').join('');
+ if(f.topViewed.length)h+='<p class="muted">الأعلى مشاهدة: '+f.topViewed.map(x=>esc(NAMES[x.id]||x.name)+' ('+ar(x.count)+')').join('، ')+'</p>';
+ if(f.topOrdered.length)h+='<p class="muted">الأعلى طلبًا: '+f.topOrdered.map(x=>esc(NAMES[x.id]||x.name)+' ('+ar(x.count)+')').join('، ')+'</p>';
+ if(f.sources.length)h+='<p class="muted">مصادر الزيارة: '+f.sources.map(x=>esc(x.source=='direct'?'مباشر':x.source)+' ('+ar(x.count)+')').join('، ')+'</p>';
+ return h}
 async function renderAdmin(){const a=await api('/api/admin');$('adminSec').hidden=false;
  $('admin').innerHTML='<p>الطلبات: <b>'+ar(a.analytics.orders)+'</b> — المدفوعة: <b>'+ar(a.analytics.paid)+'</b> — الإيراد: <b>'+ar(a.analytics.revenue)+' جنيه</b> — العملاء: <b>'+ar(a.users.length)+'</b></p>'
+ +funnelHtml(a.analytics.funnel7,'قمع الطلب — آخر ٧ أيام')+funnelHtml(a.analytics.funnel30,'قمع الطلب — آخر ٣٠ يومًا')
+ +'<p class="muted">قياس داخلي مجمّع يوميًا: عدّادات فقط، من غير هوية زائر أو كوكيز أو أدوات خارجية.</p>'
  +'<h4>الطلبات وتأكيد الدفع اليدوي</h4>'+(a.orders.length?a.orders.slice().reverse().map(o=>'<div class="line"><span>'+esc(o.invoice||'')+' — '+o.lines.map(l=>esc(NAMES[l.id]||l.name)).join('، ')+'</span><b>'+ar(o.total)+' جنيه — '+(o.status=='paid'?'مدفوع ✓':'لسه ما اتدفعش')+'</b></div>'
  +(o.status=='paid'?'<div class="row"><button class="ghost" onclick="reissue(\\''+o.id+'\\')">رابط تسليم جديد</button><button class="ghost" onclick="revokeD(\\''+o.id+'\\')">إلغاء الرابط</button></div>'
  :'<div class="row"><input id="ph-'+o.id+'" placeholder="واتساب العميل 01xxxxxxxxx" value="'+esc(o.phone||'')+'"><button onclick="confirmPay(\\''+o.id+'\\')">أكّد الدفع وابعت التسليم</button></div>')).join(''):'<p class="muted">لسه مفيش طلبات.</p>')

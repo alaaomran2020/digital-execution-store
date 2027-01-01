@@ -8,7 +8,7 @@ export class PlatformDO{
  async save(){await this.ctx.storage.put("state",this.s);}
  async fetch(req){const s=await this.state(),u=new URL(req.url),p=u.pathname;
   const ip=req.headers.get("cf-connecting-ip")||"local",rk=ip+p,now=Date.now(),win=(this.rates.get(rk)||[]).filter(t=>now-t<60000);
-  win.push(now);this.rates.set(rk,win);const limit=p.startsWith("/api/login")||p.startsWith("/api/register")?12:(p.startsWith("/api/delivery/")||p.startsWith("/api/download/")?30:120);
+  win.push(now);this.rates.set(rk,win);const limit=p.startsWith("/api/login")||p.startsWith("/api/register")?12:(p==="/api/track"?60:(p.startsWith("/api/delivery/")||p.startsWith("/api/download/")?30:120));
   if(win.length>limit)return J({error:"rate_limited"},429);
   if(+(req.headers.get("content-length")||0)>65536)return J({error:"payload_too_large"},413);
   let body={};if(req.method==="POST"||req.method==="PUT"){const txt=await req.text();if(txt.length>65536)return J({error:"payload_too_large"},413);try{body=txt?JSON.parse(txt):{}}catch{return J({error:"invalid_json"},400)}}
@@ -22,20 +22,21 @@ export class PlatformDO{
    if(p==="/api/me"&&req.method==="GET")return user?J({user,orders:s.orders.filter(o=>o.userId===user.id)}):J({error:"unauthorized"},401);
    if(p==="/api/cart/price"&&req.method==="POST")return J(C.priceCart(s,body.items,body.coupon));
    if(p==="/api/orders"&&req.method==="POST"){if(!user)return J({error:"unauthorized"},401);
-     const o=C.createOrder(s,user,body.items,body.coupon);C.track(s,"order_created",{total:o.total});await this.save();return J(o,201);}
+     const o=C.createOrder(s,user,body.items,body.coupon);o.lines.forEach((l,i)=>C.countFunnel(s,"order_created",{productId:l.id,countStep:i===0}));await this.save();return J(o,201);}
    if(p==="/api/pay/sandbox"&&req.method==="POST"){if(this.env.ALLOW_SANDBOX_PAYMENT!=="true")return J({error:"payment_unavailable"},403);if(!user)return J({error:"unauthorized"},401);
      const o=s.orders.find(x=>x.id===body.orderId&&x.userId===user.id);if(!o)return J({error:"not_found"},404);
-     const pay=await C.sandboxPay(s,o.id);const done=await C.verifyPayment(s,pay.payload,pay.signature);
-     C.track(s,"order_paid",{total:done.total});await this.save();return J(done);}
-   if(p==="/api/pay/webhook"&&req.method==="POST"){const o=await C.verifyPayment(s,body.payload,body.signature);await this.save();return J({ok:true,status:o.status});}
-   const servePackage=async(key,filename)=>{
+     const wasPaid=o.status==="paid";const pay=await C.sandboxPay(s,o.id);const done=await C.verifyPayment(s,pay.payload,pay.signature);
+     if(!wasPaid)C.countFunnel(s,"payment_confirmed");await this.save();return J(done);}
+   if(p==="/api/pay/webhook"&&req.method==="POST"){const prev=s.orders.find(x=>x.id===body.payload?.orderId)?.status;const o=await C.verifyPayment(s,body.payload,body.signature);if(prev!=="paid")C.countFunnel(s,"payment_confirmed");await this.save();return J({ok:true,status:o.status});}
+   const servePackage=async(key,filename,productId)=>{
      if(!this.env.PAID_DELIVERY)return J({error:"delivery_unavailable"},503);
      const obj=await this.env.PAID_DELIVERY.get(key);
      if(!obj)return J({error:"package_missing"},404);
+     C.countFunnel(s,"delivery_download",{productId});await this.save();
      return new Response(obj.body,{headers:{"content-type":"application/zip","content-disposition":`attachment; filename="${filename}"`,"cache-control":"no-store","x-content-type-options":"nosniff"}});};
    if(p==="/api/admin/confirm"&&req.method==="POST"){
      const r=await C.confirmManualPayment(s,user,body.orderId,{phone:body.phone,ttlHours:body.ttlHours});
-     C.track(s,"order_paid",{total:r.order.total});await this.save();
+     if(!r.idempotent)C.countFunnel(s,"payment_confirmed");await this.save();
      const whatsappUrl=r.url?C.whatsappDeliveryUrl(r.order.phone,u.origin,r.url,r.order.invoice):null;
      return J({order:r.order,delivery:r.delivery,url:r.url,whatsappUrl,idempotent:r.idempotent});}
    if(p==="/api/admin/delivery/reissue"&&req.method==="POST"){
@@ -58,20 +59,25 @@ export class PlatformDO{
        if(v.error==="gone")return J({error:"gone"},410);
        if(v.error==="no_package")return J({error:"no_package"},409);
        if(v.error)return J({error:"invalid"},403);
-       C.track(s,"download",{id});await this.save();return servePackage(v.key,v.filename);}
+       return servePackage(v.key,v.filename,id);}
      const ok=await C.verifyDownload(s,id,u.searchParams.get("u"),u.searchParams.get("exp"),u.searchParams.get("sig"));
      if(!ok)return J({error:"invalid_or_expired"},403);
      if(!key)return J({error:"no_package"},409);
-     C.track(s,"download",{id});await this.save();
-     return servePackage(key,`${pr.slug}-${pr.version}.zip`);}
+     return servePackage(key,`${pr.slug}-${pr.version}.zip`,id);}
    if(p.startsWith("/api/resource/")&&req.method==="GET"){const r=s.resources.find(x=>x.id===p.split("/")[3]&&x.published);if(!r)return J({error:"not_found"},404);
-     C.track(s,"resource_download",{id:r.id});await this.save();
      return new Response(r.body,{headers:{"content-type":"text/plain; charset=utf-8","content-disposition":`attachment; filename="${r.id}.${r.format.toLowerCase()}"`}});}
    if(p==="/api/admin"&&req.method==="GET"){if(user?.role!=="admin")return J({error:"forbidden"},403);
      return J({products:s.products,tools:s.tools,resources:s.resources,orders:s.orders,deliveries:(s.deliveries||[]).map(C.publicDelivery),users:s.users.map(C.publicUser),
-       analytics:{orders:s.orders.length,paid:s.orders.filter(o=>o.status==="paid").length,revenue:s.orders.filter(o=>o.status==="paid").reduce((a,o)=>a+o.total,0),events:s.events.slice(-50)}});}
+       analytics:{orders:s.orders.length,paid:s.orders.filter(o=>o.status==="paid").length,revenue:s.orders.filter(o=>o.status==="paid").reduce((a,o)=>a+o.total,0),funnel7:C.funnelReport(s,7),funnel30:C.funnelReport(s,30)}});}
    if(p==="/api/admin/upsert"&&req.method==="POST"){const r=C.adminUpsert(s,user,body.kind,body.item);await this.save();return J(r);}
-   if(p==="/api/track"&&req.method==="POST"){C.track(s,String(body.type||"pageview").slice(0,40),{});await this.save();return J({ok:true});}
+   if(p==="/api/track"&&req.method==="POST"){
+     const clientSteps=["visit","product_view","add_to_cart","checkout_start"];
+     const step=clientSteps.includes(body.step)?body.step:null;
+     if(!step)return J({ok:true,counted:false});
+     const counted=C.countFunnel(s,step,{productId:typeof body.productId==="string"?body.productId.slice(0,80):null,
+       source:typeof body.source==="string"?body.source.slice(0,200):req.headers.get("referer"),
+       bot:C.isBotUA(req.headers.get("user-agent"))});
+     if(counted)await this.save();return J({ok:true,counted});}
    if(p==="/sitemap.xml"&&req.method==="GET"){const urls=["/","/#free","/#prices","/tools","/resources",...s.products.map(x=>x.url)];
      return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(x=>`<url><loc>https://digital-execution.cc${x}</loc></url>`).join("")}</urlset>`,{headers:{"content-type":"application/xml"}});}
    if(p==="/robots.txt"&&req.method==="GET")return new Response("User-agent: *\nAllow: /\nSitemap: https://digital-execution.cc/sitemap.xml\n");
