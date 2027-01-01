@@ -11,7 +11,7 @@ export const RESOURCES=[
 {id:"content-calendar",name:"تقويم محتوى 30 يوم",desc:"هيكل تخطيط محتوى شهري",format:"CSV",published:true,body:"day,idea,channel,status\n1,تعريف بالمنتج,Facebook,draft\n2,نصيحة عملية,Instagram,draft"},
 {id:"invoice-template",name:"قالب فاتورة بسيط",desc:"فاتورة نصية قابلة للتعديل",format:"TXT",published:true,body:"فاتورة رقم: \nالعميل: \nالبند | الكمية | السعر\nالإجمالي: "}];
 export const COUPONS={WELCOME10:{pct:10,active:true},LAUNCH20:{pct:20,active:true}};
-export function seedState(){return{catalogVersion:CATALOG_VERSION,products:structuredClone(PRODUCTS),tools:structuredClone(TOOLS),resources:structuredClone(RESOURCES),users:[],sessions:{},orders:[],events:[],secret:crypto.randomUUID()+crypto.randomUUID()};}
+export function seedState(){return{catalogVersion:CATALOG_VERSION,products:structuredClone(PRODUCTS),tools:structuredClone(TOOLS),resources:structuredClone(RESOURCES),users:[],sessions:{},orders:[],deliveries:[],events:[],secret:crypto.randomUUID()+crypto.randomUUID()};}
 export const uid=()=>crypto.randomUUID();
 export function safeEqual(a,b){a=String(a||"");b=String(b||"");let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0;}
 const bad=m=>{throw new Error(m)};
@@ -81,6 +81,83 @@ export function adminUpsert(state,user,kind,item){if(user?.role!=="admin")throw 
   if(clean.desc!==undefined)clean.desc=String(clean.desc).slice(0,500);
   if(clean.price!==undefined&&(!Number.isFinite(clean.price)||clean.price<0||clean.price>1000000))throw new Error("bad_kind");
   const list=state[kind];const i=list.findIndex(x=>x.id===clean.id);if(i>=0)list[i]={...list[i],...clean};else list.push(clean);return clean;}
+
+
+// --- Self-service delivery (factory phase 2) ---
+// Package map: 11 paid packages live in R2 as <slug>/<version>/package.zip.
+// ReStock Desk has no package in that bucket yet, so it maps to null and
+// delivery for it stays manual until its package is uploaded.
+export const PACKAGE_SLUGS=new Set(PRODUCTS.filter(x=>x.id!=="restock-desk").map(x=>x.id));
+export function packageKeyFor(product){
+  if(!product||!PACKAGE_SLUGS.has(product.id))return null;
+  return `${product.slug}/${product.version}/package.zip`;}
+export function normalizePhone(v){
+  let d=String(v||"").replace(/[^0-9]/g,"");
+  if(d.startsWith("0020"))d=d.slice(2);
+  if(d.startsWith("01")&&d.length===11)d="20"+d.slice(1);
+  return /^20[0-9]{10}$/.test(d)?d:null;}
+const deliveriesOf=state=>(state.deliveries??=[]);
+async function mintDelivery(state,order,ttlHours,now){
+  const token=uid()+uid();
+  const d={id:uid(),orderId:order.id,userId:order.userId,
+    tokenHash:await hmac(state.secret,"delivery."+token),
+    exp:now+ttlHours*3600e3,revoked:false,createdAt:now,downloads:0};
+  deliveriesOf(state).push(d);
+  return{delivery:{id:d.id,orderId:d.orderId,exp:d.exp},url:`/delivery/${token}`};}
+export async function confirmManualPayment(state,user,orderId,opts={}){
+  if(user?.role!=="admin")throw new Error("forbidden");
+  const o=state.orders.find(x=>x.id===orderId);if(!o)throw new Error("order_not_found");
+  const now=opts.now||Date.now();
+  const ttl=Math.min(720,Math.max(1,opts.ttlHours||72));
+  const phone=normalizePhone(opts.phone);
+  if(opts.phone&&!phone)throw new Error("invalid_phone");
+  if(phone)o.phone=phone;
+  const active=deliveriesOf(state).find(d=>d.orderId===o.id&&!d.revoked&&d.exp>now);
+  if(o.status==="paid"&&active)return{order:o,delivery:{id:active.id,orderId:o.id,exp:active.exp},url:null,idempotent:true};
+  if(o.status!=="paid"){o.status="paid";o.paidAt=now;o.paymentRef="manual_vodafone_cash";}
+  const minted=await mintDelivery(state,o,ttl,now);
+  return{order:o,...minted,idempotent:false};}
+export async function reissueDelivery(state,user,orderId,opts={}){
+  if(user?.role!=="admin")throw new Error("forbidden");
+  const o=state.orders.find(x=>x.id===orderId);if(!o)throw new Error("order_not_found");
+  if(o.status!=="paid")throw new Error("not_entitled");
+  const now=opts.now||Date.now();
+  for(const d of deliveriesOf(state))if(d.orderId===o.id&&!d.revoked)d.revoked=true;
+  const minted=await mintDelivery(state,o,Math.min(720,Math.max(1,opts.ttlHours||72)),now);
+  return{order:o,...minted};}
+export function revokeDelivery(state,user,orderId){
+  if(user?.role!=="admin")throw new Error("forbidden");
+  let n=0;for(const d of deliveriesOf(state))if(d.orderId===orderId&&!d.revoked){d.revoked=true;n++;}
+  return{revoked:n};}
+async function findDelivery(state,token){
+  if(!token||typeof token!=="string"||token.length>200)return null;
+  const h=await hmac(state.secret,"delivery."+token);
+  return deliveriesOf(state).find(d=>safeEqual(d.tokenHash,h))||null;}
+export async function deliveryStatus(state,token,now=Date.now()){
+  const d=await findDelivery(state,token);
+  if(!d)return{status:"invalid"};
+  if(d.revoked||d.exp<=now)return{status:"gone",exp:d.exp};
+  const o=state.orders.find(x=>x.id===d.orderId);
+  if(!o||o.status!=="paid")return{status:"invalid"};
+  return{status:"active",exp:d.exp,invoice:o.invoice,
+    items:o.lines.map(l=>{const pr=state.products.find(x=>x.id===l.id);
+      return{id:l.id,name:l.name,version:pr?.version||null,downloadable:!!packageKeyFor(pr)};})};}
+export async function verifyDeliveryDownload(state,token,productId,now=Date.now()){
+  const d=await findDelivery(state,token);
+  if(!d)return{error:"invalid"};
+  if(d.revoked||d.exp<=now)return{error:"gone"};
+  const o=state.orders.find(x=>x.id===d.orderId);
+  if(!o||o.status!=="paid"||!o.lines.some(l=>l.id===productId))return{error:"invalid"};
+  const pr=state.products.find(x=>x.id===productId);
+  const key=packageKeyFor(pr);
+  if(!key)return{error:"no_package"};
+  d.downloads=(d.downloads||0)+1;
+  return{key,filename:`${pr.slug}-${pr.version}.zip`,delivery:d};}
+export function whatsappDeliveryUrl(phone,origin,path,invoice){
+  const p=normalizePhone(phone);if(!p||!path)return null;
+  const msg=`أهلًا بيك، تم تأكيد دفع طلبك ${invoice||""} في Digital Execution. نزّل منتجك من الرابط ده (صالح لفترة محدودة): ${origin}${path}`;
+  return `https://wa.me/${p}?text=${encodeURIComponent(msg)}`;}
+export const publicDelivery=d=>({id:d.id,orderId:d.orderId,exp:d.exp,revoked:!!d.revoked,downloads:d.downloads||0,createdAt:d.createdAt});
 
 // One-time catalogue sync: merge the shipped catalogue into stored state by id,
 // preserving users/orders/sessions/secret. Runs once per CATALOG_VERSION bump.

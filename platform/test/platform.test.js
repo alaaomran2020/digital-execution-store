@@ -75,3 +75,66 @@ test("catalog v3 redesign covers, prices, sync preserves orders",()=>{
  assert.equal(old.catalogVersion,3);assert.deepEqual(old.orders,[{id:"keep"}]);assert.deepEqual(old.users,[{id:"u1"}]);
  assert.equal(old.products.find(p=>p.id==="social-seller-ecommerce-os").version,"6.1.0");
  assert.equal(C.syncCatalog(old),false);});
+
+test("phase2 package map: 11 packages, restock manual",()=>{
+ const s=C.seedState();
+ assert.equal(s.products.filter(p=>C.packageKeyFor(p)).length,11);
+ assert.equal(C.packageKeyFor(s.products.find(p=>p.id==="restock-desk")),null);
+ assert.equal(C.packageKeyFor(s.products.find(p=>p.id==="social-seller-ecommerce-os")),
+  "social-seller-ecommerce-os/6.1.0/package.zip");});
+
+test("phase2 manual confirm mints delivery, idempotent, secure",async()=>{
+ const s=C.seedState();
+ await C.register(s,"boss@test.com","password123","boss@test.com");
+ await C.register(s,"buyer@test.com","password123");
+ const boss=(await C.login(s,"boss@test.com","password123")).user;
+ const buyer=(await C.login(s,"buyer@test.com","password123")).user;
+ const o=C.createOrder(s,buyer,[{id:"lawyer-professional-toolkit"}],null);
+ const o2=C.createOrder(s,buyer,[{id:"teacher-professional-toolkit"}],null);
+ // unconfirmed: no delivery anywhere
+ assert.equal((s.deliveries||[]).length,0);
+ assert.equal(JSON.stringify(o).includes("/delivery/"),false);
+ await assert.rejects(()=>C.confirmManualPayment(s,buyer,o.id,{}),/forbidden/);
+ await assert.rejects(()=>C.confirmManualPayment(s,boss,o.id,{phone:"123"}),/invalid_phone/);
+ const r=await C.confirmManualPayment(s,boss,o.id,{phone:"01012345678"});
+ assert.equal(r.order.status,"paid");assert.match(r.url,/^\/delivery\//);
+ assert.equal(JSON.stringify(s.deliveries).includes(r.url.split("/")[2]),false); // token never stored
+ const token=r.url.split("/")[2];
+ const st=await C.deliveryStatus(s,token);
+ assert.equal(st.status,"active");assert.equal(st.items[0].downloadable,true);
+ assert.equal(JSON.stringify(st).includes("package.zip"),false);
+ assert.equal(JSON.stringify(st).includes("buyer@test.com"),false);
+ const v=await C.verifyDeliveryDownload(s,token,"lawyer-professional-toolkit");
+ assert.equal(v.key,"lawyer-professional-toolkit/1.3.0/package.zip");
+ // tampered + other order's product rejected
+ assert.equal((await C.verifyDeliveryDownload(s,token+"x","lawyer-professional-toolkit")).error,"invalid");
+ assert.equal((await C.verifyDeliveryDownload(s,token,"teacher-professional-toolkit")).error,"invalid");
+ assert.equal((await C.deliveryStatus(s,"nope")).status,"invalid");
+ // idempotent confirm: same delivery, no second link
+ const again=await C.confirmManualPayment(s,boss,o.id,{});
+ assert.equal(again.idempotent,true);assert.equal(again.url,null);
+ assert.equal(again.delivery.id,r.delivery.id);assert.equal(s.deliveries.length,1);
+ // whatsapp link built, nothing sent
+ assert.match(C.whatsappDeliveryUrl(o.phone,"https://digital-execution.cc",r.url,o.invoice),
+  /^https:\/\/wa\.me\/201012345678\?text=/);
+ // expired -> gone; revoke -> gone; reissue replaces
+ assert.equal((await C.deliveryStatus(s,token,r.delivery.exp+1)).status,"gone");
+ assert.equal((await C.verifyDeliveryDownload(s,token,"lawyer-professional-toolkit",r.delivery.exp+1)).error,"gone");
+ const r2=await C.reissueDelivery(s,boss,o.id,{});
+ assert.notEqual(r2.url,r.url);
+ assert.equal((await C.deliveryStatus(s,token)).status,"gone");
+ C.revokeDelivery(s,boss,o.id);
+ assert.equal((await C.deliveryStatus(s,r2.url.split("/")[2])).status,"gone");
+ // restock: paid but no package
+ const o3=C.createOrder(s,buyer,[{id:"restock-desk"}],null);
+ const r3=await C.confirmManualPayment(s,boss,o3.id,{});
+ assert.equal((await C.verifyDeliveryDownload(s,r3.url.split("/")[2],"restock-desk")).error,"no_package");
+ assert.equal((await C.deliveryStatus(s,r3.url.split("/")[2])).items[0].downloadable,false);});
+
+test("phase2 worker serves R2, 410 gone, no placeholder",()=>{
+ const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
+ for(const x of ["PAID_DELIVERY","/api/admin/confirm","410","delivery_unavailable","/delivery/"])
+  assert.match(w,new RegExp(x.replace("/","\\/")));
+ assert.doesNotMatch(w,/يُربط من R2 عند تفعيل/);
+ const t=readFileSync(new URL("../wrangler.toml",import.meta.url),"utf8");
+ assert.match(t,/r2_buckets/);assert.match(t,/digital-execution-paid-delivery/);});
