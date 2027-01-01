@@ -138,3 +138,48 @@ test("phase2 worker serves R2, 410 gone, no placeholder",()=>{
  assert.doesNotMatch(w,/يُربط من R2 عند تفعيل/);
  const t=readFileSync(new URL("../wrangler.toml",import.meta.url),"utf8");
  assert.match(t,/r2_buckets/);assert.match(t,/digital-execution-paid-delivery/);});
+
+test("phase3 funnel counts steps/products/sources, bots excluded, retention",()=>{
+ const s=C.seedState();const now=Date.UTC(2027,0,2,10,0); // 12:00 Cairo
+ assert.equal(C.cairoDay(now),"2027-01-02");
+ assert.equal(C.countFunnel(s,"visit",{source:"https://www.facebook.com/groups/123?x=1",now}),true);
+ assert.equal(C.countFunnel(s,"visit",{source:"facebook",now}),true);
+ assert.equal(C.countFunnel(s,"visit",{source:"https://digital-execution.cc/products",now}),true);
+ assert.equal(C.countFunnel(s,"visit",{bot:true,now}),false);
+ assert.equal(C.isBotUA("Googlebot/2.1"),true);assert.equal(C.isBotUA("Mozilla/5.0"),false);
+ C.countFunnel(s,"product_view",{productId:"lawyer-professional-toolkit",now});
+ C.countFunnel(s,"product_view",{productId:"not-a-product",now});
+ C.countFunnel(s,"add_to_cart",{productId:"lawyer-professional-toolkit",now});
+ C.countFunnel(s,"checkout_start",{now});
+ C.countFunnel(s,"order_created",{productId:"lawyer-professional-toolkit",now});
+ C.countFunnel(s,"payment_confirmed",{now});
+ C.countFunnel(s,"delivery_download",{now});
+ assert.equal(C.countFunnel(s,"bogus_step",{now}),false);
+ const r=C.funnelReport(s,7,now);
+ assert.equal(r.hasData,true);
+ assert.deepEqual(r.funnel.map(x=>x.count),[3,2,1,1,1,1,1]);
+ assert.equal(r.funnel[1].conversion,66.7);
+ assert.equal(r.topViewed[0].id,"lawyer-professional-toolkit");
+ assert.equal(r.topOrdered[0].count,1);
+ assert.deepEqual(r.sources,[{source:"facebook.com",count:1},{source:"facebook",count:1},{source:"direct",count:1}]);
+ // retention: bucket older than 90 days pruned on next count
+ s.funnel["2026-09-01"]={steps:{visit:5},products:{},sources:{}};
+ C.countFunnel(s,"visit",{now});
+ assert.equal(s.funnel["2026-09-01"],undefined);
+ // empty state honest
+ const empty=C.funnelReport(C.seedState(),30,now);
+ assert.equal(empty.hasData,false);assert.ok(empty.funnel.every(x=>x.count===0&&x.conversion===null));});
+
+test("phase3 privacy: no identity stored, legacy events purged, no external trackers",()=>{
+ const s=C.seedState();s.events=[{type:"pageview",meta:{},at:1}];
+ C.track(s,"pageview",{source:"https://example.com/a?email=x@y.com",id:"restock-desk"});
+ const stored=JSON.stringify(s.funnel);
+ for(const bad of ["x@y.com","example.com/a","user-agent","cookie","visitor","203.0.113.9"])
+  assert.equal(stored.includes(bad),false,bad);
+ assert.equal(s.events,undefined);
+ const w=readFileSync(new URL("../src/worker.js",import.meta.url),"utf8");
+ const ui=readFileSync(new URL("../src/ui.js",import.meta.url),"utf8");
+ for(const src of [w,ui])
+  assert.doesNotMatch(src,/googletagmanager|google-analytics|gtag\(|fbq\(|connect\.facebook|metricool/i);
+ assert.match(w,/clientSteps/);assert.match(w,/isBotUA/);assert.match(w,/funnelReport\(s,7\)/);
+ assert.match(ui,/لا بيانات بعد/);assert.match(ui,/قمع الطلب/);assert.match(ui,/trackF\('product_view'/);});
