@@ -59,3 +59,19 @@ test("ECC validation/security/accessibility regression",async()=>{
 test("visible redesign v2 dark hero featured card quick categories",()=>{
  for(const x of ["Visible redesign v2","quickcats","لوحة شغلك","#store .card:first-child","تصنيفات سريعة"])assert.match(HTML,new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
 });
+test("catalog v3 redesign covers, prices, sync preserves orders",()=>{
+ assert.equal(C.CATALOG_VERSION,3);
+ const s=C.seedState();assert.equal(s.products.length,12);
+ assert.equal(s.products.filter(p=>p.price===299).length,11);
+ assert.equal(s.products.find(p=>p.id==="business-os-unified").price,499);
+ const social=s.products.find(p=>p.id==="social-seller-ecommerce-os");
+ assert.equal(social.version,"6.1.0");assert.match(social.image,/assets\/opt\/social-seller-ecommerce-os-1200x750-/);
+ assert.equal(s.products.filter(p=>p.image.startsWith("assets/opt/")&&p.image.endsWith(".png")).length,10);
+ for(const id of ["accountant-professional-toolkit","civil-engineer-toolkit"])
+  assert.match(s.products.find(p=>p.id===id).image,/^assets\/social\/.*\.webp$/);
+ const old=C.seedState();old.catalogVersion=2;old.orders=[{id:"keep"}];old.users=[{id:"u1"}];
+ old.products.find(p=>p.id==="social-seller-ecommerce-os").version="4.3.0";
+ assert.equal(C.syncCatalog(old),true);
+ assert.equal(old.catalogVersion,3);assert.deepEqual(old.orders,[{id:"keep"}]);assert.deepEqual(old.users,[{id:"u1"}]);
+ assert.equal(old.products.find(p=>p.id==="social-seller-ecommerce-os").version,"6.1.0");
+ assert.equal(C.syncCatalog(old),false);});
