@@ -197,3 +197,24 @@ test("phase4 selling details: audience, honest delivery, FAQ, manual checkout",(
  for(const bad of ["الأكثر طلبًا","تحديثات مجانية","مدى الحياة مجانًا"])assert.equal(HTML.includes(bad),false,bad);
  assert.equal(s.products.filter(p=>p.price===299).length,11);
  assert.equal(s.products.find(p=>p.id==="business-os-unified").price,499);});
+
+test("phase5 campaign links: measured source per channel+product, admin generator",()=>{
+ assert.equal(C.CAMPAIGN_CHANNELS.length,4);
+ for(const p of C.PRODUCTS)for(const c of C.CAMPAIGN_CHANNELS){
+  const u=new URL(C.campaignLink(p,c.id));
+  assert.equal(u.origin,"https://digital-execution.cc");
+  assert.equal(u.searchParams.get("utm_source"),c.id+"-"+p.slug);
+  assert.equal(u.searchParams.get("utm_campaign"),p.slug);}
+ assert.equal(C.campaignLink("restock-desk","facebook"),
+  "https://digital-execution.cc/?utm_source=facebook-restock-desk&utm_medium=campaign&utm_campaign=restock-desk#store");
+ assert.equal(C.campaignLink("nope","facebook"),null);
+ assert.equal(C.campaignLink("restock-desk","tiktok"),null);
+ // the measured source survives funnel cleaning and shows in the report
+ const s=C.seedState(),now=Date.UTC(2027,0,2,10,0);
+ C.countFunnel(s,"visit",{source:"groups-restock-desk",now});
+ C.countFunnel(s,"product_view",{productId:"restock-desk",now});
+ const r=C.funnelReport(s,7,now);
+ assert.deepEqual(r.sources,[{source:"groups-restock-desk",count:1}]);
+ assert.equal(r.topViewed[0].id,"restock-desk");
+ for(const x of ["مولّد روابط الحملة المقاسة","campGen","campCopy","انسخ الرابط","utm_campaign"])
+  assert.ok(HTML.includes(x),x);});

@@ -229,3 +229,19 @@ export function syncCatalog(state){
   state.catalogVersion=CATALOG_VERSION;
   return true;
 }
+
+// --- Campaign links (factory phase 5) ---
+// Every marketing post carries utm_source=<channel>-<product-slug>, so the
+// phase-3 funnel sources list shows exactly which channel+product brought
+// the visit. The link opens the store and auto-opens that product's details,
+// which also counts a product_view. No external tool, no personal data.
+export const CAMPAIGN_CHANNELS=[
+ {id:"facebook",name:"فيسبوك — صفحة Digital Execution"},
+ {id:"groups",name:"مجموعات فيسبوك"},
+ {id:"whatsapp",name:"واتساب"},
+ {id:"email",name:"بريد إلكتروني"}];
+export function campaignLink(product,channel,origin="https://digital-execution.cc"){
+  const p=typeof product==="string"?PRODUCTS.find(x=>x.id===product):product;
+  if(!p||!CAMPAIGN_CHANNELS.some(c=>c.id===channel))return null;
+  const base=String(origin||"https://digital-execution.cc").replace(/\/+$/,"");
+  return `${base}/?utm_source=${channel}-${p.slug}&utm_medium=campaign&utm_campaign=${p.slug}#store`;}
