@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {visible as syncVisible} from './sync-storefront.mjs';
+import {addOwnershipMeta} from './adsense-ownership-meta.mjs';
 import {catalogCard,media,familyOf,groupByFamily,imageIsBlank,fieldOf,siteHeader,orderUrl,arabicCount,RELATED_GUIDES,guideTitle,imageMeta} from './storefront-parts.mjs';
 
 const root = process.cwd();
@@ -38,16 +39,17 @@ const FREE_END = '<!-- storefront:free-tools:end -->';
 const CSS_MARKER = '<!-- storefront:first-screen:css -->';
 // Bumped whenever the storefront CSS or JS changes, so a phone that cached the
 // old file picks up the new one instead of rendering yesterday's layout.
-const ASSET_V = '20261215a';
+const ASSET_V = '20261230a';
 // The download counter is only rendered as a live hook when a backend exists.
 // With no backend the cards show their trust signals and no number at all.
 // The Arabic body and display faces are the two that move every headline on a
 // product page when they swap in (CLS 0.23 measured on the live product page).
 // Preloading them means the swap happens before the first paint instead of after.
-const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/alexandria-arabic-700-normal.woff2">';
-const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}">`;
+const FONT_PRELOAD = '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2">';
+const CSS_LINKS = `<link rel="stylesheet" href="/design-system/tokens.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/components.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/typography.css?v=${ASSET_V}">`;
 
 const products = JSON.parse(read('data/products.json'));
+const walkthroughs = JSON.parse(read('qa/product-walkthroughs.json'));
 const mode = JSON.parse(read('data/storefront-mode.json'));
 const visible = mode.productsVisible === true;
 const published = products.filter((product) => product.status === 'published');
@@ -80,9 +82,33 @@ export function buyActions(product, {commerce = mode.commerceBackend === true} =
   };
 }
 
+function productWalkthrough(product, story) {
+  if (!story) return '';
+  const shot = `assets/previews/walkthroughs/${product.slug}.webp`;
+  const meta = imageMeta(shot);
+  if (!meta?.width || !meta?.height) throw new Error(`Missing walkthrough screenshot: ${product.slug}`);
+  const src = `/${esc(shot)}`;
+  return `<section class="ds-section pf-walkthrough" id="worked-example" data-worked-example aria-labelledby="worked-example-title"><div class="ds-container pf-walkthrough-grid">
+<div class="pf-walkthrough-copy">
+<h2 id="worked-example-title">مثال عملي</h2>
+<p class="pf-walkthrough-note">الأرقام للتوضيح فقط، مش بيانات عميل.</p>
+<p>${esc(story.example)}</p>
+<h3>لمين يناسب ومين مش محتاجه؟</h3>
+<p>${esc(story.audience)}</p>
+<h3>إمتى تختار الباكدج ده؟</h3>
+<p>${esc(story.choose)}</p>
+</div>
+<figure class="pf-walkthrough-shot"><a href="${src}" aria-label="افتح لقطة المنتج بالحجم الكامل"><img src="${src}" width="${meta.width}" height="${meta.height}" alt="${esc(story.image)}" loading="lazy" decoding="async"></a><figcaption>${esc(story.image)}. لقطة من إصدار ${esc(product.version)} ببيانات تجريبية. دوس على الصورة عشان تفتحها بالحجم الكامل.</figcaption></figure>
+</div></section>`;
+}
+
 function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
+  const story = walkthroughs[product.slug];
   const name = esc(product.name);
-  const line = esc(product.short_description || product.offer?.outcome || '');
+  // The hero opens with the outcome the buyer gets, not the module list; the module
+  // list still names what is inside, one section down. The same sentence is the meta
+  // and social description, because it reads as a sentence there too.
+  const line = esc(product.offer?.outcome || product.short_description || '');
   const url = `${SITE}/${product.product_url}`;
   const price = product.price;
   const list = product.commerce?.list_price;
@@ -91,21 +117,26 @@ function productPage(product, {commerce = mode.commerceBackend === true} = {}) {
     ? `<a class="ds-btn" href="${esc(product.demo_url)}" target="_blank" rel="noopener noreferrer" data-track="demo_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">جرّب النسخة التجريبية</a>`
     : '';
   const selfService = product.demo_url ? `<p class="ds-small pf-self-service">تبدأ بنفسك في 3 خطوات: (1) جرّب النسخة التجريبية ببيانات تجريبية جاهزة. (2) بعد الاستلام افتح الملف وجرّب بيانات الـDemo. (3) امسح البيانات التجريبية واكتب أصنافك. ده منتج Self-Service: مش محتاج شرح أو دعم فردي عشان تبدأ، ومعاه دليل استخدام عربي.</p>` : '';
-  const facts = (product.market?.differentiation || []).slice(0, 4).map((item) => `<li>${esc(item)}</li>`).join('');
+  // The differentiation points are proof, not first-screen copy: they belong in the
+  // "why" column where the buyer is already deciding, and there every point the
+  // registry holds is printed (the pills used to stop at four, which is how
+  // "بدون API أو سيرفر أو اشتراك" disappeared from the page).
+  const proof = (product.market?.differentiation || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const proofList = proof ? `<ul class="pf-why-list pf-why-proof">${proof}</ul>` : '';
   // The three things a buyer reads before deciding, in plain words: the problem,
   // what is inside, and what they will be doing in the first ten minutes.
-  const problem = product.market?.problem || '';
+  const problem = story?.problem || product.market?.problem || '';
   const insideList = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
-  const firstSteps = (product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
+  const firstSteps = (story?.steps || product.offer?.first_10_minutes || []).map((item) => `<li>${esc(item)}</li>`).join('');
   // Who the product is for comes from the registry audience, printed in the same
   // column as the problem it solves: a buyer decides "this is me" before reading
   // the contents.
   const audience = (product.market?.audience || []).filter(Boolean);
   const who = audience.length ? `<p class="pf-who"><strong>لمين:</strong> ${audience.map((item) => esc(item)).join(' · ')}</p>` : '';
   const whyBlock = (problem || insideList || firstSteps) ? `<section class="ds-section pf-why" id="why"><div class="ds-container pf-why-grid">
-${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}</div>` : ''}
+${problem ? `<div class="pf-why-col"><h2>المشكلة اللي بيحلها</h2><p>${esc(problem)}</p>${who}${proofList}</div>` : ''}
 ${insideList ? `<div class="pf-why-col"><h2>إيه اللي جواه</h2><ul class="pf-why-list">${insideList}</ul></div>` : ''}
-${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
+${firstSteps ? `<div class="pf-why-col"><h2>${story ? 'إزاي بتستخدمه؟' : 'أول 10 دقايق'}</h2><ol class="pf-why-steps">${firstSteps}</ol></div>` : ''}
 </div></section>` : '';
   const contents = (product.offer?.contents || []).map((item) => `<li>${esc(item)}</li>`).join('');
   const limits = (product.offer?.limitations || []).map((item) => `<li>${esc(item)}</li>`).join('');
@@ -130,7 +161,9 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
       // ratios, so without it the strip jumps as each one decodes.
       const meta = imageMeta(shot);
       const dims = meta && meta.width && meta.height ? ` width="${meta.width}" height="${meta.height}"` : '';
-      return `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async"${dims}></button>`;
+      // The strip sits under the price and the order button, so none of it is
+      // needed to paint the first screen: every shot waits until it is scrolled to.
+      return `<button type="button" class="pf-shot" data-lightbox="../../${esc(shot)}?v=${ASSET_V}" aria-label="تكبير صورة ${index + 1} من ${previews.length}"><img src="../../${esc(shot)}?v=${ASSET_V}" alt="${name} - صورة ${index + 1}" loading="lazy" fetchpriority="low" decoding="async"${dims}></button>`;
     }).join('')}</div><p class="pf-shots-hint">${previews.length} صور من المنتج نفسه — اسحب لرؤية الباقي، ودوس على أي صورة تكبر.</p></div>`
     : '';
   const lightbox = previews.length > 1
@@ -139,7 +172,7 @@ ${firstSteps ? `<div class="pf-why-col"><h2>أول 10 دقايق</h2><ol class="
   const billing = product.commerce?.billing === 'one_time' ? `لأ. ${price} جنيه مرة واحدة.` : `طريقة الدفع: ${product.commerce?.billing || 'حسب صفحة الدفع'}.`;
   const license = product.trust?.license || {};
   const faq = [
-    ['إزاي أستلم المنتج؟', 'اطلب على واتساب، وحوّل على فودافون كاش، وابعت صورة التحويل. بعد التحقق اليدوي من الدفع، رابط التحميل بيتبعتلك على واتساب.'],
+    ['إزاي أستلم المنتج؟', 'حوّل مبلغ المنتج على فودافون كاش 01011673107، وبعد التحويل ابعت لنا على واتساب صورة أو رقم عملية التحويل ورقم الموبايل اللي حوّلت منه واسم المنتج. هنأكد استلام المبلغ من سجل المحفظة، وبعدها يوصلك المنتج مباشرة على نفس المحادثة. مهم: التسليم بيتم بعد تأكيد وصول المبلغ فعليًا في المحفظة، مش بصورة التحويل لوحدها.'],
     ['فيه اشتراك شهري؟', billing],
     ['التحديثات؟', product.delivery?.update_policy || ''],
     ['الترخيص؟', license.type ? (license.resell_allowed ? `ترخيص ${license.type}، ويسمح بإعادة البيع.` : `ترخيص ${license.type}، وإعادة البيع أو التوزيع غير مسموح.`) : ''],
@@ -200,9 +233,10 @@ ${FONT_PRELOAD}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../design-system/tokens.css?v=${ASSET_V}">
 <link rel="stylesheet" href="../../design-system/components.css?v=${ASSET_V}">
-<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../../design-system/identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/typography.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
+${story ? '<link rel="stylesheet" href="/design-system/product-walkthrough.css">' : ''}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   {'@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${SITE}/`},
@@ -223,13 +257,16 @@ ${gallery}
 <div class="pf-hero-price"><strong>${price} جنيه</strong>${list && savings && Number(list) > Number(price) ? `<s>${money(list)} جنيه</s><span class="pf-save">وفّر ${savings} جنيه</span>` : ''}</div>
 <div class="ds-actions pf-hero-actions">${cartAction}${freeAction}<a class="ds-btn ds-btn--primary" id="orderWhatsApp" href="${orderUrl(product, price)}" target="_blank" rel="noopener noreferrer" data-track="product_whatsapp_click" data-product-slug="${esc(product.slug)}" data-source="product_page" data-cta-location="hero">اطلب على واتساب — ${price} جنيه</a>${demo}</div>
 <div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وبعد التحقق اليدوي من الدفع هنبعتلك رابط التحميل على واتساب.</li></ol></div>
-${facts ? `<ul class="pf-facts">${facts}</ul>` : ''}
+
 </div>
 </div></div></section>
+${whyBlock}
+${productWalkthrough(product, story)}
 <section class="ds-section pf-buy" id="buy"><div class="ds-container pf-buy-grid">
 <div>
-<h2>الدفع والتحويل</h2>
+<h2>الدفع بفودافون كاش</h2>
 <div class="pf-pay"><small>Vodafone Cash</small><strong data-payment-number>${PHONE}</strong><button id="copyBtn" class="ds-btn" type="button" data-track="copy_payment_number" data-source="product_page" data-cta-location="checkout">انسخ الرقم</button></div>
+<ol class="pf-steps"><li>حوّل مبلغ ${price} جنيهًا إلى رقم فودافون كاش: ${PHONE}</li><li>بعد التحويل، ابعت لنا على واتساب: صورة أو رقم عملية التحويل + رقم الموبايل اللي حوّلت منه + اسم المنتج.</li><li>هنأكد استلام المبلغ من سجل المحفظة، وبعدها يوصلك المنتج مباشرة على نفس المحادثة.</li></ol><p>مهم: التسليم بيتم بعد تأكيد وصول المبلغ فعليًا في المحفظة، مش بصورة التحويل لوحدها.</p>
 <p class="pf-release">${release(product)}</p>
 ${selfService ? selfService + '\n' : ''}</div>
 <div class="pf-buy-cta">
@@ -237,11 +274,10 @@ ${selfService ? selfService + '\n' : ''}</div>
 <p class="ds-small">مش بنطلب منك PIN ولا كود. خزّن نسخة من الملف عندك بعد ما تستلمه.</p>
 </div>
 </div></section>
-${whyBlock}
 <section class="ds-section pf-more purchase-facts-section" id="more"><div class="ds-container">
 <h2 class="pf-more-title">تفاصيل أكتر</h2>
 
-${limits || product.trust?.support_policy ? `<details class="pf-details"><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
+${limits || product.trust?.support_policy ? `<details class="pf-details" open><summary>الحدود والترخيص</summary>${limits ? `<ul>${limits}</ul>` : ''}${product.trust?.support_policy ? `<p>${esc(product.trust.support_policy)}</p>` : ''}</details>` : ''}
 ${product.offer?.mechanism ? `<details class="pf-details"><summary>بيشتغل إزاي</summary><p>${esc(product.offer.mechanism)}</p></details>` : ''}
 ${faq.length ? `<details class="pf-details"><summary>أسئلة بتتكرر</summary><dl>${faq.map(([question, answer]) => `<dt>${esc(question)}</dt><dd>${esc(answer)}</dd>`).join('')}</dl></details>` : ''}
 </div></section>
@@ -301,7 +337,7 @@ ${STATS_META}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../design-system/tokens.css?v=${ASSET_V}">
 <link rel="stylesheet" href="../design-system/components.css?v=${ASSET_V}">
-<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../design-system/identity.css?v=${ASSET_V}">
+<link rel="stylesheet" href="../design-system/product-first.css?v=${ASSET_V}"><link rel="stylesheet" href="../design-system/identity.css?v=${ASSET_V}"><link rel="stylesheet" href="/design-system/typography.css?v=${ASSET_V}">
 <link rel="stylesheet" href="/header.css?v=20261020-premium">
 <link rel="stylesheet" href="/footer.css?v=20261020-premium">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -320,10 +356,10 @@ ${header}
 <div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
 </div>
 <p class="pf-count" id="catalogSearchStatus" aria-live="polite"><span data-catalog-count>${list.length} منتج</span></p>
-<div class="pf-how"><ol class="pf-steps"><li>دوس «اطلب على واتساب» وابعتلنا اسم المنتج.</li><li>حوّل المبلغ على فودافون كاش.</li><li>ابعت صورة التحويل في نفس المحادثة، وبعد التحقق اليدوي من الدفع هنبعتلك رابط التحميل على واتساب.</li></ol></div>
 <div class="pf-sections">
 ${sections}
 </div>
+<div class="pf-how"><p><strong>الدفع بفودافون كاش</strong></p><ol class="pf-steps"><li>حوّل مبلغ المنتج إلى رقم فودافون كاش: 01011673107</li><li>بعد التحويل، ابعت لنا على واتساب: صورة أو رقم عملية التحويل + رقم الموبايل اللي حوّلت منه + اسم المنتج.</li><li>هنأكد استلام المبلغ من سجل المحفظة، وبعدها يوصلك المنتج مباشرة على نفس المحادثة.</li></ol><p>مهم: التسليم بيتم بعد تأكيد وصول المبلغ فعليًا في المحفظة، مش بصورة التحويل لوحدها.</p></div>
 <div class="ds-empty" data-catalog-empty hidden>
 <strong>مفيش حاجة بالاسم ده</strong>
 <p>جرّب كلمة أقصر، أو اضغط «الكل» تشوف كل المنتجات.</p>
@@ -343,12 +379,24 @@ function homeFirstScreen() {
   const paused = read('qa/templates/home-first-screen.paused.tpl').trimEnd();
   if (!visible) return `${HEAD_START}\n${paused}\n${HEAD_END}`;
   const cards = published.map((product) => catalogCard(product, '')).join('\n') + '\n';
+  const chips = [
+    `<button class="pf-filter" type="button" data-home-filter="all" aria-pressed="true">الكل <b>${published.length}</b></button>`,
+    ...groupByFamily(published).map(({family, items}) => `<button class="pf-filter" type="button" data-home-filter="${family.key}" aria-pressed="false">${esc(family.label)} <b>${items.length}</b></button>`),
+  ].join('');
   return `${HEAD_START}
 ${STATS_META}
 <section class="pf-home-top" aria-labelledby="store-title">
-<div class="pf-head"><div><h1 id="store-title">منتجات جاهزة لشغلك</h1><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
-<div class="pf-grid">
+<div class="pf-head"><div><span class="pf-eyebrow">منصة المنتجات الرقمية · Digital Execution</span><h1 id="store-title">منتجات جاهزة لشغلك</h1><p class="pf-hero-sub">أنظمة وباكدجات عربية متكاملة تدير شغلك من مكان واحد — سعر واضح ودفعة واحدة، وتشتغل من ملف واحد بدون إنترنت.</p><div class="pf-hero-chips"><span>${published.length} منتجات جاهزة</span><span>تبدأ من 299 جنيه</span><span>دفعة واحدة</span><span>بدون اشتراك شهري</span></div><span class="pf-home-note">سعر واحد، دفعة واحدة</span></div><a class="pf-all" href="/products/">كل المنتجات ←</a></div>
+<div class="pf-toolbar" data-home-catalog>
+<div class="pf-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg><label class="pf-search-label" for="homeCatalogSearch">ابحث في المنتجات</label><input id="homeCatalogSearch" type="search" inputmode="search" autocomplete="off" placeholder="دوّر على منتج أو شغلانة…"><button class="pf-clear" type="button" data-home-clear aria-label="مسح البحث">×</button></div>
+<div class="pf-filters" role="group" aria-label="فلترة المنتجات حسب النوع">${chips}</div>
+<label class="pf-sort">رتّب<select id="homeCatalogSort" aria-label="ترتيب المنتجات"><option value="featured">المميزة</option><option value="price-asc">السعر: من الأقل</option><option value="price-desc">السعر: من الأعلى</option><option value="name">الاسم</option></select></label>
+</div>
+<p class="pf-count" aria-live="polite"><span data-home-count>${published.length} منتج</span></p>
+<p class="pf-empty" data-home-empty hidden>مفيش منتج مطابق لبحثك. <button type="button" data-home-reset>اعرض الكل</button></p>
+<div class="pf-grid" data-home-grid>
 ${cards}</div>
+<dialog class="pf-preview" id="homePreview" aria-labelledby="homePreviewName"><button class="pf-preview-close" type="button" data-preview-close aria-label="إغلاق المعاينة">×</button><div class="pf-preview-media"></div><h2 id="homePreviewName"></h2><p class="pf-preview-line"></p><p class="pf-preview-aud"></p><ul class="pf-card-trust pf-preview-trust"></ul><div class="pf-card-foot"><span class="pf-price pf-preview-price"></span><span class="pf-card-actions"><a class="ds-btn ds-btn--primary pf-preview-order" target="_blank" rel="noopener noreferrer">اطلب على واتساب</a><a class="pf-card-more pf-preview-more">التفاصيل الكاملة</a></span></div></dialog>
 </section>
 ${HEAD_END}`;
 }
@@ -374,7 +422,17 @@ function homepage(html) {
     next = next.replace(region, render());
   }
   if (!next.includes(CSS_MARKER)) throw new Error('index.html is missing the first-screen CSS marker');
-  next = next.replaceAll(CSS_LINKS, '').replace(CSS_MARKER, CSS_MARKER + (visible ? CSS_LINKS : ''));
+  // The two faces that carry every headline and price on this page. Preloaded for
+  // the same reason the product pages preload them: without it the swap lands after
+  // the first paint and the product grid moves under the reader's finger.
+  const anyFontPreload = /<link rel="preload" as="font" type="font\/woff2" crossorigin href="\/assets\/fonts\/[^"]*">/g;
+  next = next.replace(anyFontPreload, '');
+  // Drop every design-system stylesheet, whatever version it carries, then put the
+  // current set back once. Matching only the current version left the older ones in
+  // place, so each asset bump added four more links and nothing removed them: the
+  // live homepage was carrying 48 stylesheet tags, 44 of them stale copies.
+  const anyDesignSystemLink = /<link rel="stylesheet" href="\/design-system\/[^"]*">/g;
+  next = next.replace(anyDesignSystemLink, '').replace(CSS_MARKER, FONT_PRELOAD + CSS_MARKER + (visible ? CSS_LINKS : ''));
   return next;
 }
 
@@ -401,6 +459,7 @@ export function renderStorefront({commerce = mode.commerceBackend === true} = {}
   }
   files.set('products/index.html', visible ? catalogPage(published) : pauseNotice());
   files.set('index.html', homepage(read('index.html')));
+  for (const [file, html] of files) files.set(file, addOwnershipMeta(html));
   files.set('sitemap.xml', sitemap(read('sitemap.xml')));
   return files;
 }

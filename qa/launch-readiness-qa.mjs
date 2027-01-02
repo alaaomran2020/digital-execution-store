@@ -30,8 +30,21 @@ const listen = async (env) => {
   }
   throw new Error('no free port');
 };
-const api = async (base, method, path, {body, headers = {}, raw} = {}) => {
-  const response = await fetch(`${base}${path}`, {method, headers: {'content-type': 'application/json', ...headers}, body: raw ?? (body === undefined ? undefined : JSON.stringify(body))});
+const send = (base, method, path, {body, headers = {}, raw} = {}) => fetch(`${base}${path}`, {method, headers: {'content-type': 'application/json', ...headers}, body: raw ?? (body === undefined ? undefined : JSON.stringify(body))});
+const api = async (base, method, path, options = {}) => {
+  let response;
+  try {
+    response = await send(base, method, path, options);
+  } catch (error) {
+    /* The suite list below runs each child suite with execFileSync, which blocks this
+       process's event loop for seconds. A socket kept alive from an earlier request is
+       closed by the server during that block, and reusing it answers ECONNRESET even
+       though the request never arrived. One retry on a fresh socket is the honest
+       fix: the check still measures the handler, not the transport. Any other error,
+       or a second reset, is a real failure and is thrown. */
+    if (error?.cause?.code !== 'ECONNRESET') throw error;
+    response = await send(base, method, path, options);
+  }
   const text = await response.text();
   return {status: response.status, headers: response.headers, text, json: () => JSON.parse(text)};
 };

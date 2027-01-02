@@ -12,7 +12,8 @@ const months=['يناير','فبراير','مارس','أبريل','مايو','ي
 const dateText=d=>{const [y,m,day]=d.split('-');return `${Number(day)} ${months[Number(m)-1]} ${y}`;};
 const price=p=>`${p.price} جنيه`;
 const dates=p=>`<span data-registry-release>الإصدار ${p.version} · آخر تحديث <time datetime="${p.last_updated}">${dateText(p.last_updated)}</time></span>`;
-export function visible(s,p,version=true){return s.split(/(<script\b[^>]*>[\s\S]*?<\/script>|<[^>]*>)/gi).map(t=>t.startsWith('<')?t:t.replace(/\b[\d,]+(?:\.\d+)?\s+جنيه/g,match=>/^(1,?000|301)\s/.test(match)?match:price(p)).replace(version?/\b\d+\.\d+\.\d+\b/g:/(?!)/,p.version).replace(/\d{1,2} (?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) 20\d{2}/g,dateText(p.last_updated))).join('');}
+// Worked example money, dates, and versions describe an illustration, not the offer.
+export function visible(s,p,version=true){return s.split(/(<section\b[^>]*\bdata-worked-example\b[^>]*>[\s\S]*?<\/section>|<script\b[^>]*>[\s\S]*?<\/script>|<[^>]*>)/gi).map(t=>t.startsWith('<')?t:t.replace(/\b[\d,]+(?:\.\d+)?\s+جنيه/g,match=>/^(1,?000|301)\s/.test(match)?match:price(p)).replace(version?/\b\d+\.\d+\.\d+\b/g:/(?!)/,p.version).replace(/\d{1,2} (?:يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) 20\d{2}/g,dateText(p.last_updated))).join('');}
 export function syncStorefront(root,write=false){
  const products=JSON.parse(fs.readFileSync(path.join(root,'data/products.json'),'utf8')).filter(p=>p.status==='published');
  const changes=[];

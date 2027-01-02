@@ -1,19 +1,13 @@
 /* Digital Execution design tokens - single source of truth.
    Layer 1 of 2. Load before /design-system/components.css.
    No CSS imports and no CDN: every font file is local, same assets as site-premium.css. */
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:600 900;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"DE Sans";font-style:normal;font-weight:600 900;font-display:swap;src:url('/assets/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2') format('woff2')}
-@font-face{font-family:"DE Display";font-style:normal;font-weight:700 900;font-display:swap;src:url('/assets/fonts/alexandria-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"DE Display";font-style:normal;font-weight:700 900;font-display:swap;src:url('/assets/fonts/alexandria-latin-700-normal.woff2') format('woff2')}
 
 :root{
   color-scheme:light;
 
   /* Type */
-  --ds-font-body:"DE Sans",Tahoma,Arial,sans-serif;
-  --ds-font-display:"DE Display","DE Sans",Tahoma,sans-serif;
+  --ds-font-body:"DE Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --ds-font-display:"DE Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
   --ds-text-xs:12px;
   --ds-text-sm:14px;
   --ds-text-md:16px;
@@ -25,42 +19,42 @@
   --ds-leading-tight:1.55;
 
   /* Colour */
-  --ds-bg:#fbf7f0;
-  --ds-surface:#fff;
-  --ds-surface-2:#f7f0e4;
-  --ds-surface-3:#f2e8d8;
-  --ds-ink:#17233b;
-  --ds-ink-strong:#0e192d;
-  --ds-muted:#55657f;
-  --ds-primary:#245de9;
-  --ds-primary-strong:#1948bf;
-  --ds-accent:#4c43dc;
-  --ds-border:#e7dccb;
-  --ds-border-strong:#d5c4a8;
+  --ds-bg:#f5f5f6;
+  --ds-surface:#ffffff;
+  --ds-surface-2:#ecedef;
+  --ds-surface-3:#e2e4e9;
+  --ds-ink:#1e242d;
+  --ds-ink-strong:#15191f;
+  --ds-muted:#53648d;
+  --ds-primary:#1458fd;
+  --ds-primary-strong:#0240d7;
+  --ds-accent:#0b4ae7;
+  --ds-border:#d5d8de;
+  --ds-border-strong:#bcc6e1;
   --ds-success:#13765d;
   --ds-danger:#b42332;
-  --ds-warn:#956000;
-  --ds-focus:#8b5cf6;
-  --ds-on-primary:#fff;
-  --ds-selection:#dce5ff;
-  --ds-btn-ink:#244376;
-  --ds-btn-ghost-ink:#2454bf;
-  --ds-ink-on-light:#152137;
+  --ds-warn:#9f5b04;
+  --ds-focus:#3a71fd;
+  --ds-on-primary:#ffffff;
+  --ds-selection:#e3e5eb;
+  --ds-btn-ink:#1a3e93;
+  --ds-btn-ghost-ink:#0b4ae1;
+  --ds-ink-on-light:#1c2129;
 
   /* Egyptian identity: warm sand and terracotta over the brand navy.
      Sand is a surface, terracotta is an accent; neither replaces the navy. */
-  --ds-sand:#f6ecdb;
-  --ds-sand-2:#f0e2cb;
-  --ds-sand-line:#e6d7bf;
-  --ds-sand-glow:#f6e7cf80;
-  --ds-terracotta:#a84a26;
-  --ds-terracotta-ink:#8d3c1e;
-  --ds-terracotta-soft:#c4703f;
-  --ds-navy:#0b1c2e;
-  --ds-navy-2:#12293f;
-  --ds-on-navy:#f2e7d5;
-  --ds-shadow-card:0 12px 28px #233b6810;
-  --ds-shadow-hover:0 8px 22px #245de91a;
+  --ds-sand:#e6e8ec;
+  --ds-sand-2:#dadde2;
+  --ds-sand-line:#d1d9ef;
+  --ds-sand-glow:#e0e2e680;
+  --ds-terracotta:#2f5cd9;
+  --ds-terracotta-ink:#204abf;
+  --ds-terracotta-soft:#6482d5;
+  --ds-navy:#171b22;
+  --ds-navy-2:#212832;
+  --ds-on-navy:#e1e3e7;
+  --ds-shadow-card:0 12px 28px #1a377e10;
+  --ds-shadow-hover:0 8px 22px #1458fd1a;
 
   /* Space */
   --ds-space-1:4px;
@@ -79,9 +73,9 @@
   --ds-radius-pill:999px;
 
   /* Elevation */
-  --ds-shadow-sm:0 5px 14px #245de920;
-  --ds-shadow:0 18px 45px #233b680c;
-  --ds-shadow-lg:0 24px 50px #1f376c16;
+  --ds-shadow-sm:0 5px 14px #1458fd20;
+  --ds-shadow:0 18px 45px #1a377e0c;
+  --ds-shadow-lg:0 24px 50px #14338016;
 
   /* Layout */
   --ds-container:1180px;
@@ -131,15 +125,15 @@
   --ds-leading-display:1.24;
   --ds-radius-xs:8px;
   --ds-radius-xl:20px;
-  --ds-cover-from:#17357f;
-  --ds-cover-to:#4c43dc;
+  --ds-cover-from:#063095;
+  --ds-cover-to:#0b4ae7;
   --ds-gradient-brand:linear-gradient(135deg,var(--ds-cover-from),var(--ds-cover-to));
   --ds-gradient-soft:linear-gradient(180deg,var(--ds-surface),var(--ds-surface-2));
-  --ds-gradient-bundle:linear-gradient(140deg,#17357f,#4c43dc);
-  --ds-gradient-os:linear-gradient(140deg,#0d2a5e,#245de9);
-  --ds-gradient-software:linear-gradient(140deg,#123a63,#0e7c86);
-  --ds-ring:0 0 0 3px #245de933;
-  --ds-shadow-bar:0 10px 30px #17233b1f;
+  --ds-gradient-bundle:linear-gradient(140deg,#063095,#0b4ae7);
+  --ds-gradient-os:linear-gradient(140deg,#252d38,#1458fd);
+  --ds-gradient-software:linear-gradient(140deg,#303947,#2163fd);
+  --ds-ring:0 0 0 3px #1458fd33;
+  --ds-shadow-bar:0 10px 30px #1e242d1f;
   --ds-chip-bg:var(--ds-surface);
   --ds-chip-ink:var(--ds-ink);
   --ds-chip-active-bg:var(--ds-ink);

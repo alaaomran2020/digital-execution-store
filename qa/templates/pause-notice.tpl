@@ -6,6 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/sections.css">
 <link rel="stylesheet" href="/header.css?v=20261009-paused"><link rel="stylesheet" href="/footer.css?v=20261009-paused">
+<link rel="stylesheet" href="/design-system/typography.css?v=20261230a">
 </head><body data-page="temporary-pause"><header></header>
 <main id="main" class="department-page"><div class="container"><section class="dept-hero">
 <span class="dept-kicker">إشعار مؤقت</span><h1>عرض المنتجات متوقف حاليًا</h1>

@@ -73,6 +73,12 @@ try {
     check(!await page.locator('.ds-preview-dialog').isVisible(),"Escape dismisses preview");
     await page.locator('[data-filter="all"]').click();
     check(await page.locator('.ds-work-card:visible').count()===6,"All filter restores six designs");
+    check(await page.locator('.ds-work-card').evaluateAll(cards=>cards.every(card=>{
+      const heading=card.querySelector('h3')?.textContent?.trim();
+      const controls=[...card.querySelectorAll('[data-preview]')];
+      return heading && controls.length>=1 &&
+        controls.every(control=>control.getAttribute('aria-label')?.includes(heading));
+    })),"Each gallery preview control identifies its specific design for screen readers");
     await page.locator('.ds-faq summary').first().click();
     check(await page.locator('.ds-faq details').first().getAttribute('open')!==null,"FAQ disclosure opens");
     await page.locator('[data-service="شعار وهوية بصرية"]').click();
@@ -85,6 +91,13 @@ try {
     check(mailto.protocol==='mailto:' && mailto.pathname==='contact@digital-execution.cc',"Brief uses studio email");
     check(mailto.searchParams.get('body').includes('مشروع اختبار & Design') && mailto.searchParams.get('body').includes('هوية بصرية ومطبوعات'),"Brief preserves Arabic and special characters");
     check(await page.locator('#ds-brief-copy').inputValue()===mailto.searchParams.get('body'),"Copy fallback contains full brief");
+    await page.locator('#brief-name').fill('مشروع اختبار محدّث');
+    check(!(await page.locator('#ds-brief-result').isVisible()),"Stale brief hides after edits");
+    check((await page.locator('#ds-brief-copy').inputValue())==="","Old brief text is cleared after edits");
+    check(!(await page.locator('#ds-send-email').getAttribute('href')).includes('?'),"Old project details are removed from the email link");
+    check((await page.locator('#ds-copy-status').textContent())==="","Outdated copy status is cleared");
+    await page.locator('#ds-brief-form button[type="submit"]').click();
+    check((await page.locator('#ds-brief-copy').inputValue()).includes('مشروع اختبار محدّث'),"Regenerated brief reflects the latest project details");
     check(errors.length===0,"No JavaScript errors");
     results.push({width,status:"PASS",checks,metrics,pageErrors:errors});
     console.log("PASS: "+width+"px ("+checks.length+" assertions), screenshot captured; page errors="+errors.length);
