@@ -94,7 +94,11 @@ box.innerHTML="<p class=muted>طلبك "+(d.invoice||"")+" — الرابط صا
 </script></body></html>`;
 /* The only API paths this Worker itself owns. Everything else under /api/ is the
    store's own API, implemented by the Pages Functions behind this host. */
-const DO_API=new Set(["/api/health","/api/catalog","/api/me","/api/register","/api/login","/api/cart/price","/api/pay/sandbox","/api/pay/webhook","/api/download-token","/api/admin/upsert"]);
+const DO_API=new Set(["/api/health","/api/catalog","/api/me","/api/register","/api/login","/api/cart/price","/api/pay/sandbox","/api/pay/webhook","/api/download-token","/api/admin","/api/admin/upsert","/api/admin/delivery/reissue","/api/admin/delivery/revoke"]);
+/* Path families the DO owns end to end. No Pages Function answers any of them, so
+   routing them to the origin would 404: the DO delivery page itself calls
+   /api/delivery/<token> and its download buttons call /api/download/<id>. */
+const DO_PREFIX=["/api/product/","/api/delivery/","/api/download/","/api/resource/"];
 export default{async fetch(req,env){const u=new URL(req.url);
   /* Only the two routes this Worker owns go to the Durable Object. Every other
      /api/* request belongs to the Pages Functions served behind the same host
@@ -103,7 +107,7 @@ export default{async fetch(req,env){const u=new URL(req.url);
      /api/auth/me is the storefront's own "is there a backend on this host?"
      probe: a 404 makes it hide the cart checkout and the whole seller panel, so
      the live store could not take an order at all. */
-  if(DO_API.has(u.pathname)||u.pathname.startsWith("/api/product/"))
+  if(DO_API.has(u.pathname)||DO_PREFIX.some(prefix=>u.pathname.startsWith(prefix)))
     return env.PLATFORM.get(env.PLATFORM.idFromName(env.DO_NAME||"main")).fetch(req);
   /* The DO's delivery links are /delivery/<token>; the store's own page is
      /delivery/?ref=...&t=... and must reach the static site instead of being

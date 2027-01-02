@@ -83,3 +83,21 @@ test("pages and the Worker's own home page are untouched", async () => {
   assert.equal(home.route, "worker");
   assert.match(home.body, /Digital Execution/);
 });
+
+test("the DO's own delivery, download, resource and admin paths stay on the DO", async () => {
+  /* The DO delivery page at /delivery/<token> calls /api/delivery/<token> itself and
+     its buttons call /api/download/<id>?t=...; no Pages Function answers either, so
+     sending them to the origin would 404 a page this Worker still serves. */
+  for (const path of [
+    "/api/delivery/tok123",
+    "/api/download/restock-desk?t=x",
+    "/api/resource/inventory-checklist",
+    "/api/admin",
+    "/api/admin/delivery/reissue",
+    "/api/admin/delivery/revoke",
+  ]) {
+    assert.equal((await hit(path)).route, "do " + path.split("?")[0], path);
+  }
+  /* the store's own download endpoint is the bare path and belongs to Pages */
+  assert.equal((await hit("/api/download?ref=DE-1&t=x")).route, "origin /api/download");
+});
