@@ -273,7 +273,7 @@ function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 async function api(p,o={}){const r=await fetch(p,{...o,headers:{'content-type':'application/json',authorization:'Bearer '+token}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'error');return j}
 function trackF(step,productId){try{const utm=new URLSearchParams(location.search).get('utm_source');
  const src=utm||(document.referrer?new URL(document.referrer).hostname:'');
- fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
+ fetch('/api/platform/track',{method:'POST',headers:{'content-type':'application/json'},keepalive:true,
  body:JSON.stringify({step,productId:productId||null,source:src})}).catch(()=>{})}catch(e){}}
 let typeFilter=(location.hash=='#free'||new URLSearchParams(location.search).get('filter')=='free')?'free':'all';
 const norm=v=>String(v||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
@@ -341,7 +341,7 @@ async function showCart(){let h='<h3 id="dlgTitle" style="margin-top:0">سلتك
  }catch(e){h+='<p>'+esc(emsg(e))+'</p><button class="ghost" onclick="localStorage.coupon=\\'\\';showCart()">شيل الكوبون وجرّب تاني</button>'}}
  $('dlgBody').innerHTML=h;$('dlg').showModal()}
 async function checkout(){trackF('checkout_start');if(!token){$('dlg').close();go('account');toast('سجّل دخولك الأول عشان تكمل الشراء');return}
- let o;try{o=await api('/api/orders',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})})}
+ let o;try{o=await api('/api/platform/orders',{method:'POST',body:JSON.stringify({items:cart,coupon:localStorage.coupon||''})})}
  catch(e){toast(emsg(e));return}
  try{const paid=await api('/api/pay/sandbox',{method:'POST',body:JSON.stringify({orderId:o.id})});
  cart=[];localStorage.cart='[]';localStorage.coupon='';$('cc').textContent=ar(0);
@@ -384,7 +384,7 @@ async function renderAdmin(){const a=await api('/api/admin');$('adminSec').hidde
 function campGen(){const p=$('campP'),c=$('campC');if(!p||!c)return;
  $('campUrl').value=location.origin+'/?utm_source='+c.value+'-'+p.value+'&utm_medium=campaign&utm_campaign='+p.value+'#store'}
 async function campCopy(){const i=$('campUrl');try{await navigator.clipboard.writeText(i.value);toast('اتنسخ رابط الحملة')}catch(e){i.select();document.execCommand('copy');toast('اتنسخ رابط الحملة')}}
-async function confirmPay(id){try{const r=await api('/api/admin/confirm',{method:'POST',body:JSON.stringify({orderId:id,phone:document.getElementById('ph-'+id).value})});
+async function confirmPay(id){try{const r=await api('/api/platform/admin/confirm',{method:'POST',body:JSON.stringify({orderId:id,phone:document.getElementById('ph-'+id).value})});
  toast('اتأكد الدفع واتعمل رابط التسليم');showWa(r);renderAdmin()}catch(e){toast(emsg(e))}}
 async function reissue(id){try{const r=await api('/api/admin/delivery/reissue',{method:'POST',body:JSON.stringify({orderId:id})});
  toast('اتعمل رابط جديد والقديم اتلغى');showWa(r)}catch(e){toast(emsg(e))}}
