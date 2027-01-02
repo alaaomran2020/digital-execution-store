@@ -1,0 +1,12 @@
+.pf-walkthrough{border-block-start:1px solid var(--ds-border)}
+.pf-walkthrough-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ds-space-5)}
+.pf-walkthrough-copy{min-width:0}
+.pf-walkthrough-copy h2,.pf-walkthrough-copy h3{font-family:var(--ds-font-display);font-size:var(--ds-h3);margin:0 0 var(--ds-space-2)}
+.pf-walkthrough-copy h3{font-size:var(--ds-text-lg);margin-block-start:var(--ds-space-4)}
+.pf-walkthrough-copy p{margin:0;line-height:var(--ds-leading)}
+.pf-walkthrough-copy .pf-walkthrough-note{color:var(--ds-muted);font-size:.9rem;margin-block-end:var(--ds-space-2)}
+.pf-walkthrough-shot{min-width:0;align-self:start;margin:0;padding:var(--ds-space-2);border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);background:var(--ds-surface)}
+.pf-walkthrough-shot a,.pf-walkthrough-shot img{display:block}
+.pf-walkthrough-shot img{width:100%;height:auto;border-radius:var(--ds-radius-sm)}
+.pf-walkthrough-shot figcaption{margin-block-start:var(--ds-space-2);padding-inline:var(--ds-space-1);color:var(--ds-muted);font-size:.9rem;line-height:1.6}
+@media(min-width:960px){.pf-walkthrough-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}}

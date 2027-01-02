@@ -131,3 +131,13 @@
 .ds-trust li{display:flex;align-items:center;gap:var(--ds-space-2);font-size:var(--ds-text-sm);color:var(--ds-ink);background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);padding:10px var(--ds-space-3)}
 .ds-trust span[aria-hidden]{color:var(--ds-primary);font-weight:700}
 @media(min-width:760px){.ds-trust{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Mobile polish: 44px chips/links, Arabic-safe heading tracking, no sticky hover. */
+.ds-page h1,.ds-page h2,.ds-page h3,.ds-page h4{letter-spacing:normal}
+.ds-chip{min-height:44px}
+.ds-section-link{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}
+.ds-badge{font-size:11.5px;line-height:1.6}
+.ds-skip-link{min-height:44px;align-items:center}
+.ds-skip-link:focus{display:inline-flex}
+.ds-btn:active{transform:translateY(0);filter:brightness(.97)}
+@media(hover:none){.ds-btn:hover,.ds-card:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.ds-btn:hover,.ds-card:hover{transform:none}}

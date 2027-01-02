@@ -21,9 +21,17 @@ const storefrontBuild=spawnSync(process.execPath,['qa/storefront-build.mjs'],{st
 if (storefrontBuild.error) console.error('Store QA: storefront build check could not run:',storefrontBuild.error.message);
 if ((storefrontBuild.status ?? 1) !== 0) process.exit(storefrontBuild.status ?? 1);
 
+const ownershipMeta=spawnSync(process.execPath,['qa/adsense-ownership-meta.mjs'],{stdio:'inherit'});
+if (ownershipMeta.error) console.error('Store QA: AdSense ownership metadata check could not run:',ownershipMeta.error.message);
+if ((ownershipMeta.status ?? 1) !== 0) process.exit(ownershipMeta.status ?? 1);
+
 const pausedGuard=spawnSync(process.execPath,['qa/paused-products-qa.mjs'],{stdio:'inherit'});
 if (pausedGuard.error) console.error('Store QA: paused-product guard could not run:',pausedGuard.error.message);
 if ((pausedGuard.status ?? 1) !== 0) process.exit(pausedGuard.status ?? 1);
+
+const adSenseGate=spawnSync(process.execPath,['qa/adsense-review-qa.mjs'],{stdio:'inherit'});
+if (adSenseGate.error) console.error('Store QA: AdSense review safety check could not run:',adSenseGate.error.message);
+if ((adSenseGate.status ?? 1) !== 0) process.exit(adSenseGate.status ?? 1);
 
 if (storefrontMode.productsVisible === false) {
   const result=spawnSync(process.execPath,['qa/storefront-paused-qa.mjs'],{stdio:'inherit'});
@@ -40,6 +48,22 @@ for(const file of syncStorefront(root)) fail(file+': registry data differs; run 
 
 let products;
 try{products=JSON.parse(read("data/products.json"));}catch(e){fail("products.json is invalid JSON: "+e.message);products=[]}
+
+// Real example amounts are not catalog prices and must survive registry sync.
+const walkthroughs=JSON.parse(read('qa/product-walkthroughs.json'));
+const escapeCopy=(s)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let walkthroughCount=0;
+for(const product of products.filter(p=>p.status==='published')){
+  const story=walkthroughs[product.slug];
+  if(!story) continue;
+  const html=read(product.product_url+'index.html');
+  const shot=`assets/previews/walkthroughs/${product.slug}.webp`;
+  const section=html.match(/<section\b[^>]*\bdata-worked-example\b[^>]*>[\s\S]*?<\/section>/)?.[0]||'';
+  if(!section.includes(`<p>${escapeCopy(story.example)}</p>`)) fail(product.slug+': worked example copy changed (illustrative figures must not become purchase prices)');
+  if(!section.includes(`src="/${shot}"`)||!exists(shot)) fail(product.slug+': missing authentic worked example screenshot');
+  walkthroughCount++;
+}
+console.log(`Checked ${walkthroughCount} worked examples and release screenshots`);
 
 const slugs=new Set();
 for(const p of products){
@@ -168,11 +192,12 @@ else {
   const publishedSlugs=products.filter(p=>p.status==="published").map(p=>p.slug);
   for(const slug of publishedSlugs) if(!gridSlugs.has(slug)) fail("homepage first screen is missing product "+slug);
   for(const slug of gridSlugs) if(!publishedSlugs.includes(slug)) fail("homepage first screen offers a product that is not published: "+slug);
-  const outsideCards=firstScreen.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g," ");
-  if(/<p\b/i.test(outsideCards)) fail("homepage first screen must not carry a prose paragraph");
+  if(!firstScreen.includes("data-home-catalog")||!firstScreen.includes("homeCatalogSearch")||!firstScreen.includes("homeCatalogSort")||!firstScreen.includes("homePreview")) fail("homepage rich catalog controls missing");
+  const outsideCards=firstScreen.replace(/<article\b[^>]*\bdata-product-card\b[^>]*>[\s\S]*?<\/article>/g," ").replace(/<div class="pf-toolbar"[\s\S]*?<\/div>\s*<p class="pf-count"[\s\S]*?<p class="pf-empty"[\s\S]*?<\/p>/," ").replace(/<dialog[\s\S]*?<\/dialog>/," ");
+  if(!outsideCards.includes("pf-hero-sub")||!outsideCards.includes("pf-hero-chips")) fail("homepage rich hero missing");
   const words=outsideCards.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
   const count=words?words.split(" ").length:0;
-  if(count>12) fail("homepage first screen carries "+count+" words outside the product cards; keep it to a heading and a link");
+  if(count>60) fail("homepage first screen carries "+count+" words outside the product cards; hero copy must stay tight");
 }
 for(const p of products.filter(x=>x.status==="published"&&x.segment==="professional")){
   if(!homepage.includes(`data-product-slug="${p.slug}"`)) fail(p.slug+": published professional package missing from homepage storefront");

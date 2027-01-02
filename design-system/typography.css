@@ -1,0 +1,365 @@
+/* ==========================================================================
+   Digital Execution — the type system (one layer for the whole site)
+
+   Loaded last on every page, after the page's own stylesheets, because it is
+   the single place that decides type. Pages keep their own colours, spacing and
+   components; this file decides family, weight, size, leading, measure and
+   alignment, so the same element reads the same on the home page, a product
+   page, a guide and the cart.
+
+   The rules it enforces:
+   1. One Arabic family: IBM Plex Sans Arabic (self-hosted, OFL), weights
+      400 / 500 / 600 / 700. No second Arabic face is mixed in.
+   2. No weight above 700 and no faux bold: emphasis comes from size and
+      colour, not from inflating every heading.
+   3. No negative letter-spacing: Arabic is cursive, tracking breaks the joins.
+   4. Marketing copy (heroes, section intros) is centred; product data, cards,
+      lists and forms stay start-aligned — the right edge in RTL.
+   5. Every size is a token, and every long line is measured in `ch`, so a
+      sentence wraps at a readable width instead of running to the edge.
+   6. Headings balance and paragraphs avoid single-word last lines (text-wrap),
+      with measures and clamps tuned per breakpoint.
+
+   The `:is(body[data-page],.premium-site,.ds-page)` prefix is deliberate: the
+   page skins set their own sizes on `body[data-page="home"] .pf-…`, so the
+   shared layer restates the scale at the same specificity and wins by order.
+   ========================================================================== */
+
+/* ---------- 1. The family: IBM Plex Sans Arabic, hosted locally ----------
+   400/500/600/700 in two subsets (Arabic + Latin). font-synthesis is off
+   further down, so a missing weight degrades to the nearest real file instead
+   of a browser-faked bold. */
+
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:600;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:600;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"DE Sans";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2") format("woff2")}
+
+/* "DE Display" is kept as a name because older stylesheets ask for it, but it
+   is the same family at 700 — one Arabic face across the whole site. */
+@font-face{font-family:"DE Display";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"DE Display";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2") format("woff2")}
+
+/* ---------- 2. The scale ---------- */
+:root{
+  --type-family:"DE Sans","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --type-regular:400;
+  --type-medium:500;
+  --type-semibold:600;
+  --type-bold:700;
+
+  /* Sizes: phone -> tablet -> desktop, one step per role. */
+  --type-h1:clamp(1.75rem,1.25rem + 2vw,2.75rem);           /* 28 -> 44 */
+  --type-h2:clamp(1.3125rem,1.15rem + .65vw,1.75rem);       /* 21 -> 28 */
+  --type-h3:clamp(1.0625rem,1.01rem + .22vw,1.1875rem);     /* 17 -> 19 */
+  --type-h4:1rem;
+  --type-lead:clamp(1.0625rem,1.01rem + .22vw,1.125rem);    /* 17 -> 18 */
+  --type-body:1rem;
+  --type-ui:.9375rem;                                       /* 15: buttons, nav */
+  --type-small:.875rem;                                     /* 14: meta lines */
+  --type-meta:.8125rem;                                     /* 13: badges, hints */
+  --type-label:.75rem;                                      /* 12: eyebrows, tags */
+
+  --type-leading-display:1.3;
+  --type-leading-heading:1.45;
+  --type-leading-body:1.8;
+  --type-leading-ui:1.55;
+  --type-leading-small:1.7;
+
+  --type-measure:68ch;
+  --type-measure-lead:58ch;
+  --type-measure-heading:24ch;
+  --type-tracking:0;
+}
+
+/* ---------- 3. Base text ---------- */
+:is(html) body{
+  font-family:var(--type-family);
+  font-size:var(--type-body);
+  font-weight:var(--type-regular);
+  line-height:var(--type-leading-body);
+  letter-spacing:var(--type-tracking);
+  text-align:start;
+  text-wrap:pretty;
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:none;
+  font-synthesis-weight:none;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+:is(body) p,:is(body) li,:is(body) dd,:is(body) figcaption,:is(body) blockquote{
+  font-family:var(--type-family);
+  letter-spacing:var(--type-tracking);
+  text-wrap:pretty;
+  hyphens:none;
+}
+:is(body) p{font-size:var(--type-body);line-height:var(--type-leading-body)}
+:is(body) li{line-height:var(--type-leading-body)}
+:is(body) small,:is(body) .small,:is(body) .ds-small,:is(body) .dept-note,:is(body) .pf-release,:is(body) .footer-bottom{
+  font-size:var(--type-meta);
+  line-height:var(--type-leading-small);
+}
+:is(body) strong,:is(body) b{font-weight:var(--type-semibold)}
+:is(body) bdi,:is(body) code,:is(body) kbd,:is(body) samp{unicode-bidi:isolate;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.95em}
+:is(body) a{text-underline-offset:3px}
+
+/* Numbers line up: prices, counts, phone numbers and dates never shift width. */
+:is(body) .pf-price,:is(body) .pf-count,:is(body) .pf-pay strong,:is(body) time,
+:is(body) .footer-contact-grid a,:is(body) .pf-card-trust b,:is(body) .pf-filter b,
+:is(body) .landing-demo-results output,:is(body) .metric strong,:is(body) .catalog-count,
+:is(body) .result-score,:is(body) .score-preview strong{font-variant-numeric:tabular-nums}
+
+/* ---------- 4. Headings: one scale, balanced lines, no tracking ---------- */
+:is(body,.premium-site,.ds-page,[data-page]) :is(h1,h2,h3,h4,h5,h6){
+  font-family:var(--type-family);
+  letter-spacing:var(--type-tracking);
+  color:inherit;
+  text-wrap:balance;
+  hyphens:none;
+  font-synthesis-weight:none;
+}
+:is(body,.premium-site,.ds-page,[data-page]) h1{
+  font-size:var(--type-h1);
+  font-weight:var(--type-bold);
+  line-height:var(--type-leading-display);
+  margin:0 0 .6em;
+  max-width:var(--type-measure-heading);
+}
+:is(body,.premium-site,.ds-page,[data-page]) h2{
+  font-size:var(--type-h2);
+  font-weight:var(--type-bold);
+  line-height:var(--type-leading-heading);
+  margin:0 0 .55em;
+  max-width:32ch;
+}
+:is(body,.premium-site,.ds-page,[data-page]) h3{
+  font-size:var(--type-h3);
+  font-weight:var(--type-semibold);
+  line-height:1.5;
+  margin:0 0 .5em;
+}
+:is(body,.premium-site,.ds-page,[data-page]) h4{
+  font-size:var(--type-h4);
+  font-weight:var(--type-semibold);
+  line-height:1.55;
+  margin:0 0 .45em;
+}
+:is(.pf-hero-copy) h1{max-width:26ch;margin-bottom:.35em}
+
+/* ---------- 5. Centred marketing blocks ---------- */
+/* Heroes and section intros are centred as one block: heading, one line of
+   explanation, then the action. Everything else keeps the RTL start edge. */
+:is(body[data-page],.premium-site,.ds-page) :is(.pf-head){
+  display:block;
+  text-align:center;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-head :is(h1,h2,p){margin-inline:auto}
+:is(body[data-page],.premium-site,.ds-page) .pf-head h1{
+  font-size:var(--type-h1);
+  font-weight:var(--type-bold);
+  line-height:var(--type-leading-display);
+  letter-spacing:var(--type-tracking);
+  margin:0 auto .55em;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-head .pf-hero-sub{max-width:var(--type-measure-lead);margin-inline:auto;font-size:var(--type-lead);line-height:var(--type-leading-body)}
+:is(body[data-page],.premium-site,.ds-page) .pf-head .pf-eyebrow{display:inline-flex;margin-bottom:.75rem}
+:is(body[data-page],.premium-site,.ds-page) .pf-head .pf-hero-chips{justify-content:center}
+:is(body[data-page],.premium-site,.ds-page) .pf-head .pf-home-note{display:block;margin-top:.75rem}
+:is(body[data-page],.premium-site,.ds-page) .pf-head .pf-all{margin-top:1.25rem;white-space:nowrap;font-weight:var(--type-semibold);font-size:var(--type-small);letter-spacing:0}
+:is(.ds-hero,.dept-hero,.hero,.landing-heading){text-align:center}
+:is(.ds-hero,.dept-hero,.landing-heading) :is(h1,h2,p){margin-inline:auto}
+:is(.ds-hero,.dept-hero) :is(p,.ds-lede,.dept-intro){max-width:var(--type-measure-lead)}
+:is(.dept-actions,.ds-actions){justify-content:center}
+:is(.dept-crumb,.ds-breadcrumb){justify-content:center}
+:is(.ds-section-head,.pf-section-head,.section-head,.section-title,.dept-section) > :is(h2,h3){max-width:34ch}
+:is(.pf-section-head) span{font-size:var(--type-meta);line-height:var(--type-leading-small)}
+
+/* ---------- 6. Storefront: toolbar, filters, cards ---------- */
+:is(body[data-page],.premium-site,.ds-page) :is(.pf-eyebrow,.dept-kicker,.eyebrow,.ds-eyebrow){
+  font-size:var(--type-label);
+  font-weight:var(--type-semibold);
+  letter-spacing:0;
+  line-height:1.6;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-search input{font-family:var(--type-family);font-size:var(--type-body);line-height:1.6;font-weight:var(--type-regular)}
+:is(body[data-page],.premium-site,.ds-page) .pf-search-label{font-size:var(--type-meta)}
+:is(body[data-page],.premium-site,.ds-page) .pf-filter{
+  font-family:var(--type-family);
+  font-size:var(--type-small);
+  font-weight:var(--type-semibold);
+  line-height:1.5;
+  letter-spacing:0;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-filter b{font-size:var(--type-label);font-weight:var(--type-semibold)}
+:is(body[data-page],.premium-site,.ds-page) .pf-sort{font-size:var(--type-small);font-weight:var(--type-medium)}
+:is(body[data-page],.premium-site,.ds-page) .pf-sort select{font-family:var(--type-family);font-size:var(--type-small);font-weight:var(--type-medium);line-height:1.5}
+:is(body[data-page],.premium-site,.ds-page) .pf-count{font-size:var(--type-meta);font-weight:var(--type-medium);line-height:var(--type-leading-small);margin-bottom:.75rem}
+:is(body[data-page],.premium-site,.ds-page) .pf-empty{font-size:var(--type-small);line-height:var(--type-leading-small);text-align:center}
+
+:is(body[data-page],.premium-site,.ds-page) .pf-card{text-align:start}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-tag{
+  font-size:var(--type-label);
+  font-weight:var(--type-semibold);
+  line-height:1.5;
+  letter-spacing:0;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-name{
+  font-family:var(--type-family);
+  font-size:var(--type-h3);
+  font-weight:var(--type-semibold);
+  line-height:1.45;
+  letter-spacing:0;
+  text-wrap:balance;
+  margin:0 0 .35em;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-name a{font-weight:inherit;letter-spacing:0}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-line{
+  font-size:var(--type-small);
+  font-weight:var(--type-regular);
+  line-height:var(--type-leading-small);
+  text-wrap:pretty;
+  margin:0 0 .5em;
+  display:block;
+  -webkit-line-clamp:none;
+  overflow:visible;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-aud{
+  font-size:var(--type-meta);
+  line-height:var(--type-leading-small);
+  text-wrap:pretty;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-trust li{
+  font-size:var(--type-meta);
+  font-weight:var(--type-medium);
+  line-height:1.6;
+  white-space:nowrap;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-proof{font-size:var(--type-meta);font-weight:var(--type-semibold)}
+:is(body[data-page],.premium-site,.ds-page) .pf-price{
+  font-size:1.25rem;
+  font-weight:var(--type-bold);
+  line-height:1.3;
+  letter-spacing:0;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-price small{font-size:var(--type-meta);font-weight:var(--type-medium)}
+:is(body[data-page],.premium-site,.ds-page) :is(.pf-card-cta,.pf-card-more){font-size:var(--type-small);font-weight:var(--type-semibold);letter-spacing:0}
+:is(body[data-page],.premium-site,.ds-page) .pf-card-actions .pf-card-cta{font-size:var(--type-small)}
+
+/* ---------- 7. Product page ---------- */
+:is(body[data-page],.premium-site,.ds-page) .pf-hero-lead{
+  font-size:var(--type-lead);
+  line-height:var(--type-leading-body);
+  max-width:var(--type-measure-lead);
+  text-wrap:pretty;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-hero-price strong{
+  font-family:var(--type-family);
+  font-size:clamp(1.5rem,1.2rem + 1.2vw,2rem);
+  font-weight:var(--type-bold);
+  letter-spacing:0;
+  line-height:1.25;
+}
+:is(body[data-page],.premium-site,.ds-page) .pf-hero-price s{font-size:var(--type-small)}
+:is(body[data-page],.premium-site,.ds-page) .pf-facts li{font-size:var(--type-meta);line-height:1.6}
+:is(body[data-page],.premium-site,.ds-page) .pf-steps li{font-size:var(--type-small);line-height:var(--type-leading-small)}
+:is(body[data-page],.premium-site,.ds-page) .pf-why-col h2{font-size:var(--type-h3);font-weight:var(--type-bold);line-height:1.45;max-width:30ch}
+:is(body[data-page],.premium-site,.ds-page) .pf-why-col p{font-size:var(--type-small);line-height:var(--type-leading-body);max-width:var(--type-measure)}
+:is(body[data-page],.premium-site,.ds-page) :is(.pf-why-list,.pf-why-steps) li{font-size:var(--type-small);line-height:var(--type-leading-small)}
+:is(body[data-page],.premium-site,.ds-page) .pf-who{font-size:var(--type-meta);line-height:var(--type-leading-small)}
+:is(body[data-page],.premium-site,.ds-page) .pf-more-title{font-size:var(--type-h2)}
+:is(body[data-page],.premium-site,.ds-page) .pf-details summary{font-size:var(--type-ui);font-weight:var(--type-semibold);line-height:1.6}
+:is(body[data-page],.premium-site,.ds-page) .pf-details :is(p,ul,ol,dl){font-size:var(--type-small);line-height:var(--type-leading-small)}
+:is(body[data-page],.premium-site,.ds-page) .pf-details dt{font-weight:var(--type-semibold)}
+:is(body[data-page],.premium-site,.ds-page) .pf-pay small{font-size:var(--type-meta)}
+:is(body[data-page],.premium-site,.ds-page) .pf-pay strong{font-size:var(--type-h3);letter-spacing:0;direction:ltr}
+:is(body[data-page],.premium-site,.ds-page) .pf-guides-list a{font-size:var(--type-small);font-weight:var(--type-medium);line-height:1.6}
+:is(body[data-page],.premium-site,.ds-page) .pf-mobilebar small{font-size:var(--type-meta)}
+:is(body[data-page],.premium-site,.ds-page) .pf-mobilebar strong{font-size:var(--type-ui)}
+:is(body[data-page],.premium-site,.ds-page) .pf-shots-hint{font-size:var(--type-meta);line-height:var(--type-leading-small);text-align:center;margin-inline:auto}
+:is(body[data-page],.premium-site,.ds-page) .pf-buy p{max-width:var(--type-measure)}
+:is(body[data-page],.premium-site,.ds-page) .pf-self-service{max-width:var(--type-measure)}
+
+/* ---------- 8. Buttons, fields, labels ---------- */
+:is(body,.premium-site,.ds-page) :is(.ds-btn,.pf-card-cta,.pf-wa,.dept-link,.btn,.nav-buy,.landing-demo-cta,.site-header-cta,button,input[type=submit],select,textarea){
+  font-family:var(--type-family);
+  letter-spacing:0;
+}
+:is(body,.premium-site,.ds-page) :is(.ds-btn,.btn,.dept-link,.nav-buy,button[type=submit]){
+  font-size:var(--type-ui);
+  font-weight:var(--type-semibold);
+  line-height:var(--type-leading-ui);
+}
+:is(body,.premium-site,.ds-page) :is(input,select,textarea){
+  font-size:var(--type-body);
+  font-weight:var(--type-regular);
+  line-height:1.6;
+}
+:is(body,.premium-site,.ds-page) :is(label,.field-label,.form-label){font-size:var(--type-small);font-weight:var(--type-semibold);line-height:1.6}
+:is(body,.premium-site,.ds-page) :is(.ds-badge,.pf-save,.badges span,.footer-trust-pill){
+  font-size:var(--type-meta);
+  font-weight:var(--type-semibold);
+  letter-spacing:0;
+  line-height:1.6;
+}
+:is(body,.premium-site,.ds-page) :is(button,.pf-filter,.pf-clear){white-space:nowrap}
+
+/* ---------- 9. Site chrome ---------- */
+:is(.site-header-shell){font-family:var(--type-family)}
+:is(.site-header-shell) .site-announcement{font-size:var(--type-meta);line-height:1.5;letter-spacing:0}
+:is(.site-header-shell) .site-announcement span:last-child{font-size:var(--type-label);letter-spacing:.08em}
+:is(.site-header-shell) .site-header-links a{font-size:var(--type-ui);font-weight:var(--type-medium);line-height:1.6;letter-spacing:0}
+:is(.site-header-shell) .site-header-mobile a{font-size:var(--type-ui);font-weight:var(--type-medium);line-height:1.6}
+:is(.site-header-shell) .site-header-actions .site-header-cta{font-size:var(--type-small);font-weight:var(--type-semibold);line-height:var(--type-leading-ui);letter-spacing:0}
+:is(.site-header-shell) .site-header-brand-text strong{font-size:var(--type-ui);font-weight:var(--type-bold);line-height:1.5;letter-spacing:0}
+:is(.site-header-shell) .site-header-brand-text small{font-size:.625rem;font-weight:var(--type-semibold);letter-spacing:.1em;line-height:1.6}
+:is(.site-header-shell) .site-header-brand-text small[lang="ar"]{font-family:var(--type-family);font-size:var(--type-label);letter-spacing:0;line-height:1.6}
+:is(.site-footer-pro){font-family:var(--type-family)}
+:is(.site-footer-pro) .footer-brand-block p{font-size:var(--type-small);line-height:var(--type-leading-small);max-width:36ch}
+:is(.site-footer-pro) :is(.footer-nav-pro,.footer-contact-grid) :is(a,p){font-size:var(--type-small);line-height:var(--type-leading-small)}
+:is(.site-footer-pro) :is(.footer-nav-pro,.footer-contact-grid) strong{font-size:var(--type-ui);font-weight:var(--type-semibold)}
+:is(.site-footer-pro) .footer-bottom{font-size:var(--type-meta);line-height:var(--type-leading-small)}
+:is(.site-footer-pro) .footer-bottom nav a{font-size:var(--type-meta)}
+
+/* ---------- 10. Long-form: guides, policies, department pages ---------- */
+:is(.policy,.dept-intro,.dept-subtitle,.guide-card p,.landing-heading p,.dept-card p,.ds-panel p){text-wrap:pretty}
+:is(.policy) :is(p,li){font-size:var(--type-body);line-height:var(--type-leading-body);max-width:var(--type-measure)}
+:is(.policy)>strong{font-size:var(--type-h3);font-weight:var(--type-bold);line-height:1.5}
+:is(.department-page) :is(.dept-intro,.dept-subtitle){font-size:var(--type-body);line-height:var(--type-leading-body);max-width:var(--type-measure)}
+:is(.dept-card) :is(h3,h2){font-size:var(--type-h3);font-weight:var(--type-semibold);line-height:1.5}
+:is(.dept-card) p{font-size:var(--type-small);line-height:var(--type-leading-small)}
+:is(.dept-link){font-size:var(--type-small)}
+:is(.dept-tag){font-size:var(--type-label);font-weight:var(--type-semibold);letter-spacing:0}
+:is(.guide-card) h2{font-size:var(--type-h3);line-height:1.5}
+:is(.guide-card) p{font-size:var(--type-small);line-height:var(--type-leading-small)}
+
+/* ---------- 11. Phones and tablets ---------- */
+@media(max-width:760px){
+  :root{
+    --type-leading-body:1.85;
+    --type-measure:100%;
+  }
+  :is(body) p{line-height:var(--type-leading-body)}
+  :is(body[data-page],.premium-site,.ds-page) .pf-hero-lead{max-width:100%}
+  :is(body[data-page],.premium-site,.ds-page) .pf-card-name{font-size:1.0625rem}
+  :is(body[data-page],.premium-site,.ds-page) :is(.pf-card-line,.pf-card-aud){line-height:1.7}
+  :is(body[data-page],.premium-site,.ds-page) .pf-price{font-size:1.1875rem}
+  :is(body[data-page],.premium-site,.ds-page) .pf-card-trust li{white-space:normal}
+}
+@media(max-width:430px){
+  :root{--type-h1:1.75rem;--type-h2:1.3125rem}
+  :is(body[data-page],.premium-site,.ds-page) .pf-hero-price strong{font-size:1.5rem}
+  :is(.site-header-shell) .site-header-actions .site-header-cta{font-size:var(--type-label)}
+}
+@media(min-width:1200px){
+  :is(body[data-page],.premium-site,.ds-page) .pf-head .pf-hero-sub{font-size:1.125rem}
+}
+
+/* ---------- 12. Print ---------- */
+@media print{
+  :is(body,.premium-site,.ds-page) :is(h1,h2,h3){text-wrap:balance;color:#000}
+}
