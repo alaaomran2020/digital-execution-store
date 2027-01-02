@@ -6,7 +6,7 @@ export class PlatformDO{
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.rates=new Map();}
  async state(){if(!this.s){this.s=await this.ctx.storage.get("state")||C.seedState();if(C.syncCatalog(this.s))await this.save();}return this.s;}
  async save(){await this.ctx.storage.put("state",this.s);}
- async fetch(req){const s=await this.state(),u=new URL(req.url),p=u.pathname;
+ async fetch(req){const s=await this.state(),u=new URL(req.url);const p=u.pathname.replace(/^\/api\/platform\//,"/api/");
   const ip=req.headers.get("cf-connecting-ip")||"local",rk=ip+p,now=Date.now(),win=(this.rates.get(rk)||[]).filter(t=>now-t<60000);
   win.push(now);this.rates.set(rk,win);const limit=p.startsWith("/api/login")||p.startsWith("/api/register")?12:(p==="/api/track"?60:(p.startsWith("/api/delivery/")||p.startsWith("/api/download/")?30:120));
   if(win.length>limit)return J({error:"rate_limited"},429);
