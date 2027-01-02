@@ -59,21 +59,21 @@ test("ECC validation/security/accessibility regression",async()=>{
 test("visible redesign v2 dark hero featured card quick categories",()=>{
  for(const x of ["Visible redesign v2","quickcats","لوحة شغلك","#store .card:first-child","تصنيفات سريعة"])assert.match(HTML,new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
 });
-test("catalog v4 redesign covers, prices, sync preserves orders",()=>{
- assert.equal(C.CATALOG_VERSION,4);
+test("catalog v5 redesign covers, prices, sync preserves orders",()=>{
+ assert.equal(C.CATALOG_VERSION,5);
  const s=C.seedState();assert.equal(s.products.length,12);
  assert.equal(s.products.filter(p=>p.price===299).length,11);
  assert.equal(s.products.find(p=>p.id==="business-os-unified").price,499);
  const social=s.products.find(p=>p.id==="social-seller-ecommerce-os");
- assert.equal(social.version,"6.1.0");assert.match(social.image,/assets\/opt\/social-seller-ecommerce-os-1200x750-/);
+ assert.equal(social.version,"4.3.0");assert.match(social.image,/assets\/opt\/social-seller-ecommerce-os-1200x750-/);
  assert.equal(s.products.filter(p=>p.image.startsWith("assets/opt/")&&p.image.endsWith(".png")).length,10);
  for(const id of ["accountant-professional-toolkit","civil-engineer-toolkit"])
   assert.match(s.products.find(p=>p.id===id).image,/^assets\/social\/.*\.webp$/);
- const old=C.seedState();old.catalogVersion=3;old.orders=[{id:"keep"}];old.users=[{id:"u1"}];
- old.products.find(p=>p.id==="social-seller-ecommerce-os").version="4.3.0";
+ const old=C.seedState();old.catalogVersion=4;old.orders=[{id:"keep"}];old.users=[{id:"u1"}];
+ old.products.find(p=>p.id==="social-seller-ecommerce-os").version="6.1.0";
  assert.equal(C.syncCatalog(old),true);
- assert.equal(old.catalogVersion,4);assert.deepEqual(old.orders,[{id:"keep"}]);assert.deepEqual(old.users,[{id:"u1"}]);
- assert.equal(old.products.find(p=>p.id==="social-seller-ecommerce-os").version,"6.1.0");
+ assert.equal(old.catalogVersion,5);assert.deepEqual(old.orders,[{id:"keep"}]);assert.deepEqual(old.users,[{id:"u1"}]);
+ assert.equal(old.products.find(p=>p.id==="social-seller-ecommerce-os").version,"4.3.0");
  assert.equal(C.syncCatalog(old),false);});
 
 test("phase2 package map: 11 packages, restock manual",()=>{
@@ -81,7 +81,7 @@ test("phase2 package map: 11 packages, restock manual",()=>{
  assert.equal(s.products.filter(p=>C.packageKeyFor(p)).length,11);
  assert.equal(C.packageKeyFor(s.products.find(p=>p.id==="restock-desk")),null);
  assert.equal(C.packageKeyFor(s.products.find(p=>p.id==="social-seller-ecommerce-os")),
-  "social-seller-ecommerce-os/6.1.0/package.zip");});
+  "social-seller-ecommerce-os/4.3.0/package.zip");});
 
 test("phase2 manual confirm mints delivery, idempotent, secure",async()=>{
  const s=C.seedState();
